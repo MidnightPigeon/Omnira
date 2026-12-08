@@ -81,26 +81,12 @@ public final class RitualSwordItem extends SwordItem {
         var weapon=player.getMainHandItem();
         var crystal=crystal(weapon);
         if(target.isAlive() && accepts(crystal) && (SwordActions.isCharged(player) || SwordSpellCooldowns.ready(player,weapon))) {
-            var payload=SpellPayload.of(crystal);
-            var mana=player.getData(ModAttachments.MANA);
-            double cost=com.mcmagic.omnira.mana.ManaCosts.cost(payload.baseCost(),1,CastAttributes.reduction(player,0));
-            if(mana.canSpend(cost) && (payload.damage()>0 || !payload.effects().isEmpty())) {
-                player.setData(ModAttachments.MANA,mana.spend(cost));
-                SwordSpellCooldowns.trigger(player,weapon);
-                int invulnerability=target.invulnerableTime;
-                // The sword's physical strike must not suppress its separate spell payload.
-                target.invulnerableTime=0;
-                try {
-                    double power=CastAttributes.power(player,SwordActions.spellBonus(player))
-                            +com.mcmagic.omnira.fate.ArcanistFate.bonus(player,weapon);
-                    com.mcmagic.omnira.fate.ArcanistFate.completed(player,weapon);
-                    boolean holy=HolyMagic.enabled(payload);
-                    if(holy)HolyMagic.touch(player,target);
-                    HolyMagic.cloud(player.serverLevel(),player,payload,power,1,target.position());
-                    if(payload.damage()>0)SpellDamageSource.direct(hit,SpellDamageSource.physical(target,player,player,"spell"),(float)(payload.damage()*power*(holy?1.5:1)));
-                    for(var effect:payload.effects())effect.apply(player,player,hit,power,holy);
-                } finally {target.invulnerableTime=Math.max(invulnerability,target.invulnerableTime);}
-            }
+            Runnable cast=()->{
+                if(target.isAlive() && !target.isRemoved() && target.level()==player.level() &&
+                        ItemStack.isSameItemSameComponents(crystal,crystal(weapon)))
+                    castContact(player,hit,target,weapon,crystal);
+            };
+            if(!AdvancedModifiers.beginPrayer(player,weapon,crystal,cast))cast.run();
         }
         if(!player.onGround() && player.getXRot()>0) {
             SwordFocus.stop(player);player.stopUsingItem();
@@ -108,6 +94,32 @@ public final class RitualSwordItem extends SwordItem {
             // time for the sword's attack recovery before the next pogo.
             var motion=player.getDeltaMovement();player.setDeltaMovement(motion.x,.72,motion.z);player.fallDistance=0;player.hurtMarked=true;
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+        }
+    }
+    private static void castContact(ServerPlayer player,Entity hit,LivingEntity target,ItemStack weapon,ItemStack crystal) {
+        var payload=SpellPayload.of(crystal);
+        var mana=player.getData(ModAttachments.MANA);
+        double cost=com.mcmagic.omnira.mana.ManaCosts.cost(com.mcmagic.omnira.spell.AdvancedModifiers.cost(payload,crystal.get(ModDataComponents.SPELL_PATTERN)),1,CastAttributes.reduction(player,0));
+        if(mana.canSpend(cost) && (payload.damage()>0 || !payload.effects().isEmpty() || payload.keywords().contains("modifier_solidification"))) {
+            player.setData(ModAttachments.MANA,mana.spend(cost));
+            SwordSpellCooldowns.trigger(player,weapon);
+            if(AdvancedModifiers.solidify(player,crystal)){AdvancedModifiers.cooldown(player,SwordSpellCooldowns.TICKS);return;}
+            int invulnerability=target.invulnerableTime;
+            // The sword's physical strike must not suppress its separate spell payload.
+            target.invulnerableTime=0;
+            try {
+                double power=CastAttributes.power(player,SwordActions.spellBonus(player))
+                        +com.mcmagic.omnira.fate.ArcanistFate.bonus(player,weapon);
+                com.mcmagic.omnira.fate.ArcanistFate.completed(player,weapon);
+                power=AdvancedModifiers.power(player,payload,power);
+                AdvancedModifiers.castFeedback(player,payload);
+                AdvancedModifiers.cooldown(player,SwordSpellCooldowns.TICKS);
+                boolean holy=HolyMagic.enabled(payload);
+                HolyMagic.cloud(player.serverLevel(),player,payload,power,1,target.position());
+                if(payload.damage()>0)SpellDamageSource.direct(hit,SpellDamageSource.physical(target,player,player,"spell"),(float)(payload.damage()*power*(holy?1.5:1)));
+                var triggered=ElementDelivery.deliver(player,player,hit,payload,power,false);
+                ElementDelivery.reprise(player,hit,triggered,power,1,hit.getBoundingBox().getCenter(),false);
+            } finally {target.invulnerableTime=Math.max(invulnerability,target.invulnerableTime);}
         }
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {

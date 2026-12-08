@@ -39,8 +39,8 @@ public final class CrystalGridMenu extends AbstractContainerMenu {
                 if(!loading && !owner.level().isClientSide && stillValid(owner)) {
                     NonNullList<ItemStack> stacks=NonNullList.withSize(capacity,ItemStack.EMPTY);
                     for(int i=0;i<capacity;i++) stacks.set(i,getItem(i).copy());
-                    bound.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(stacks));
-                    bound.set(ModDataComponents.GRID_CURSOR,0);
+                    com.mcmagic.omnira.item.GridLogic.editContents(bound,stacks);
+                    if(!bound.has(ModDataComponents.GRID_PLUGIN))bound.set(ModDataComponents.GRID_CURSOR,0);
                 }
             }
         };
@@ -83,12 +83,7 @@ public final class CrystalGridMenu extends AbstractContainerMenu {
         return locate(player,-1).getItem() instanceof CrystalGridItem?java.util.OptionalInt.of(-1):java.util.OptionalInt.empty();
     }
     public static int next(ItemStack grid,int capacity) {
-        var contents=grid.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY);
-        NonNullList<ItemStack> list=NonNullList.withSize(capacity,ItemStack.EMPTY);
-        contents.copyInto(list);
-        int cursor=grid.getOrDefault(ModDataComponents.GRID_CURSOR,0);
-        for(int i=0;i<capacity;i++) {int slot=(cursor+i)%capacity;if(isCrystal(list.get(slot))) return slot;}
-        return -1;
+        return com.mcmagic.omnira.item.GridLogic.next(grid,com.mcmagic.omnira.item.GridLogic.slots(grid,capacity));
     }
     public ItemStack icon() {return locate(owner,source);}
     public int nextSlot() { return owner.level().isClientSide?clientCursor:next(bound,capacity); }

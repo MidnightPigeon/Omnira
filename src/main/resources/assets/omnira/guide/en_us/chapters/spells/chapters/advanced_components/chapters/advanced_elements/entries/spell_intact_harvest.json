@@ -1,0 +1,9 @@
+{
+  "id": "spell_intact_harvest",
+  "item": "omnira:element_intact_harvest",
+  "title": "Element: Intact Harvest",
+  "text": [
+    "Recovers a whole block with iron-tier Silk Touch, including crystal buds, budding amethyst and spawners. Enhancement and Infusion raise the mining tier. Bed halves and multiblock machine parts cannot be taken separately."
+  ],
+  "recipes": false
+}

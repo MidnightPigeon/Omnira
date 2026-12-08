@@ -1,0 +1,9 @@
+{
+  "id": "spell_convergence",
+  "item": "omnira:compound_form_convergence",
+  "title": "Compound Form: Convergence",
+  "text": [
+    "Three crystal wedges converge from one block outside the chosen creature. Each wedge passes through walls and hits the first entity in its path. Each recipient takes a single effect at 100% spell power per wedge, up to 300%."
+  ],
+  "recipes": false
+}

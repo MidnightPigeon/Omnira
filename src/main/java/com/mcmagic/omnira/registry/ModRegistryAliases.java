@@ -7,7 +7,43 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModRegistryAliases {
     private ModRegistryAliases() {}
 
+    private static final java.util.Map<String, String> SPELL_COMPONENTS = java.util.Map.ofEntries(
+            java.util.Map.entry("spell_heavy_strike", "element_heavy_strike"),
+            java.util.Map.entry("spell_life_siphon", "element_life_siphon"),
+            java.util.Map.entry("spell_shatter", "element_shatter"),
+            java.util.Map.entry("spell_annihilation", "element_annihilation"),
+            java.util.Map.entry("spell_shadow_execution", "element_shadow_execution"),
+            java.util.Map.entry("spell_full_restore", "element_full_restore"),
+            java.util.Map.entry("spell_cleanse", "element_cleanse"),
+            java.util.Map.entry("spell_crystallization", "element_crystallization"),
+            java.util.Map.entry("spell_dissipation", "element_dissipation"),
+            java.util.Map.entry("spell_dissection", "element_dissection"),
+            java.util.Map.entry("spell_intact_harvest", "element_intact_harvest"),
+            java.util.Map.entry("spell_banishment", "element_banishment"),
+            java.util.Map.entry("spell_bedrock_spell", "element_bedrock_spell"),
+            java.util.Map.entry("spell_ash_cloud", "element_ash_cloud"),
+            java.util.Map.entry("spell_corrosive_mist", "element_corrosive_mist"),
+            java.util.Map.entry("spell_mana_affinity", "modifier_mana_affinity"),
+            java.util.Map.entry("spell_overload", "modifier_overload"),
+            java.util.Map.entry("spell_reprise", "modifier_reprise"),
+            java.util.Map.entry("spell_illumination", "modifier_illumination"),
+            java.util.Map.entry("spell_breakthrough", "modifier_breakthrough"),
+            java.util.Map.entry("spell_buildup", "modifier_buildup"),
+            java.util.Map.entry("spell_judgment", "modifier_judgment"),
+            java.util.Map.entry("spell_solidification", "modifier_solidification"),
+            java.util.Map.entry("spell_prayer", "modifier_prayer"),
+            java.util.Map.entry("spell_discernment", "modifier_discernment"),
+            java.util.Map.entry("spell_convergence", "compound_form_convergence"),
+            java.util.Map.entry("spell_aegis", "compound_form_aegis"),
+            java.util.Map.entry("spell_sanctuary", "compound_form_sanctuary"),
+            java.util.Map.entry("spell_etching", "compound_form_etching"));
+
+    public static String currentComponentId(String id) {
+        return SPELL_COMPONENTS.getOrDefault(id, id);
+    }
+
     public static void install() {
+        SPELL_COMPONENTS.forEach((oldId, newId) -> alias(ModItems.ITEMS, oldId, newId));
         alias(ModItems.ITEMS, "crystal_blouse", "crystal_top");
         alias(ModBlocks.BLOCKS, "void_fissure", "void_crevice");
         alias(ModItems.ITEMS, "void_fissure", "void_crevice");

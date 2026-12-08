@@ -1,0 +1,9 @@
+{
+  "id": "spell_convergence",
+  "item": "omnira:compound_form_convergence",
+  "title": "复合形态：合击",
+  "text": [
+    "三簇晶楔从目标身旁一格处同时合拢。晶楔穿过方块，命中沿途第一个实体。每个受击者只结算一次效果，每承受一簇计入100%法术强度，最多300%。"
+  ],
+  "recipes": false
+}

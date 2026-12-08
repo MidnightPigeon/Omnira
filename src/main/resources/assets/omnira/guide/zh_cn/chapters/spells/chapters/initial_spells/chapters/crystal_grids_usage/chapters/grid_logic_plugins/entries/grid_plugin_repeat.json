@@ -1,0 +1,10 @@
+{
+  "id": "grid_plugin_repeat",
+  "item": "omnira:grid_plugin_repeat",
+  "title": "复读",
+  "text": [
+    "只反复施放正上方首格的法术。其余槽位变灰，格栅本身的属性加成仍然生效。",
+    "每次施放时，首格下方的书页翻动。基础法术冷却先翻倍，再计算冷却缩减；没有链尾循环冷却。"
+  ],
+  "recipes": true
+}

@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:dissociation_thread"
+    },
+    {
+      "item": "omnira:lingering_thread"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:compound_form_etching"
+  },
+  "outer_shapeless": true
+}

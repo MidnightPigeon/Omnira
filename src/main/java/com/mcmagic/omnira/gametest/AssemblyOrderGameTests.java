@@ -12,6 +12,16 @@ import java.util.*;
 @GameTestHolder("omnira_assembly_order")
 @PrefixGameTestTemplate(false)
 public final class AssemblyOrderGameTests {
+    static boolean sameProduct(ItemStack expected,ItemStack actual){
+        if(expected.get(com.mcmagic.omnira.registry.ModDataComponents.GRID_PLUGIN)==com.mcmagic.omnira.item.GridLogic.UNORDERED){
+            var round=com.mcmagic.omnira.registry.ModDataComponents.GRID_ROUND;
+            if(!expected.has(round)||!actual.has(round))return false;
+            // Each newly assembled unordered grid starts an independently seeded round.
+            actual=actual.copy();
+            actual.set(round,expected.get(round));
+        }
+        return ItemStack.matches(expected,actual);
+    }
     private static SimpleContainer input(AssemblyRecipe r){
         var c=new SimpleContainer(7);
         for(int i=0;i<7;i++)if(!r.slots().get(i).isEmpty())c.setItem(i,r.slots().get(i).getItems()[0].copyWithCount(1));
@@ -21,7 +31,8 @@ public final class AssemblyOrderGameTests {
         if(at==6){
             var in=new AssemblyRecipe.Input(c);
             h.assertTrue(r.matches(in,h.getLevel()),"Outer permutation rejected: "+r.result());
-            h.assertTrue(ItemStack.matches(expected,r.assemble(in,h.getLevel().registryAccess())),"Permutation changed output/components");return;
+            var actual=r.assemble(in,h.getLevel().registryAccess());
+            h.assertTrue(sameProduct(expected,actual),"Permutation changed output/components: "+r.result());return;
         }
         for(int i=at;i<6;i++){
             var a=c.getItem(at);c.setItem(at,c.getItem(i));c.setItem(i,a);

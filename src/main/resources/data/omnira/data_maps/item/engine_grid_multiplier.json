@@ -1,0 +1,8 @@
+{
+  "values": {
+    "omnira:basic_crystal_grid": 1.2,
+    "omnira:elemental_crystal_grid": 1.5,
+    "omnira:arcane_crystal_grid": 2.0,
+    "omnira:omni_crystal_grid": 4.0
+  }
+}

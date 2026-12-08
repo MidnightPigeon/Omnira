@@ -1,5 +1,7 @@
 package com.mcmagic.omnira.spell;
 
+import com.mcmagic.omnira.network.SpellCue;
+
 import com.mcmagic.omnira.combat.OmniraDamage;
 import com.mcmagic.omnira.item.*;
 import com.mcmagic.omnira.mana.ManaEvents;
@@ -26,7 +28,7 @@ import java.util.*;
 public final class ChaosBeam {
     public static final int TRAVEL_TICKS=6;
     private record Channel(ItemStack carrier, InteractionHand hand, int slot, ItemStack grid, boolean wheel, boolean spendsCrystal,
-                           int started, int range, int radius, int strength, double power, double cost, double areaScale, boolean abyss) {}
+                           int started, int range, int radius, int strength, double power, double cost, double areaScale, boolean abyss,List<String> keys) {}
     private static final Map<UUID,Channel> ACTIVE = new HashMap<>();
     public static boolean active(ServerPlayer player){return ACTIVE.containsKey(player.getUUID());}
     public static void stop(ServerPlayer player){
@@ -69,14 +71,16 @@ public final class ChaosBeam {
         var held=p.getItemInHand(hand);
         boolean wheel=held.getItem() instanceof IndustrialWheelItem;
         var source=grid.isEmpty()?held:grid;
+        power=AdvancedModifiers.power(p,payload,power);
         power=com.mcmagic.omnira.fate.FateEffects.spellPower(p,power+com.mcmagic.omnira.fate.ArcanistFate.bonus(p,source));
         com.mcmagic.omnira.fate.ArcanistFate.completed(p,source);
         boolean spendsCrystal=grid.isEmpty() && held.getItem() instanceof LowTierMagicCrystalItem && !p.getAbilities().instabuild;
         var keys=payload.keywords();
         var channel=new Channel(p.getItemInHand(hand),hand,p.getInventory().selected,grid,wheel,spendsCrystal,p.tickCount,
                 (int)Math.round(32*(1+Collections.frequency(keys,"delay"))*rangeScale),Collections.frequency(keys,"infusion"),
-                Collections.frequency(keys,"enhancement"),power,cost,rangeScale,keys.contains("omnira:abyss_tip"));
-        ACTIVE.put(p.getUUID(),channel);
+                Collections.frequency(keys,"enhancement")+(keys.contains("modifier_breakthrough")?4:0),power,cost,rangeScale,keys.contains("omnira:abyss_tip"),List.copyOf(keys));
+        AdvancedModifiers.castFeedback(p,payload);
+        ACTIVE.put(p.getUUID(),channel);AdvancedModifiers.sustainedCast(p);
         if(!wheel)net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new com.mcmagic.omnira.network.ChaosBeamInput(channel.started));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,visual(p,channel));
         return true;
@@ -97,6 +101,7 @@ public final class ChaosBeam {
         if(age<=0)return;
         if(age%20==0){
             if(!ManaEvents.trySpendExact(p,channel.cost)){end(p,channel);return;}
+            AdvancedModifiers.sustainedCast(p);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,visual(p,channel));
         }else if(age%20==TRAVEL_TICKS)impact(p,channel);
     }
@@ -112,7 +117,16 @@ public final class ChaosBeam {
     private static void impact(ServerPlayer p,Channel channel){
         var hit=SpellCasting.target(p,channel.range,true,true);
         if(hit.getType()==HitResult.Type.MISS)return;
+        var level=p.serverLevel();
         applyImpact(p,channel,hit);
+        if(channel.keys.contains("modifier_reprise"))SpellMoments.after(level,20,()->{
+            if(!p.isAlive() || p.level()!=level || p.isRemoved())return;
+            if(hit instanceof EntityHitResult entity && (!entity.getEntity().isAlive() || entity.getEntity().isRemoved()
+                    || !entity.getEntity().getBoundingBox().inflate(.1).contains(hit.getLocation())))return;
+            if(hit instanceof BlockHitResult block && level.isEmptyBlock(block.getBlockPos()))return;
+            SpellCue.Kind.REPRISE.at(level,hit.getLocation());
+            applyImpact(p,channel,hit);
+        });
         com.mcmagic.omnira.mana.ChaosAffinity.echo(p,player->applyImpact(player,channel,hit));
     }
 
@@ -141,7 +155,11 @@ public final class ChaosBeam {
         int failures=0;
         for(var target:living){
             if(target==null || !target.isAlive())continue;
-            boolean damaged=OmniraDamage.trueDamage(target,(float)((5+3*channel.strength)*channel.power),SpellDamageSource.of(target,net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,p,p,"spell"));
+            boolean hostile=HolyMagic.hostile(p,target);
+            if(radius>0 && channel.keys.contains("modifier_discernment") && !hostile)continue;
+            double damage=(5+3*channel.strength)*channel.power;
+            if(hostile && channel.keys.contains("modifier_judgment") && target.getHealth()<target.getMaxHealth()*.25)damage*=1.5;
+            boolean damaged=OmniraDamage.trueDamage(target,(float)damage,SpellDamageSource.of(target,net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,p,p,"spell"));
             if(damaged && channel.abyss)com.mcmagic.omnira.compat.AbyssTipEffects.apply(target,p);
             if(target.isAlive())failures++;
         }

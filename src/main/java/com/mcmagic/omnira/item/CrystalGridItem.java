@@ -35,8 +35,8 @@ public final class CrystalGridItem extends Item implements ICurioItem {
         add(result,ModAttributes.MAX_MANA,id,mana,AttributeModifier.Operation.ADD_VALUE);
         add(result,ModAttributes.MANA_REGEN,id,regen,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         add(result,ModAttributes.COST_REDUCTION,id,reduction,AttributeModifier.Operation.ADD_VALUE);
-        add(result,ModAttributes.SPELL_POWER,id,power,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        add(result,ModAttributes.COOLDOWN_REDUCTION,id,cooldownReduction,AttributeModifier.Operation.ADD_VALUE);
+        add(result,ModAttributes.SPELL_POWER,id,power+(GridLogic.shuffleActive(stack)?.30:0),AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        add(result,ModAttributes.COOLDOWN_REDUCTION,id,cooldownReduction+(GridLogic.of(stack)==GridLogic.REVERSE?.20:0),AttributeModifier.Operation.ADD_VALUE);
         return result;
     }
     private static void add(Multimap<Holder<Attribute>,AttributeModifier> map,Holder<Attribute> attribute,ResourceLocation id,double amount,AttributeModifier.Operation op) {
@@ -53,6 +53,12 @@ public final class CrystalGridItem extends Item implements ICurioItem {
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand),level.isClientSide);
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext context,List<Component> lines,TooltipFlag flag) {
+        int cycle=GridLogic.cycleCooldown(stack);
+        Component cooldown=cycle==0?Component.translatable("tooltip.omnira.grid.no_cycle_cooldown"):
+                Component.translatable("tooltip.omnira.grid.cycle_cooldown",cycle/20);
+        lines.add(cooldown.copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+        var plugin=GridLogic.of(stack);
+        if(plugin!=null)lines.add(Component.translatable("item.omnira.grid_plugin_"+plugin.getSerializedName()).withStyle(net.minecraft.ChatFormatting.AQUA));
         lines.add(Component.translatable("tooltip.omnira.grid.capacity",capacity).withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 }

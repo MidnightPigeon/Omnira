@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:sharp_breath"
+    },
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_shadow_execution"
+  },
+  "outer_shapeless": true
+}

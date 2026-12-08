@@ -1,0 +1,9 @@
+{
+  "id": "spell_sanctuary",
+  "item": "omnira:compound_form_sanctuary",
+  "title": "Compound Form: Sanctuary",
+  "text": [
+    "Creates a fixed sanctuary at your feet for 15 seconds. You and allies whose bodies intersect its 5-block upper hemisphere receive the effect immediately and every 3 seconds, including the final pulse."
+  ],
+  "recipes": false
+}

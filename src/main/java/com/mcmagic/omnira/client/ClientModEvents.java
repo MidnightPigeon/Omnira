@@ -1,6 +1,7 @@
 package com.mcmagic.omnira.client;
 
 import com.mcmagic.omnira.Omnira;
+import com.mcmagic.omnira.registry.ModItems;
 import com.mcmagic.omnira.client.hud.ManaOverlay;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -114,6 +115,7 @@ public final class ClientModEvents {
         event.register(CrystalProcessingTableRenderer.hammerModel());
         for(String part:new String[]{"core","ripple"})event.register(com.mcmagic.omnira.client.renderer.AdvancedCondensationVisuals.model(part));
         for(String part:new String[]{"body","halo","grain"})event.register(com.mcmagic.omnira.client.renderer.UnstableAggregateRenderer.model(part));
+        com.mcmagic.omnira.client.renderer.AdvancedFormItemRenderer.registerModels(event);
         for(String part:new String[]{"body","grain","spatial_body"})event.register(com.mcmagic.omnira.client.renderer.TimeWarpPointItemRenderer.model(part));
         for(String part:new String[]{"head","hat","eyes","grain"})event.register(com.mcmagic.omnira.client.renderer.DreamRabbitRenderer.model(part));
         event.register(com.mcmagic.omnira.client.renderer.TimePlantItemRenderer.model(false));
@@ -138,6 +140,8 @@ public final class ClientModEvents {
             event.register(com.mcmagic.omnira.client.renderer.SpellCoreRenderer.spacetimeModel(part));
         event.register(com.mcmagic.omnira.client.renderer.ManaEngineRenderer.model("rotor"));
         event.register(com.mcmagic.omnira.client.renderer.ManaEngineRenderer.model("shaft"));
+        for(var mode:com.mcmagic.omnira.item.GridLogic.values())
+            event.register(com.mcmagic.omnira.client.renderer.CrystalGridRenderer.part("grid_plugin_"+mode.getSerializedName(),"mount"));
         for(String tier:new String[]{"basic","elemental","arcane","omni"})
             for(String part:new String[]{"frame","orbit"})
                 event.register(com.mcmagic.omnira.client.renderer.CrystalGridRenderer.part(tier+"_crystal_grid",part));
@@ -226,6 +230,10 @@ public final class ClientModEvents {
                 if(renderer==null)renderer=new com.mcmagic.omnira.client.renderer.MarisaOrbRenderer.ItemRenderer();return renderer;
             }
         },com.mcmagic.omnira.shop.KirisameContent.ORB.get().asItem());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            private final com.mcmagic.omnira.client.renderer.AdvancedFormItemRenderer renderer = new com.mcmagic.omnira.client.renderer.AdvancedFormItemRenderer();
+            @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
+        }, ModItems.SPELL_CONVERGENCE.get(), ModItems.SPELL_AEGIS.get(), ModItems.SPELL_SANCTUARY.get(), ModItems.SPELL_ETCHING.get());
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){
             private final com.mcmagic.omnira.client.renderer.TimeWarpPointItemRenderer renderer=new com.mcmagic.omnira.client.renderer.TimeWarpPointItemRenderer();
             @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer(){return renderer;}
@@ -456,6 +464,8 @@ public final class ClientModEvents {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.SPELL_CORE.get(),com.mcmagic.omnira.client.renderer.PlacedSpellCoreRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.NIGHT_HERON_STATUE.get(),com.mcmagic.omnira.client.renderer.NightHeronStatueRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.FLYING_NEEDLE.get(),com.mcmagic.omnira.client.renderer.FlyingNeedleRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.CONDENSED_CRYSTAL.get(),net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntityTypes.AEGIS.get(),com.mcmagic.omnira.client.renderer.AegisRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SHADOW_MIST.get(),com.mcmagic.omnira.client.renderer.ShadowMistRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.SHADOW_GHOST.get(),com.mcmagic.omnira.client.renderer.ShadowGhostRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.WEAVER_SPIRIT.get(),com.mcmagic.omnira.client.renderer.WeaverSpiritRenderer::new);

@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:sharp_breath"
+    },
+    {
+      "item": "omnira:sharp_breath"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_heavy_strike"
+  },
+  "outer_shapeless": true
+}

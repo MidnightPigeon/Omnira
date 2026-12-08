@@ -58,16 +58,32 @@ public final class BranchProgress {
     public static void spell(ServerPlayer player,ItemStack grid,int slot,int next){
         if(grid.is(com.mcmagic.omnira.registry.ModItems.OMNI_CRYSTAL_GRID.get()))record(player,"twelvefold");
         var items=grid.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY).stream().toList();
+        var mode=com.mcmagic.omnira.item.GridLogic.of(grid);
         int required=0;var distinct=new ArrayList<ItemStack>();
-        for(int i=0;i<items.size();i++)if(!items.get(i).isEmpty()){
+        for(int i=0;i<items.size();i++)if(!items.get(i).isEmpty() && (mode==null || !mode.disablesSlot(i))){
             required|=1<<i;var item=items.get(i);
             if(distinct.stream().noneMatch(other->ItemStack.isSameItemSameComponents(item,other)))distinct.add(item);
         }
-        var tag=player.getPersistentData();var snapshot=grid.copy();snapshot.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_CURSOR);
+        var tag=player.getPersistentData();
+        var snapshot=grid.copy();
+        snapshot.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_CURSOR);
+        snapshot.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_CAST_NUMBER);
+        snapshot.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_RETURNING);
+        snapshot.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_ROUND);
+        if(com.mcmagic.omnira.item.GridLogic.of(grid)==com.mcmagic.omnira.item.GridLogic.UNORDERED){
+            var clean=items.stream().map(ItemStack::copy).toList();
+            for(var crystal:clean)if(!crystal.isEmpty())crystal.remove(com.mcmagic.omnira.registry.ModDataComponents.GRID_USED_ROUND);
+            snapshot.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(clean));
+            distinct.clear();
+            for(var crystal:clean)if(!crystal.isEmpty() && distinct.stream().noneMatch(s->ItemStack.isSameItemSameComponents(s,crystal)))distinct.add(crystal);
+        }
         var signature=snapshot.save(player.registryAccess());
         if(!signature.equals(tag.get("OmniraCycleSignature"))){tag.put("OmniraCycleSignature",signature);tag.putInt("OmniraCycleSlots",0);}
         int used=tag.getInt("OmniraCycleSlots")|1<<slot;
-        if(next<=slot){if(distinct.size()>=2&&(used&required)==required)record(player,"spell_cycle");used=0;}
+        boolean boundary=mode==com.mcmagic.omnira.item.GridLogic.REVERSE?next>=slot:
+                mode==com.mcmagic.omnira.item.GridLogic.RETURN?next==slot:
+                com.mcmagic.omnira.item.GridLogic.shuffleActive(grid)?(used&required)==required:next<=slot;
+        if(boundary){if(distinct.size()>=2&&(used&required)==required)record(player,"spell_cycle");used=0;}
         tag.putInt("OmniraCycleSlots",used);
     }
     private static void eggs(ServerPlayer player){

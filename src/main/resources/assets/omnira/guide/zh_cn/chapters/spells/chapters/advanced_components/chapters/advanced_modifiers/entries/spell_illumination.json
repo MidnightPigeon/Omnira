@@ -1,0 +1,9 @@
+{
+  "id": "spell_illumination",
+  "item": "omnira:modifier_illumination",
+  "title": "修饰：普照",
+  "text": [
+    "施法者所在格的亮度决定法术强度倍率。全暗时为50%，每提高一级亮度增加10个百分点，最亮时为200%。"
+  ],
+  "recipes": false
+}

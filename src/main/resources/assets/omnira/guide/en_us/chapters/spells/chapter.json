@@ -5,9 +5,11 @@
   "introduction": "introduction.json",
   "entries": [],
   "chapters": [
+    "chapters/spellcraft_overview/chapter.json",
     "chapters/initial_spells/chapter.json",
     "chapters/dream_spells/chapter.json",
     "chapters/advanced_spells/chapter.json",
-    "chapters/chaos_casting/chapter.json"
+    "chapters/chaos_casting/chapter.json",
+    "chapters/advanced_components/chapter.json"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "id": "spell_dissection",
+  "item": "omnira:element_dissection",
+  "title": "Element: Dissection",
+  "text": [
+    "Executes a creature at or below 10% health, including bosses, and rolls its item loot twice. Each Enhancement raises the threshold by 5 percentage points, up to 20%. Each Infusion adds a roll, up to four. Delay and Holy have no effect."
+  ],
+  "recipes": false
+}

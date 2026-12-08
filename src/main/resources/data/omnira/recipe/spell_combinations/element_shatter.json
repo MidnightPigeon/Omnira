@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:sharp_breath"
+    },
+    {
+      "item": "omnira:dissociation_thread"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_shatter"
+  },
+  "outer_shapeless": true
+}

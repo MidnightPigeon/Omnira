@@ -48,6 +48,7 @@ public final class WorldRotation {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.omnira.mana.insufficient"),true);return false;
         }
         player.setData(ModAttachments.WORLD_ROTATION_READY,now+cooldown(player));
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,cooldown(player));
         player.setData(ModAttachments.MANA,mana.withCurrent(0));
         effect(player);
         com.mcmagic.omnira.mana.ChaosAffinity.echo(player,WorldRotation::effect);

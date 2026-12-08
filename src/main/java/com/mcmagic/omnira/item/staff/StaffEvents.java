@@ -70,13 +70,20 @@ public final class StaffEvents {
         }
         if(player.tickCount - burst.due < 0) return;
         BURSTS.remove(player.getUUID());
+        Runnable shot=()->fireQueued(player,burst);
+        if(!com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(player,burst.staff,StaffItem.nextCrystal(player),shot))shot.run();
+    }
+    private static void fireQueued(ServerPlayer player,Burst burst){
+        if(player.getItemInHand(burst.hand)!=burst.staff || CrystalGridMenu.locate(player,-2)!=burst.grid)return;
         int fixed=com.mcmagic.omnira.item.StaffItem.nextSpellCooldown(player);
+        boolean success=StaffItem.castSequence(player,burst.staff,1)>0;
+        if(success)com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,Math.max(fixed,burst.cooldown));
         if(fixed>0){
-            if(StaffItem.castSequence(player,burst.staff,1)>0)player.getCooldowns().addCooldown(burst.staff.getItem(),Math.max(fixed,burst.cooldown));
+            if(success)player.getCooldowns().addCooldown(burst.staff.getItem(),Math.max(fixed,burst.cooldown));
             else player.getCooldowns().addCooldown(burst.staff.getItem(),burst.cooldown);
             return;
         }
-        if(StaffItem.castSequence(player,burst.staff,1)>0 && !com.mcmagic.omnira.spell.ChaosBeam.active(player) && burst.remaining>1)
+        if(success && !com.mcmagic.omnira.spell.ChaosBeam.active(player) && burst.remaining>1)
             BURSTS.put(player.getUUID(),new Burst(burst.staff,burst.snapshot,burst.grid,burst.hand,burst.dimension,
                     player.tickCount+SHOT_INTERVAL,burst.remaining-1,burst.cooldown));
         else player.getCooldowns().addCooldown(burst.staff.getItem(),burst.cooldown);

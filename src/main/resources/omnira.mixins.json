@@ -88,7 +88,8 @@
     "StarlightRodAttackMixin",
     "MireFluidMovementMixin",
     "MireFishingRodMixin",
-    "PredatorLootMixin"
+    "PredatorLootMixin",
+    "SiphonPoisonMixin"
   ],
   "client": [
     "StarlightFloatRendererMixin",

@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:lingering_thread"
+    },
+    {
+      "item": "omnira:holy_halo"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:modifier_prayer"
+  },
+  "outer_shapeless": true
+}

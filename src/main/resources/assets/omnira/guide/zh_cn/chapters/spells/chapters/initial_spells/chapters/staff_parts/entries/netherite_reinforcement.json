@@ -3,7 +3,7 @@
   "item": "omnira:netherite_reinforcement",
   "title": "下界合金加固部件",
   "text": [
-    "每发法术减免 10 点法力消耗。"
+    "与钻石加固部件相比，下界合金加固部件每发可节省更多法力。"
   ],
   "recipes": true
 }

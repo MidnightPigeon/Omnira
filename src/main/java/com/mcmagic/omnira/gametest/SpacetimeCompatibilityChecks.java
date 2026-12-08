@@ -51,12 +51,14 @@ public final class SpacetimeCompatibilityChecks {
         Set<BlockPos> blocks=new HashSet<>();
         for(int x=0;x<25;x++){var pos=anchor.offset(x,0,0);blocks.add(pos);level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);}
         var gathered=dev.ryanhcode.sable.api.SubLevelAssemblyHelper.gatherConnectedBlocks(anchor,level,100,(a,b,c,d,e)->blocks.contains(c));
+        h.assertTrue(gathered.blocks().containsAll(blocks),"Storm fixture did not gather all 25 blocks");
         var ship=dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(level,anchor,gathered.blocks(),gathered.boundingBox());
         h.assertTrue(ship!=null,"Sable fixture failed to assemble");
         var retained=new SableTestBody(ship);
         h.runAfterDelay(4,()->{
             try(retained){
             var first=ship.getPlot().getCenterBlock();
+            h.assertTrue(!ship.isRemoved() && level.getBlockState(first.offset(24,0,0)).is(Blocks.STONE),"Outside block missing before storm");
             var center=ship.logicalPose().transformPosition(Vec3.atCenterOf(first));
             SpacetimeStorm.trigger(level,center);
             h.assertTrue(!ship.isRemoved(),"Storm erased whole Sable ship");

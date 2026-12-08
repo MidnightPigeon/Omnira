@@ -1,0 +1,9 @@
+{
+  "id": "spell_annihilation",
+  "item": "omnira:element_annihilation",
+  "title": "Element: Annihilation",
+  "text": [
+    "Erases blocks mineable at iron tier and ordinary friendly or neutral creatures, leaving no drops or experience. Enhancement and Infusion each raise mining tier and allow ordinary hostiles to be erased. With both, hitting a boss has a 20% chance to roll its item loot without hurting or provoking it."
+  ],
+  "recipes": false
+}

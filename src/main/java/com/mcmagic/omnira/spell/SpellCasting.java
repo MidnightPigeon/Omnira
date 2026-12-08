@@ -1,5 +1,7 @@
 package com.mcmagic.omnira.spell;
 
+import com.mcmagic.omnira.network.SpellCue;
+
 import com.mcmagic.omnira.spell.entity.SpellEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +47,9 @@ public final class SpellCasting {
         return living!=null && living.isAlive() && !living.isSpectator() && entity.isPickable();
     }
 
+    private static boolean selectable(Player caster,Entity entity) {
+        return validTarget(entity) || entity instanceof Aegis shield && !shield.belongsTo(caster) && shield.isPickable();
+    }
     public static LivingEntity livingTarget(Entity entity) {
         if(entity instanceof net.neoforged.neoforge.entity.PartEntity<?> part) entity=part.getParent();
         return entity instanceof LivingEntity living?living:null;
@@ -102,7 +107,7 @@ public final class SpellCasting {
         if (entities) {
             EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster, start, block.getLocation(),
                     caster.getBoundingBox().expandTowards(end.subtract(start)).inflate(1),
-                    e -> e != caster && validTarget(e), start.distanceToSqr(block.getLocation()));
+                    e -> e != caster && selectable(caster,e), start.distanceToSqr(block.getLocation()));
             if (hit != null) return hit;
         }
         return block;
@@ -144,7 +149,7 @@ public final class SpellCasting {
         if(entities) {
             var hit=ProjectileUtil.getEntityHitResult(caster,start,end,
                     caster.getBoundingBox().expandTowards(end.subtract(start)).inflate(1),
-                    e->e!=caster && validTarget(e),range*range);
+                    e->e!=caster && selectable(caster,e),range*range);
             if(hit!=null)return hit;
         }
         return caster.level().clip(new ClipContext(start,end,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,caster));
@@ -159,6 +164,7 @@ public final class SpellCasting {
         if(pattern!=null && pattern.worldRotation())
             return caster instanceof net.minecraft.server.level.ServerPlayer player && com.mcmagic.omnira.spell.world.WorldRotation.cast(player);
         boolean success=castEffect(caster,pattern,payload,power,selectionBonus,speedBonus,explosive,ghost,modifiers);
+        if(success)AdvancedModifiers.castFeedback(caster,payload);
         if(success)com.mcmagic.omnira.mana.ChaosAffinity.echo(caster,
                 player->castEffect(player,pattern,payload,power,selectionBonus,speedBonus,explosive,ghost,modifiers));
         return success;
@@ -166,11 +172,14 @@ public final class SpellCasting {
     private static boolean castEffect(Player caster,SpellPattern pattern,SpellPayload payload,double power,
                                      double selectionBonus,double speedBonus,boolean explosive,boolean ghost,Modifiers modifiers) {
         if (pattern==null || !(caster.level() instanceof ServerLevel level) || !caster.isAlive() || caster.isSpectator()) return false;
+        power=AdvancedModifiers.power(caster,payload,power);
         if(pattern.chaosTheory())return false; // Continuous casts require a held or toggled carrier.
         if(pattern.unordered()){
             pattern=rollUnordered(level.random);
         }
 
+        if(pattern.advanced())return caster instanceof net.minecraft.server.level.ServerPlayer player &&
+                AdvancedForms.cast(player,pattern.mode(),payload,com.mcmagic.omnira.fate.FateEffects.spellPower(player,power),modifiers);
         if(pattern.composite())return com.mcmagic.omnira.spell.entity.CompositeSpellMotion.cast(caster,pattern,payload,
                 com.mcmagic.omnira.fate.FateEffects.spellPower(caster,power),modifiers);
         SpellShapeKeyword shape = pattern.shapeKeyword();
@@ -292,6 +301,7 @@ public final class SpellCasting {
         }
         power=com.mcmagic.omnira.fate.FateEffects.spellPower(caster,power);
         SpellEntity effect=SpellEntity.spawn(level,caster,SpellEntity.Kind.BURST,caster.position());
+        effect.markDirectDelivery(target==SpellTargetKeyword.GROUND);
         effect.directSingleTarget(target==SpellTargetKeyword.AIM||target==SpellTargetKeyword.TARGET);
         effect.configure(power,payload);
         effect.rangeMultiplier(modifiers.range());
@@ -339,18 +349,36 @@ public final class SpellCasting {
         ray.discard();
     }
 
-    private static void applyDirectBlock(Player caster,SpellPayload payload,double power,double range,
+    public static void applyDirectBlock(Player caster,SpellPayload payload,double power,double range,
                                          BlockPos block,Direction face,BlockPos placement) {
-        for(var effect:payload.effects())UtilitySpellEffects.applyBlock(effect,caster,block,face,placement);
-        if(payload.effects().stream().anyMatch(SpellEffect::darkness))
-            HolyMagic.cloud((ServerLevel)caster.level(),caster,payload,power,range,Vec3.atCenterOf(block));
+        applyDirectBlock(caster,payload,power,range,block,face,placement,Vec3.atCenterOf(block));
+    }
+    public static void applyDirectBlock(Player caster,SpellPayload payload,double power,double range,
+                                        BlockPos block,Direction face,BlockPos placement,Vec3 cloudOrigin){
+        var level=(ServerLevel)caster.level();
+        boolean replay=payload.keywords().contains("modifier_reprise");
+        var triggered=replay?new ArrayList<SpellEffect>():null;
+        for(var effect:payload.effects()){
+            boolean applied=UtilitySpellEffects.applyBlock(effect,caster,block,face,placement);
+            if(replay && (applied || cloudOrigin!=null && effect.darkness()))triggered.add(effect);
+        }
+        if(cloudOrigin!=null)HolyMagic.cloud(level,caster,payload,power,range,cloudOrigin);
+        if(replay && !triggered.isEmpty()){
+            var copy=ElementDelivery.without(new SpellPayload(payload.baseCost(),0,triggered,payload.keywords()),"modifier_reprise");
+            SpellMoments.after(level,20,()->{
+                if(caster.level()==level && caster.isAlive() && !caster.isRemoved() && level.hasChunkAt(block) && !level.isEmptyBlock(block)){
+                    SpellCue.Kind.REPRISE.at(level,block.getCenter());
+                    applyDirectBlock(caster,copy,power,range,block,face,placement);
+                }
+            });
+        }
     }
 
     private static HitResult firstDirectRayTarget(Player caster,ServerLevel level,SpellPayload payload,
                                                      double blockRange,double entityRange) {
         Vec3 start=caster.getEyePosition(),direction=caster.getLookAngle();
         HitResult nearest=null;
-        boolean affectsBlocks=payload.effects().isEmpty() || payload.effects().stream().anyMatch(e->e.utility() || e.darkness());
+        boolean affectsBlocks=payload.effects().isEmpty() || payload.effects().stream().anyMatch(e->e.utility() || e.darkness() || AdvancedBlockEffects.applies(AdvancedElement.of(e.operation())) || AdvancedElement.of(e.operation())==AdvancedElement.BEDROCK_SPELL);
         boolean affectsLiving=payload.effects().isEmpty() || payload.damage()>0
                 || payload.effects().stream().anyMatch(e->!e.utility() || e.operation().equals("construction"));
         if(affectsBlocks) {
@@ -366,7 +394,7 @@ public final class SpellCasting {
             Vec3 end=start.add(direction.scale(entityRange));
 
             for(Entity entity:level.getEntities(caster,new AABB(start,end).inflate(1),
-                    e->e!=caster && validTarget(e))) {
+                    e->e!=caster && selectable(caster,e))) {
                 if(entity.isMultipartEntity())continue;
                 var box=entity.getBoundingBox().inflate(.2);
                 var point=box.contains(start)?start:box.clip(start,end).orElse(null);
@@ -409,6 +437,8 @@ public final class SpellCasting {
         SpellEntity burst=SpellEntity.spawn(level,caster,SpellEntity.Kind.BURST,center);
         burst.configure(power,payload);
         burst.rangeMultiplier(radiusScale);
+        var triggered=payload.keywords().contains("modifier_reprise")?new java.util.HashSet<SpellEffect>():null;
+        if(triggered!=null && authoredBurst)payload.effects().stream().filter(SpellEffect::darkness).forEach(triggered::add);
         if(authoredBurst)burst.triggerCloud(center);else burst.suppressCloud();
         double radius=BURST_RADIUS*radiusScale+(authoredBurst?0:IMPACT_BURST_RADIUS_BONUS);
         for(var orb:level.getEntitiesOfClass(com.mcmagic.omnira.vehicle.CruiseOrbEntity.class,new AABB(center,center).inflate(radius))){
@@ -428,32 +458,42 @@ public final class SpellCasting {
             var living=livingTarget(entity);
             if(living!=null && living.getUUID().equals(directTarget)) continue;
             if(living!=null && !affectedEntities.add(living.getUUID())) continue;
-            pushBurst(level, entity, center, radius, burst);
+            pushBurst(level, entity, center, radius, burst,triggered);
         }
         // The legacy flag no longer exempts self bursts. Caster and bystanders obey the same sphere.
-        if (validTarget(caster) && !caster.getUUID().equals(directTarget)) pushBurst(level, caster, center, radius, burst);
+        if (validTarget(caster) && !caster.getUUID().equals(directTarget)) pushBurst(level, caster, center, radius, burst,triggered);
         // Snapshot the sphere so earlier edits cannot expand or change later target selection.
         List<BlockPos> affected=new ArrayList<>();
-        if(payload.effects().stream().anyMatch(SpellEffect::utility)) {
+        if(payload.effects().stream().anyMatch(e->e.utility() || AdvancedBlockEffects.applies(AdvancedElement.of(e.operation())) || AdvancedElement.of(e.operation())==AdvancedElement.BEDROCK_SPELL)) {
             for(BlockPos pos:BlockPos.betweenClosed(BlockPos.containing(center.subtract(radius,radius,radius)),
                     BlockPos.containing(center.add(radius,radius,radius)))) {
                 double dx=pos.getX()+.5-center.x,dy=pos.getY()+.5-center.y,dz=pos.getZ()+.5-center.z;
                 if(dx*dx+dy*dy+dz*dz<=radius*radius && level.hasChunkAt(pos)
                         && !level.isOutsideBuildHeight(pos) && !pos.equals(directBlock)) affected.add(pos.immutable());
             }
-            UtilitySpellEffects.applyBurstBlocks(payload.effects(),caster,affected);
+            UtilitySpellEffects.applyBurstBlocks(payload.effects(),caster,affected,triggered);
+        }
+        if(triggered!=null){
+            var copy=ElementDelivery.areaReplay(payload,triggered);
+            SpellMoments.after(level,20,()->{
+                if(caster!=null && caster.level()==level && !caster.isRemoved() && level.hasChunkAt(BlockPos.containing(center))){
+                    SpellCue.Kind.REPRISE.at(level,center);
+                    burst(level,caster,power,copy,center,radiusScale,directTarget,directBlock,authoredBurst);
+                }
+            });
         }
     }
 
-    private static void pushBurst(ServerLevel level, Entity entity, Vec3 center,double radius,SpellEntity burst) {
+    private static void pushBurst(ServerLevel level, Entity entity, Vec3 center,double radius,SpellEntity burst,java.util.Set<SpellEffect> triggered) {
         if(entity instanceof com.mcmagic.omnira.vehicle.CruiseOrbEntity)return;
         if(com.mcmagic.omnira.vehicle.CruiseOrbProtection.cabin(entity)!=null){burst.applyEffects(entity);return;}
         Vec3 difference = entity.getBoundingBox().getCenter().subtract(center);
         double distance = difference.length();
         if (distance >= radius) return;
         Vec3 direction = distance < .001 ? new Vec3(0, 1, 0) : difference.normalize();
-        entity.setDeltaMovement(entity.getDeltaMovement().add(direction.scale((1 - distance / radius) * .9)));
+        if(Aegis.active(entity)==null)entity.setDeltaMovement(entity.getDeltaMovement().add(direction.scale((1 - distance / radius) * .9)));
         entity.hurtMarked = true;
-        burst.applyEffects(entity);
+        var result=burst.applyEffects(entity);
+        if(triggered!=null)triggered.addAll(result.effects());
     }
 }

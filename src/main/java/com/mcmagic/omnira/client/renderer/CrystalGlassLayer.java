@@ -28,6 +28,8 @@ public abstract class CrystalGlassLayer extends RenderType {
     public static final RenderType STAR_JELLYFISH=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/star_jellyfish.png"));
     public static final RenderType LIGHT_SPIRIT=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/light_spirit.png"));
     public static final RenderType SHADOW_GHOST=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/shadow_ghost.png"));
+    public static final RenderType AEGIS=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/aegis.png"));
+    public static final RenderType ASH_MIST=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/ash_mist.png"));
     public static final RenderType SHADOW_MIST=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/shadow_mist.png"));
     public static final RenderType PULSE_RING=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/pulse_ring.png"));
     public static final RenderType WEAVER_SPIRIT=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/weaver_spirit.png"));
@@ -36,7 +38,7 @@ public abstract class CrystalGlassLayer extends RenderType {
     public static final RenderType FAUNA_1=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/riftstep_deer.png"));
     public static final RenderType FAUNA_2=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/rift_mantis.png"));
     public static final RenderType FAUNA_3=ENTITY.apply(ResourceLocation.parse("omnira:textures/entity/rift_moth.png"));
-    private static final java.util.List<RenderType> ENTITY_LAYERS=java.util.List.of(HERON,ARMOR_OUTER,ARMOR_INNER,AMBER,ARCHAEOPTERYX,STAR_JELLYFISH,LIGHT_SPIRIT,SHADOW_GHOST,SHADOW_MIST,PULSE_RING,WEAVER_SPIRIT,TIME_MOSQUITO,FAUNA_0,FAUNA_1,FAUNA_2,FAUNA_3);
+    private static final java.util.List<RenderType> ENTITY_LAYERS=java.util.List.of(HERON,ARMOR_OUTER,ARMOR_INNER,AMBER,ARCHAEOPTERYX,STAR_JELLYFISH,LIGHT_SPIRIT,SHADOW_GHOST,SHADOW_MIST,ASH_MIST,AEGIS,PULSE_RING,WEAVER_SPIRIT,TIME_MOSQUITO,FAUNA_0,FAUNA_1,FAUNA_2,FAUNA_3);
     static {
         String[] textures={"entity/night_heron_feathers","models/armor/crystal_armor_layer_1","models/armor/crystal_armor_layer_2",
                 "entity/solid_white","entity/archaeopteryx_spirit","entity/star_jellyfish","entity/light_spirit","entity/shadow_ghost","entity/shadow_mist","entity/pulse_ring","entity/weaver_spirit","entity/time_thief_mosquito","entity/agecoil_snail","entity/riftstep_deer","entity/rift_mantis","entity/rift_moth"};

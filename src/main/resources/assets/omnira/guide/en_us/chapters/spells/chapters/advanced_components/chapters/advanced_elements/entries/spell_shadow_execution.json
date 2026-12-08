@@ -1,0 +1,9 @@
+{
+  "id": "spell_shadow_execution",
+  "item": "omnira:element_shadow_execution",
+  "title": "Element: Shadow Execution",
+  "text": [
+    "Deals 4 base magic damage, plus 2 for every full 10% of maximum health the target has lost."
+  ],
+  "recipes": false
+}

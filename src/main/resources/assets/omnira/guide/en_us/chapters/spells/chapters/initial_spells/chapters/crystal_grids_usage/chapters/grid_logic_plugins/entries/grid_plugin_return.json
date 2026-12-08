@@ -1,0 +1,10 @@
+{
+  "id": "grid_plugin_return",
+  "item": "omnira:grid_plugin_return",
+  "title": "Round Trip",
+  "text": [
+    "The top slot is inactive. Spells in the remaining slots follow the lit arrow. At each end the direction reverses, starting with the spell just cast.",
+    "With A, B and C along the path, the sequence is A, B, C, C, B, A. Each spell keeps its normal cooldown, with no extra cycle cooldown."
+  ],
+  "recipes": true
+}

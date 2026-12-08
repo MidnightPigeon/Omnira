@@ -15,6 +15,7 @@ public final class SpellDamageSource extends DamageSource {
     }
     public static boolean direct(Entity hit,SpellDamageSource source,float amount){
         var target=SpellCasting.livingTarget(hit);
+        if(target!=null && amount>0 && !target.isInvulnerableTo(source) && Aegis.protect(target,source))return false;
         if(target!=null && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
                 && player.getData(com.mcmagic.omnira.registry.ModAttachments.AFFINITY).active()==com.mcmagic.omnira.mana.Affinity.SPACETIME)
             return com.mcmagic.omnira.combat.OmniraDamage.trueDamage(target,amount,source);

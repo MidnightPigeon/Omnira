@@ -1,0 +1,9 @@
+{
+  "id": "spell_dissection",
+  "item": "omnira:element_dissection",
+  "title": "要素：剖析",
+  "text": [
+    "目标剩余生命不超过10%时将其直接斩杀，物品战利品独立抽取两次，对首领也有效。每份强化使阈值提高5个百分点，最高20%；每份注魔增加一次抽取，最多四次。延时与神圣无效。"
+  ],
+  "recipes": false
+}

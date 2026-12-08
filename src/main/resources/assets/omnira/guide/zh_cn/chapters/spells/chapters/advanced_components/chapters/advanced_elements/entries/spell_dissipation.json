@@ -1,0 +1,9 @@
+{
+  "id": "spell_dissipation",
+  "item": "omnira:element_dissipation",
+  "title": "要素：逸散",
+  "text": [
+    "使目标获得30秒生命流逝，每秒损失1点生命，等量治疗5格内的另一生物。优先选择最近的玩家，其次是最近的其他生物。每份强化使流失量翻倍，最高每秒8点；延时增加30秒，注魔扩大2格治疗半径。"
+  ],
+  "recipes": false
+}

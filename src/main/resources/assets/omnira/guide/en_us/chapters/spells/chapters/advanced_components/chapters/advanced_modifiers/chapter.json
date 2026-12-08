@@ -1,0 +1,18 @@
+{
+  "id": "advanced_modifiers",
+  "title": "Advanced Modifiers",
+  "icon": "omnira:modifier_reprise",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/spell_mana_affinity.json",
+    "entries/spell_overload.json",
+    "entries/spell_reprise.json",
+    "entries/spell_illumination.json",
+    "entries/spell_breakthrough.json",
+    "entries/spell_buildup.json",
+    "entries/spell_judgment.json",
+    "entries/spell_solidification.json",
+    "entries/spell_prayer.json",
+    "entries/spell_discernment.json"
+  ]
+}

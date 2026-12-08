@@ -57,7 +57,7 @@ public final class LightDarkGameTests {
     @GameTest(template="spell_arena") public static void holyPreservesPotionTiersAndContactRelations(GameTestHelper h) {
         var cow=h.spawn(EntityType.COW,new BlockPos(3,3,3));var zombie=h.spawn(EntityType.ZOMBIE,new BlockPos(8,3,8));
         HolyMagic.touch(cow,cow);HolyMagic.touch(cow,zombie);
-        h.assertTrue(cow.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) && zombie.isOnFire(),"Holy contact classification incorrect");
+        h.assertTrue(cow.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) && !zombie.isOnFire(),"Holy contact classification incorrect");
         var effect=SpellEffect.compose(true,1,1);effect.apply(null,cow,cow,1,true);
         var regen=cow.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
         h.assertTrue(regen!=null && regen.getAmplifier()==effect.sustainedAmplifier(1) && regen.getDuration()==effect.duration(),"Holy altered sustained potion");h.succeed();

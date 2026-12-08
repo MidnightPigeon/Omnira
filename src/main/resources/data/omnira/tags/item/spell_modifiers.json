@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "omnira:amplification_star",
+    "omnira:lingering_thread",
+    "omnira:infusion_bud",
+    "omnira:holy_halo",
+    "omnira:modifier_mana_affinity",
+    "omnira:modifier_overload",
+    "omnira:modifier_reprise",
+    "omnira:modifier_illumination",
+    "omnira:modifier_breakthrough",
+    "omnira:modifier_buildup",
+    "omnira:modifier_judgment",
+    "omnira:modifier_solidification",
+    "omnira:modifier_prayer",
+    "omnira:modifier_discernment"
+  ]
+}

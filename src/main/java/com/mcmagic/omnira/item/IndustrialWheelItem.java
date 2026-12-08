@@ -71,8 +71,9 @@ public final class IndustrialWheelItem extends Item {
         if(!available()||!(stack.getItem() instanceof IndustrialWheelItem)||!p.isAlive()||p.isSpectator()||p.containerMenu!=p.inventoryMenu)return;
         // Always allow stopping, even while the last spell is cooling down.
         if(p.isShiftKeyDown()){stop(p);CrystalGridItem.open(p,-2);return;}
-        if(active(p)){stop(p);return;}
+        if(active(p) || com.mcmagic.omnira.spell.AdvancedModifiers.praying(p)){com.mcmagic.omnira.spell.AdvancedModifiers.cancel(p);stop(p);return;}
         if(p.getCooldowns().isOnCooldown(stack.getItem()))return;
+        if(com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(p,stack,StaffItem.nextCrystal(p),()->toggle(p,hand)))return;
         if(cast(p,stack)){
             stack.set(ModDataComponents.WHEEL_SPIN_START,p.level().getGameTime());
             ACTIVE.put(p.getUUID(),new Session(stack,CrystalGridMenu.locate(p,-2),hand,p.level().dimension()));
@@ -82,7 +83,8 @@ public final class IndustrialWheelItem extends Item {
         int special=StaffItem.nextSpellCooldown(p);
         var context=context(p,stack);
         if(StaffItem.castSequenceContents(p,context,STATS.shots(),stack)==0)return false;
-        p.getCooldowns().addCooldown(stack.getItem(),Math.max(special,SpellCooldowns.ticks(STATS.cooldownTicks(),context.cooldownReduction(),1)));
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(p,Math.max(special,SpellCooldowns.ticks(GridLogic.baseCooldown(CrystalGridMenu.locate(p,-2),STATS.cooldownTicks()),context.cooldownReduction(),1)));
+        p.getCooldowns().addCooldown(stack.getItem(),Math.max(special,SpellCooldowns.ticks(GridLogic.baseCooldown(CrystalGridMenu.locate(p,-2),STATS.cooldownTicks()),context.cooldownReduction(),1)));
         int step=(stack.getOrDefault(ModDataComponents.WHEEL_STEP,0)+1)%16;
         stack.set(ModDataComponents.WHEEL_STEP,step);
         stack.set(ModDataComponents.WHEEL_CAST_AT,p.level().getGameTime());
@@ -94,7 +96,9 @@ public final class IndustrialWheelItem extends Item {
         if(!p.isAlive()||p.isSpectator()||p.getItemInHand(s.hand)!=s.staff||p.containerMenu!=p.inventoryMenu
                 ||CrystalGridMenu.locate(p,-2)!=s.grid||!p.level().dimension().equals(s.dimension)){stop(p);return;}
         if(ChaosBeam.active(p))return;
-        if(!p.getCooldowns().isOnCooldown(s.staff.getItem())&&!cast(p,s.staff))stop(p);
+        if(p.getCooldowns().isOnCooldown(s.staff.getItem()))return;
+        if(com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(p,s.staff,StaffItem.nextCrystal(p),()->{if(active(p)&&!cast(p,s.staff))stop(p);}))return;
+        if(!cast(p,s.staff))stop(p);
     }
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){stop(e.getEntity());}
     @SubscribeEvent public static void dimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e){stop(e.getEntity());}

@@ -24,6 +24,9 @@ public final class Omnira {
     public Omnira(IEventBus modEventBus, ModContainer modContainer) {
         net.neoforged.neoforge.common.NeoForgeMod.enableMilkFluid();
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener((net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent event) ->
+                event.register(com.mcmagic.omnira.registry.EngineGridData.OUTPUT));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.mcmagic.omnira.registry.EngineGridData::onReload);
         if(net.neoforged.fml.ModList.get().isLoaded("create"))
             com.mcmagic.omnira.compat.CrystalEncasing.register(modEventBus);
         modEventBus.addListener(com.mcmagic.omnira.config.OmniraConfig::migrateReloadDefaults);

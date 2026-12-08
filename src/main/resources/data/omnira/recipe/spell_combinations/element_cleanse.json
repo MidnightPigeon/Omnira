@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:healing_dew"
+    },
+    {
+      "item": "omnira:dissociation_thread"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_cleanse"
+  },
+  "outer_shapeless": true
+}

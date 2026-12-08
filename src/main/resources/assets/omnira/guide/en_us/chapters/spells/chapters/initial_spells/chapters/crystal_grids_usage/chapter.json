@@ -8,5 +8,13 @@
     "entries/basic_crystal_grid.json",
     "entries/elemental_crystal_grid.json"
   ],
-  "chapters": []
+  "chapters": [
+    "chapters/grid_logic_plugins/chapter.json"
+  ],
+  "directory_order": [
+    "grid_frame",
+    "basic_crystal_grid",
+    "elemental_crystal_grid",
+    "grid_logic_plugins"
+  ]
 }

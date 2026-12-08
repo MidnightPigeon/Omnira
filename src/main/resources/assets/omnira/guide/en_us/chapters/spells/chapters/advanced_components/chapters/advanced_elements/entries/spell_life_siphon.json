@@ -1,0 +1,9 @@
+{
+  "id": "spell_life_siphon",
+  "item": "omnira:element_life_siphon",
+  "title": "Element: Life Siphon",
+  "text": [
+    "Applies the Damage element and restores half the health the target actually loses. An equipped Unbound Mana Core prevents this healing."
+  ],
+  "recipes": false
+}

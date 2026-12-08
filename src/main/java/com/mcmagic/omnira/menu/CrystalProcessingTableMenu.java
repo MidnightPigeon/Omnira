@@ -133,8 +133,8 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
                     return ItemStack.EMPTY;
                 }
             } else if (isElement(stack)) {
-                if(!moveItemStackTo(stack,ELEMENT_SLOT_START,ELEMENT_SLOT_END,false)) return ItemStack.EMPTY;
-            } else if (!moveItemStackTo(stack, MODIFIER_SLOT_START, MODIFIER_SLOT_END, false)) {
+                if(!getSlot(ELEMENT_SLOT_START).mayPlace(stack) || !moveItemStackTo(stack,ELEMENT_SLOT_START,ELEMENT_SLOT_END,false)) return ItemStack.EMPTY;
+            } else if (!getSlot(MODIFIER_SLOT_START).mayPlace(stack) || !moveItemStackTo(stack, MODIFIER_SLOT_START, MODIFIER_SLOT_END, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -166,18 +166,18 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
         for(int i=elementStart;i<elementEnd;i++)if(!(i==slot?stack:inv.getItem(i)).isEmpty())return false;
         for(int i=modStart;i<modEnd;i++){
             var m=i==slot?stack:inv.getItem(i);
-            if(!m.isEmpty() && !m.is(ModItems.LINGERING_THREAD.get()) && !m.is(ModItems.INFUSION_BUD.get())
-                    && !m.is(ModItems.AMPLIFICATION_STAR.get()) && !m.is(ModItems.HOLY_HALO.get()))return false;
+            if(!m.isEmpty() && !isModifier(m))return false;
         }
         return true;
     }
     public static boolean validChaosSlot(Container inv,int slot,ItemStack stack){return chaosSlots(inv,slot,stack,4,6,2,4);}
     public static boolean isElement(ItemStack stack) {return stack.is(com.mcmagic.omnira.registry.ModItemTags.SPELL_ELEMENTS);}
+    public static boolean isModifier(ItemStack stack) {return stack.is(com.mcmagic.omnira.registry.ModItemTags.SPELL_MODIFIERS);}
     public static boolean mayPlace(int slot,ItemStack stack) {
         return switch(slot) {
             case 0 -> isTargetMicrocore(stack);
             case 1 -> isShapeMaterial(stack);
-            case 2,3 -> true;
+            case 2,3 -> isModifier(stack);
             case 4,5 -> isElement(stack);
             case 6 -> isInk(stack);
             case 7 -> stack.is(ModItems.SPIRITUAL_CRYSTAL.get());
@@ -197,8 +197,8 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
     public double manaCost() {return com.mcmagic.omnira.mana.ManaCosts.cost(owner,baseManaCost());}
 
     public boolean canProcessCrystal() {
-        for(int i=ELEMENT_SLOT_START;i<ELEMENT_SLOT_END;i++)
-            if(!container.getItem(i).isEmpty() && !isElement(container.getItem(i))) return false;
+        for(int i=MODIFIER_SLOT_START;i<ELEMENT_SLOT_END;i++)
+            if(!container.getItem(i).isEmpty() && !mayPlace(i,container.getItem(i))) return false;
         return validChaosSlot(container,0,container.getItem(0)) && (worldCompleting||com.mcmagic.omnira.mana.ManaCosts.canSpend(owner,baseManaCost()))
                 && SpellPattern.fromMicrocores(container.getItem(TARGET_CORE_SLOT),container.getItem(SHAPE_CORE_SLOT)).isPresent()
                 && isInk(container.getItem(INK_SLOT))
@@ -210,8 +210,8 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
         addSlot(new FilteredSlot(container, TARGET_CORE_SLOT, 52, 32, s->validChaosSlot(container,0,s)&&isTargetMicrocore(s)&&SpellPattern.compatibleSlots(container,0,s)));
         addSlot(new FilteredSlot(container, SHAPE_CORE_SLOT, 108, 32, s->isShapeMaterial(s)&&SpellPattern.compatibleSlots(container,1,s)));
 
-        addSlot(new FilteredSlot(container, 2, 24, 68,s->validChaosSlot(container,2,s)));
-        addSlot(new FilteredSlot(container, 3, 52, 104,s->validChaosSlot(container,3,s)));
+        addSlot(new FilteredSlot(container, 2, 24, 68,s->isModifier(s)&&validChaosSlot(container,2,s)));
+        addSlot(new FilteredSlot(container, 3, 52, 104,s->isModifier(s)&&validChaosSlot(container,3,s)));
         addSlot(new FilteredSlot(container, 4, 108, 104, s->isElement(s)&&validChaosSlot(container,4,s)));
         addSlot(new FilteredSlot(container, 5, 136, 68, s->isElement(s)&&validChaosSlot(container,5,s)));
 
@@ -251,11 +251,14 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
             if(container.getItem(i).is(ModItems.AMPLIFICATION_STAR.get())) iron++;
             if(container.getItem(i).is(ModItems.INFUSION_BUD.get())) {infused=true;infusions++;}
         }
+        for(int i=modifierStart;i<modifierEnd;i++)if(container.getItem(i).is(ModItems.SPELL_BREAKTHROUGH.get())){iron+=4;break;}
         var effects=new java.util.ArrayList<com.mcmagic.omnira.spell.SpellEffect>();
         var seen=new java.util.HashSet<net.minecraft.world.item.Item>();
         for(int i=elementStart;i<elementEnd;i++) {
             var stack=container.getItem(i);
             if(stack.isEmpty() || !seen.add(stack.getItem())) continue;
+            var advanced=com.mcmagic.omnira.spell.AdvancedElement.of(stack);
+            if(advanced!=null)effects.add(com.mcmagic.omnira.spell.SpellEffect.utility(advanced.id,iron,clocks,infusions));
             if(stack.is(ModItems.DISSOCIATION_THREAD.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dissociation",iron,clocks,infusions));
             if(stack.is(ModItems.LIFE_DRAIN_ORIGIN.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dark_breath",iron,clocks,infusions));
             if(stack.is(ModItems.CONSTRUCTION_MATRIX.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("construction",iron,clocks,infusions));
@@ -287,6 +290,8 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
         for(int i=elementStart;i<elementEnd;i++) {
             var stack=container.getItem(i);
             if(stack.isEmpty() || !seenKeywords.add(stack.getItem())) continue;
+            var advanced=com.mcmagic.omnira.spell.AdvancedElement.of(stack);
+            if(advanced!=null)keywords.add(advanced.id);
             if(stack.is(ModItems.SHARP_BREATH.get())) keywords.add("harm");
             if(stack.is(ModItems.LIFE_DRAIN_ORIGIN.get())) keywords.add("dark_breath");
             if(stack.is(ModItems.DISSOCIATION_THREAD.get())) keywords.add("dissociation");
@@ -300,6 +305,10 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
             if(stack.is(ModItems.HOLY_HALO.get())) keywords.add("holy");
             if(stack.is(ModItems.AMPLIFICATION_STAR.get())) keywords.add("enhancement");
             if(stack.is(ModItems.INFUSION_BUD.get())) keywords.add("infusion");
+        }
+        for(int i=modifierStart;i<modifierEnd;i++){
+            var key=com.mcmagic.omnira.spell.AdvancedModifiers.keyword(container.getItem(i));
+            if(!key.isEmpty())keywords.add(key);
         }
         ItemStack output = outputItem.getDefaultInstance();
         output.set(ModDataComponents.SPELL_PATTERN.get(), pattern);

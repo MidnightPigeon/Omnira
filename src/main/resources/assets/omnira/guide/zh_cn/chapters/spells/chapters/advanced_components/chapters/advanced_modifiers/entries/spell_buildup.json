@@ -1,0 +1,9 @@
+{
+  "id": "spell_buildup",
+  "item": "omnira:modifier_buildup",
+  "title": "修饰：蓄势",
+  "text": [
+    "上一次施法的冷却结束后，蓄势在3秒内逐渐提供最高50%的法术强度加成。换杖或更换水晶会保留蓄势；再次成功施法便重新计时。"
+  ],
+  "recipes": false
+}

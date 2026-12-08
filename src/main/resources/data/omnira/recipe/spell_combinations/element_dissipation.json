@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:healing_dew"
+    },
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_dissipation"
+  },
+  "outer_shapeless": true
+}

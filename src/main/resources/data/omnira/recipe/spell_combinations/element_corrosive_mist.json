@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_corrosive_mist"
+  },
+  "outer_shapeless": true
+}

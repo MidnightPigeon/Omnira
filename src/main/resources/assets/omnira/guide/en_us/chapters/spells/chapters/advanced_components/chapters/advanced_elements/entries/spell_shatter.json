@@ -1,0 +1,9 @@
+{
+  "id": "spell_shatter",
+  "item": "omnira:element_shatter",
+  "title": "Element: Shatter",
+  "text": [
+    "Destroys one randomly chosen equipped hand or armor item. Base damage is 10 if an item breaks, or 2 otherwise."
+  ],
+  "recipes": false
+}

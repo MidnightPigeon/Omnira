@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:healing_dew"
+    },
+    {
+      "item": "omnira:amplification_star"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:compound_form_aegis"
+  },
+  "outer_shapeless": true
+}

@@ -1,0 +1,9 @@
+{
+  "id": "spell_sanctuary",
+  "item": "omnira:compound_form_sanctuary",
+  "title": "复合形态：圣所",
+  "text": [
+    "脚下展开半径5格的圣所，持续15秒。自身及碰撞箱触及上半球的友方会在展开时及此后每3秒受到一次效果，收束时最后触发一次。"
+  ],
+  "recipes": false
+}

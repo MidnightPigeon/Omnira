@@ -1,0 +1,9 @@
+{
+  "id": "spell_discernment",
+  "item": "omnira:modifier_discernment",
+  "title": "修饰：甄别",
+  "text": [
+    "范围伤害只作用于敌对目标，范围治疗只作用于施法者与友方。雾团也会筛选目标。"
+  ],
+  "recipes": false
+}

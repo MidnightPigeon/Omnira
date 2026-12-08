@@ -54,6 +54,7 @@ public final class OmniraDamage {
     public static boolean unavoidable(LivingEntity target,float amount,DamageSource source){return trueDamage(target,amount,source);}
     private static boolean apply(LivingEntity target,float amount,DamageSource source){
         if(!(target.level() instanceof ServerLevel server)||!target.isAlive()||!Float.isFinite(amount)||amount<=0)return false;
+        if(com.mcmagic.omnira.spell.Aegis.protect(target,source))return false;
         source=source(target,source);
         if(!isPayment(source)&&PhaseConcealment.blocks(target,source))return false;
         if(!isPayment(source)&&source.getEntity()!=target)amount+=HeldCombatAttributes.flatBonus(source.getEntity());

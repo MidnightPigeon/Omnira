@@ -45,6 +45,12 @@ ServerEvents.recipes(event => {
 - **世界演化**：`series` 将多阶段及替代材料归为同一流程和 JEI 配方，默认 `omnira:myriad_confluence`。现有系列另有 `omnira:world_probability`、`omnira:myriad_codex`，最多三种可启动系列。名称键为 `miniature.<namespace>.series.<path>`（路径斜线改为点）。该字段仅分组，不能自行增加场景或改变终产物。
 - **重载**：进行中的任务按各机器规则结算，不保证立即替换。配方缓存须在数据重载和服务器停止时失效；ItemStack、FluidStack 模板修改前先复制。
 
+## 引擎倍率与日晷时间线
+
+魔力引擎和时空引擎共用 `data/omnira/data_maps/item/engine_grid_multiplier.json`。在 `values` 中为物品 ID 或物品标签指定至少为 1 的倍率，例如 `{"values":{"example:custom_grid":1.75}}`。三个格栅槽的倍率相乘。
+
+在 `data/omnira/tags/item/timeline/<组名>.json` 定义物品标签即可新增日晷等量互换组。输入同时属于多组时，候选产物取这些组的并集并去重。`#c:ingots` 也参与互换，记忆立方沿用专属状态转换。
+
 ## Java与自动化
 
 通过 Level 查询指定面上的 `Capabilities.ItemHandler.BLOCK`、`FluidHandler.BLOCK`、`EnergyStorage.BLOCK`，遵循模拟、提交、返回值和能力失效机制。没有能力表示该面不开放，不能绕过升级筛选、端口方向或多方块控制器限制。

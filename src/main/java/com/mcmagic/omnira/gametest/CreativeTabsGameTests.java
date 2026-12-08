@@ -16,6 +16,8 @@ public final class CreativeTabsGameTests {
                 ModCreativeModeTabs.Category.STORAGE,List.of("pocket_magic_bottle","dream_rabbit_remains","alice_dream_rabbit_sigil","spacetime_waymark","recall_crystal","enhanced_recall_crystal"),
                 ModCreativeModeTabs.Category.MISC,List.of("alchemical_waste","stardust","decayed_timeflow_bucket","void_starflow_bucket","dilute_spacetime_bucket","refined_spacetime_bucket"));
         expected.forEach((category,ids)->h.assertTrue(ModCreativeModeTabs.declaredIds(category).containsAll(ids),"Functional category drift: "+category));
+        var components=ModCreativeModeTabs.declaredIds(ModCreativeModeTabs.Category.COMPONENTS);
+        h.assertTrue(components.containsAll(List.of("sharp_breath","miniature_world","element_corrosive_mist","modifier_discernment","compound_form_etching")) && components.stream().noneMatch(id->id.endsWith("_microcore") || id.equals("unordered_element_cluster")),"Spell components must include each family and exclude microcores");
         var building=ModCreativeModeTabs.declaredIds(ModCreativeModeTabs.Category.BUILDING);
         for(var family:List.of("spiritual_crystal","infused_crystal","dream_crystal","spatial_crystal")){
             int index=building.indexOf(family+"_block");
@@ -24,8 +26,8 @@ public final class CreativeTabsGameTests {
         adjacent(h,ModCreativeModeTabs.Category.BUILDING,List.of("spatial_stability_anchor","dormant_spatial_stability_anchor"));
         adjacent(h,ModCreativeModeTabs.Category.RESEARCH,List.of("rough_alchemy_cauldron","primitive_reaction_cauldron","large_alchemical_reaction_pool"));
         adjacent(h,ModCreativeModeTabs.Category.RESEARCH,List.of("rough_alchemical_energy_core","enhanced_alchemical_energy_core"));
-        adjacent(h,ModCreativeModeTabs.Category.MISC,List.of("earth_microcore","water_microcore","fire_microcore","air_microcore","light_microcore","dark_microcore","time_microcore","space_microcore","omni_microcore"));
-        adjacent(h,ModCreativeModeTabs.Category.SPELLS,List.of("amplification_star","lingering_thread","infusion_bud","holy_halo"));
+        adjacent(h,ModCreativeModeTabs.Category.MISC,List.of("earth_microcore","water_microcore","fire_microcore","air_microcore","light_microcore","dark_microcore","time_microcore","space_microcore","omni_microcore","unordered_element_cluster"));
+        adjacent(h,ModCreativeModeTabs.Category.COMPONENTS,List.of("amplification_star","lingering_thread","infusion_bud","holy_halo"));
         adjacent(h,ModCreativeModeTabs.Category.MISC,List.of("decayed_timeflow_bucket","void_starflow_bucket","dilute_spacetime_bucket","refined_spacetime_bucket"));
         adjacent(h,ModCreativeModeTabs.Category.STORAGE,List.of("dream_rabbit_remains","alice_dream_rabbit_sigil"));
         h.succeed();
@@ -74,13 +76,13 @@ public final class CreativeTabsGameTests {
         var equipment=ModCreativeModeTabs.declaredIds(ModCreativeModeTabs.Category.SPELLS);
         int d=equipment.indexOf("d_class_credentials");
         h.assertTrue(equipment.subList(d,d+4).equals(List.of("d_class_credentials","c_class_credentials","b_class_credentials","a_class_credentials")),"Credential progression scrambled");
-        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.keySet().stream().filter(id->id.getNamespace().equals("omnira")).count()==5,"Expected exactly five Omnira tabs");
-        for(var holder:List.of(ModCreativeModeTabs.MAGIC_MOD_TAB,ModCreativeModeTabs.RESEARCH_TAB,ModCreativeModeTabs.STORAGE_TAB,ModCreativeModeTabs.BUILDING_TAB,ModCreativeModeTabs.MISC_TAB)) {
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.keySet().stream().filter(id->id.getNamespace().equals("omnira")).count()==6,"Expected exactly six Omnira tabs");
+        for(var holder:List.of(ModCreativeModeTabs.MAGIC_MOD_TAB,ModCreativeModeTabs.COMPONENTS_TAB,ModCreativeModeTabs.RESEARCH_TAB,ModCreativeModeTabs.STORAGE_TAB,ModCreativeModeTabs.BUILDING_TAB,ModCreativeModeTabs.MISC_TAB)) {
             holder.get().buildContents(parameters);
             h.assertTrue(!holder.get().getDisplayItems().isEmpty(),"Registered tab did not populate");
         }
         var ordered=net.neoforged.neoforge.common.CreativeModeTabRegistry.getSortedCreativeModeTabs();
-        var own=List.of(ModCreativeModeTabs.MAGIC_MOD_TAB.get(),ModCreativeModeTabs.RESEARCH_TAB.get(),ModCreativeModeTabs.STORAGE_TAB.get(),ModCreativeModeTabs.BUILDING_TAB.get(),ModCreativeModeTabs.MISC_TAB.get());
+        var own=List.of(ModCreativeModeTabs.MAGIC_MOD_TAB.get(),ModCreativeModeTabs.COMPONENTS_TAB.get(),ModCreativeModeTabs.RESEARCH_TAB.get(),ModCreativeModeTabs.STORAGE_TAB.get(),ModCreativeModeTabs.BUILDING_TAB.get(),ModCreativeModeTabs.MISC_TAB.get());
         int start=ordered.indexOf(own.getFirst());
         h.assertTrue(start>=0&&start+own.size()<=ordered.size()&&ordered.subList(start,start+own.size()).equals(own),"Omnira tabs are not contiguous");
         var outsiders=ordered.stream().filter(tab->!own.contains(tab)).toList();

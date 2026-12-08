@@ -4,7 +4,7 @@
   "title": "Permanent Staff Modifiers",
   "text": [
     "Fit staff modifiers at an Advanced Assembly Table. Amplification Stars grant Enhancement, Lingering Threads grant Delay, Holy Halos grant Holy Magic, and Infusion Buds grant Infusion.",
-    "Each installation uses one enhancement slot and preserves parts, enchantments and runes. Wooden and blaze shafts have one slot; shadow shafts have two. Repeated modifiers are allowed within capacity and cannot be removed. A driving spell core is required."
+    "Each installation requires a driving spell core and uses one shaft enhancement slot. You can install the same modifier more than once. Installations are permanent and preserve the staff’s parts, enchantments and runes."
   ],
   "recipes": false,
   "links": [

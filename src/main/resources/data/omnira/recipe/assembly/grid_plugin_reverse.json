@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "omnira:time_warp_point"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:grid_frame"
+    }
+  ],
+  "result": {
+    "id": "omnira:grid_plugin_reverse"
+  },
+  "outer_shapeless": true
+}

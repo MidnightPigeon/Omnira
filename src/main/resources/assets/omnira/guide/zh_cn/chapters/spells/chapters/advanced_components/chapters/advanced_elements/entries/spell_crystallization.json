@@ -1,0 +1,9 @@
+{
+  "id": "spell_crystallization",
+  "item": "omnira:element_crystallization",
+  "title": "要素：晶化",
+  "text": [
+    "将完整的可挖掘方块变为灵性水晶方块，注魔后变为注灵水晶方块。容器中的物品也随原方块消失。命中生物则给予30秒生命恢复Ⅰ与抗性提升Ⅰ。强化或注魔各提高一级，延时每份延长30秒。"
+  ],
+  "recipes": false
+}

@@ -25,6 +25,8 @@ public final class CrystalGridRenderer extends BlockEntityWithoutLevelRenderer {
         var mc=Minecraft.getInstance();
         String name=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         draw(name,"frame",stack,pose,buffers,light,overlay);
+        var plugin=com.mcmagic.omnira.item.GridLogic.of(stack);
+        if(plugin!=null)draw("grid_plugin_"+plugin.getSerializedName(),"mount",stack,pose,buffers,light,overlay);
         double time=mc.level==null?0:mc.level.getGameTime()+mc.getTimer().getGameTimeDeltaPartialTick(false);
         pose.pushPose();
         pose.translate(.5,.5+Math.sin(time*.045)*.012,.5);

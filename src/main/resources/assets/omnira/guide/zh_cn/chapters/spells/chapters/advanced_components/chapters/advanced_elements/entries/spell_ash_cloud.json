@@ -1,0 +1,9 @@
+{
+  "id": "spell_ash_cloud",
+  "item": "omnira:element_ash_cloud",
+  "title": "要素：灰烬",
+  "text": [
+    "落点升起固定的灰云。每逢暗雾本应造成伤害时，灰云便在10格内随机破坏一个可破坏方块，并留下掉落物。影响暗雾时长或频率的修饰同样适用。"
+  ],
+  "recipes": false
+}

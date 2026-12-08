@@ -36,7 +36,7 @@ public final class SableMultiblockGameTests {
         if(net.neoforged.fml.ModList.get().isLoaded("create"))check(h,"kinetic_ports");else h.succeed();
     }
     @GameTest(template="spell_arena") public static void onePortMovedDisconnects(GameTestHelper h){check(h,"one_port");}
-    @GameTest(template="spell_arena") public static void nativeStormPreservesOutsideBlocks(GameTestHelper h){
+    @GameTest(template="spell_arena",batch="sable_storm_range") public static void nativeStormPreservesOutsideBlocks(GameTestHelper h){
         if(net.neoforged.fml.ModList.get().isLoaded("sable"))SpacetimeCompatibilityChecks.sable(h);else h.succeed();
     }
 }

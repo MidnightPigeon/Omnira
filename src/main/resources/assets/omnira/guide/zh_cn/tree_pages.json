@@ -98,7 +98,8 @@
       "links": [
         "basic_crystal_grid",
         "elemental_crystal_grid",
-        "grid_frame"
+        "grid_frame",
+        "grid_logic_plugins"
       ]
     },
     {

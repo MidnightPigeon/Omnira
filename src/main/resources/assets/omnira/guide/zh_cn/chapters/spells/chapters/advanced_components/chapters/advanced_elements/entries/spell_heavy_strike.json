@@ -1,0 +1,9 @@
+{
+  "id": "spell_heavy_strike",
+  "item": "omnira:element_heavy_strike",
+  "title": "要素：重击",
+  "text": [
+    "重击必定暴击，基础物理伤害为6点。每份强化增加3点基础伤害；注魔将伤害转为魔法伤害。"
+  ],
+  "recipes": false
+}

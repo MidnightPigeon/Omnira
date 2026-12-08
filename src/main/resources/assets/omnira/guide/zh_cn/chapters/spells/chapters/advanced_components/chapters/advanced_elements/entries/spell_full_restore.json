@@ -1,0 +1,9 @@
+{
+  "id": "spell_full_restore",
+  "item": "omnira:element_full_restore",
+  "title": "要素：全复",
+  "text": [
+    "立即补满目标生命，同时为玩家补满饱食度。对逆转药水治疗的生物，改为造成等同于其最大生命值的伤害。基础修饰不影响全复。"
+  ],
+  "recipes": false
+}

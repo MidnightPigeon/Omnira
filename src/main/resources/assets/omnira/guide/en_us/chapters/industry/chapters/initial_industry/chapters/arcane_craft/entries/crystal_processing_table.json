@@ -4,8 +4,8 @@
   "title": "Crystal Processing Table",
   "text": [
     "The crystal processing table writes low-tier spell crystals.",
-    "The upper-left target microcore is required; the upper-right shape modifier is optional. The left slots hold modifiers and the right slots hold elements, all optional. Add ink and a spiritual crystal in the center, then begin writing.",
-    "The base cost is 10 mana per spell component, followed by cost reductions. Ink and the substrate do not count as components."
+    "For a regular spell, place a microcore in the upper-left slot to set the target. A second microcore in the upper-right slot sets the combined form. The two slots on the left accept modifiers and the two on the right accept elements. Both groups are optional. Supply ink or an ink sac and a Spiritual Crystal in the center to write the spell.",
+    "Each spell component contributes 10 mana to the casting cost. Add the percentage changes from the form and modifiers, then apply that total to the cost. Ink and the carrier crystal do not count as components."
   ],
   "recipes": true,
   "links": [

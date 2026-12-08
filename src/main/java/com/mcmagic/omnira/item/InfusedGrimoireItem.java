@@ -100,7 +100,9 @@ public final class InfusedGrimoireItem extends Item {
         var entity=hit instanceof EntityHitResult entityHit?entityHit.getEntity():null;
         projectile.home(entity,entity==null?hit.getLocation():entity.getBoundingBox().getCenter());
         if(entity==null && hit instanceof net.minecraft.world.phys.BlockHitResult block)projectile.homeBlock(block);
-        IndependentSpellCooldown.start(player,stack,SpellCooldowns.ticks(player,kind==Kind.SANCTIFIED?30:60,1));
+        int cooldown=SpellCooldowns.ticks(player,kind==Kind.SANCTIFIED?30:60,1);
+        IndependentSpellCooldown.start(player,stack,cooldown);
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,cooldown);
         server.playSound(null,player.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.8F,kind==Kind.CORRUPTED?.75F:1.3F);
         return InteractionResultHolder.success(stack);
     }

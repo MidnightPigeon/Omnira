@@ -46,7 +46,7 @@ public final class CompositeSpellMotion {
         spell.setSpellColor(kind==SpellEntity.Kind.REVERSE_FLOW?0xA6EDBA:0x94ACF5);
         return spell;
     }
-    public static boolean enhanced(SpellPayload payload){return payload.keywords().contains("enhancement")||payload.effects().stream().anyMatch(e->e.enhancement()>0);}
+    public static boolean enhanced(SpellPayload payload){return payload.keywords().contains("enhancement")||payload.keywords().contains("modifier_breakthrough")||payload.effects().stream().anyMatch(e->e.enhancement()>0);}
     public static boolean infused(SpellPayload payload){return payload.keywords().contains("infusion")||payload.effects().stream().anyMatch(e->e.infused()||e.infusion()>0);}
     public static int percentDamage(LivingEntity target,boolean infusion){
         boolean boss=com.mcmagic.omnira.spell.ConstructionPrison.boss(target);
@@ -115,6 +115,14 @@ public final class CompositeSpellMotion {
             var living=SpellCasting.livingTarget(entity);UUID id=living==null?entity.getUUID():living.getUUID();
             if(touched.contains(id)||!bladeTouches(entity.getBoundingBox(),from,to,right,up,width,height))continue;
             touched.add(id);
+            if(entity instanceof com.mcmagic.omnira.spell.Aegis shield){
+                if(!shield.belongsTo(owner)){
+                    shield.hurt(level.damageSources().magic(),1);
+                    if(!shield.isRemoved())spell.applyEffects(shield);
+                }
+                continue;
+            }
+            if(entity==owner && com.mcmagic.omnira.spell.Aegis.active(owner)!=null)continue;
             int damage=living==null?0:percentDamage(living,infused(payload));
             if(living!=null&&living.isAlive()&&!(living instanceof Player p&&(p.isCreative()||p.isSpectator()))){
                 com.mcmagic.omnira.combat.OmniraDamage.trueDamage(living,damage,

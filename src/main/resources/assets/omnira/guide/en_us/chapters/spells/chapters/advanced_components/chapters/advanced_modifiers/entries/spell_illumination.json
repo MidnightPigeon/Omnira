@@ -1,0 +1,9 @@
+{
+  "id": "spell_illumination",
+  "item": "omnira:modifier_illumination",
+  "title": "Modifier: Illumination",
+  "text": [
+    "Spell power scales with the light level in the caster's block, from 50% in darkness to 200% at full light. Each light level adds 10 percentage points."
+  ],
+  "recipes": false
+}

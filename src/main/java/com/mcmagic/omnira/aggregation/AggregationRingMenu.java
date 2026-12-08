@@ -43,9 +43,16 @@ public final class AggregationRingMenu extends AbstractContainerMenu {
         var copy=stack.copy();boolean moved=false;
         if(index<AggregationLayout.SLOTS)moved=moveItemStackTo(stack,AggregationLayout.SLOTS,slots.size(),true);
         else if(progress()==0){
-            int[][] ranges=com.mcmagic.omnira.spell.SpellPattern.cluster(stack)?new int[][]{{1,2},{0,1}}:stack.is(com.mcmagic.omnira.registry.ModItems.OMNI_MICROCORE.get())?new int[][]{{0,1}}:com.mcmagic.omnira.menu.CrystalProcessingTableMenu.isTargetMicrocore(stack)?new int[][]{{0,2},{2,5},{5,8}}:
-                    new int[][]{{8,11},{2,5},{5,8}};
-            for(var range:ranges)if(moveItemStackTo(stack,range[0],range[1],false)){moved=true;break;}
+            if(com.mcmagic.omnira.spell.SpellPattern.cluster(stack) && getSlot(1).mayPlace(stack))
+                moved=moveItemStackTo(stack,1,2,false);
+            // Route only to eligible slots, including when an old stack is already present.
+            for(int i=0;i<AggregationLayout.OUTPUT && !moved;i++){
+                if(!getSlot(i).mayPlace(stack))continue;
+                int end=i+1;
+                while(end<AggregationLayout.OUTPUT && getSlot(end).mayPlace(stack))end++;
+                moved=moveItemStackTo(stack,i,end,false);
+                i=end-1;
+            }
         }
         if(!moved)return ItemStack.EMPTY;
         if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();slot.onTake(player,stack);return copy;

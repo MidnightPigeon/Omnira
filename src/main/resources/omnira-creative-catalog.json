@@ -21,6 +21,10 @@
         "elemental_crystal_grid",
         "arcane_crystal_grid",
         "omni_crystal_grid",
+        "grid_plugin_reverse",
+        "grid_plugin_repeat",
+        "grid_plugin_return",
+        "grid_plugin_unordered",
         "primordial_spell_core",
         "dream_spell_core",
         "light_dark_spell_core",
@@ -29,26 +33,6 @@
         "low_tier_magic_crystal",
         "high_tier_magic_crystal",
         "world_rotation_crystal"
-      ]
-    },
-    {
-      "group": "Spell elements",
-      "items": [
-        "sharp_breath",
-        "healing_dew",
-        "dissociation_thread",
-        "construction_matrix",
-        "life_drain_origin",
-        "miniature_world"
-      ]
-    },
-    {
-      "group": "Spell modifiers",
-      "items": [
-        "amplification_star",
-        "lingering_thread",
-        "infusion_bud",
-        "holy_halo"
       ]
     },
     {
@@ -181,6 +165,72 @@
         "storm_curse",
         "amon_gaze",
         "spatial_overload"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "group": "Base elements and Reload",
+      "items": [
+        "sharp_breath",
+        "healing_dew",
+        "dissociation_thread",
+        "construction_matrix",
+        "life_drain_origin",
+        "miniature_world"
+      ]
+    },
+    {
+      "group": "Advanced elements",
+      "items": [
+        "element_heavy_strike",
+        "element_life_siphon",
+        "element_shatter",
+        "element_annihilation",
+        "element_shadow_execution",
+        "element_full_restore",
+        "element_cleanse",
+        "element_crystallization",
+        "element_dissipation",
+        "element_dissection",
+        "element_intact_harvest",
+        "element_banishment",
+        "element_bedrock_spell",
+        "element_ash_cloud",
+        "element_corrosive_mist"
+      ]
+    },
+    {
+      "group": "Spell modifiers",
+      "items": [
+        "amplification_star",
+        "lingering_thread",
+        "infusion_bud",
+        "holy_halo"
+      ]
+    },
+    {
+      "group": "Advanced modifiers",
+      "items": [
+        "modifier_mana_affinity",
+        "modifier_overload",
+        "modifier_reprise",
+        "modifier_illumination",
+        "modifier_breakthrough",
+        "modifier_buildup",
+        "modifier_judgment",
+        "modifier_solidification",
+        "modifier_prayer",
+        "modifier_discernment"
+      ]
+    },
+    {
+      "group": "Compound forms",
+      "items": [
+        "compound_form_convergence",
+        "compound_form_aegis",
+        "compound_form_sanctuary",
+        "compound_form_etching"
       ]
     }
   ],

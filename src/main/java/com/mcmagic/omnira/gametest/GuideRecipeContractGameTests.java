@@ -23,7 +23,9 @@ public final class GuideRecipeContractGameTests {
     private static ItemStack shown(Slot slot,int tick){return slot.items().isEmpty()?ItemStack.EMPTY:slot.items().get(Math.floorMod(tick,slot.items().size())).copy();}
     private static ItemStack shown(Diagram d,int x,int y){return shown(at(d,x,y),0);}
     private static void output(GameTestHelper h,Diagram d,int x,int y,ItemStack actual){
-        h.assertTrue(at(d,x,y).output()&&ItemStack.matches(shown(d,x,y),actual),"Guide result/count/components differ: "+d.title().getString());
+        var pictured=shown(d,x,y);
+        h.assertTrue(at(d,x,y).output()&&AssemblyOrderGameTests.sameProduct(pictured,actual),"Guide result differs: "+d.title().getString()
+                +" shows "+pictured+" "+pictured.getComponentsPatch()+", produced "+actual+" "+actual.getComponentsPatch());
     }
     private static void entries(JsonObject chapter,Set<Item> items){
         if(chapter.has("entries"))for(var entry:chapter.getAsJsonArray("entries")){

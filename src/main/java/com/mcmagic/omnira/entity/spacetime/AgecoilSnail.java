@@ -16,6 +16,7 @@ public final class AgecoilSnail extends PathfinderMob {
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(SHELTER,0);}
     @Override protected void registerGoals(){goalSelector.addGoal(0,new FloatGoal(this));goalSelector.addGoal(3,new WaterAvoidingRandomStrollGoal(this,1));goalSelector.addGoal(4,new RandomLookAroundGoal(this));}
     public int shelterTicks(){return entityData.get(SHELTER);}
+    @Override public boolean isAggressive(){return aggressor!=null || super.isAggressive();}
     @Override public boolean isPickable(){return shelterTicks()==0&&super.isPickable();}
     @Override public boolean isAttackable(){return shelterTicks()==0&&super.isAttackable();}
     @Override public boolean isInvulnerableTo(DamageSource source){return shelterTicks()>0||super.isInvulnerableTo(source);}

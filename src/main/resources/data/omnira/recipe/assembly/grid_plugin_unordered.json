@@ -1,0 +1,26 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:unordered_element_cluster"
+    },
+    {
+      "item": "omnira:unordered_element_cluster"
+    },
+    {
+      "item": "omnira:unordered_element_cluster"
+    },
+    {
+      "item": "minecraft:dropper"
+    },
+    [],
+    [],
+    {
+      "item": "omnira:grid_frame"
+    }
+  ],
+  "result": {
+    "id": "omnira:grid_plugin_unordered"
+  },
+  "outer_shapeless": true
+}

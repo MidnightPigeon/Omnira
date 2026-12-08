@@ -1,0 +1,9 @@
+{
+  "id": "spell_reprise",
+  "item": "omnira:modifier_reprise",
+  "title": "修饰：重奏",
+  "text": [
+    "效果触发1秒后，在原地点再次生效一次。若原目标已经死亡，针对它的效果无法重现。蚀刻会从原点再伸出八条刻线。"
+  ],
+  "recipes": false
+}

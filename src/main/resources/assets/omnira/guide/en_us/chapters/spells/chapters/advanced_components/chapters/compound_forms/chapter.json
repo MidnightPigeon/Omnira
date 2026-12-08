@@ -1,0 +1,12 @@
+{
+  "id": "compound_forms",
+  "title": "Compound Forms",
+  "icon": "omnira:compound_form_convergence",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/spell_convergence.json",
+    "entries/spell_aegis.json",
+    "entries/spell_sanctuary.json",
+    "entries/spell_etching.json"
+  ]
+}

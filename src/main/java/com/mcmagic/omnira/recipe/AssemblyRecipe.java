@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public record AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean outerShapeless,String operation,boolean returnRemainders) implements Recipe<AssemblyRecipe.Input> {
-    private static final java.util.Set<String> PRESERVING_OPERATIONS=java.util.Set.of("resonant_orb","grid_upgrade","staff_upgrade","arquebus_upgrade");
+    private static final java.util.Set<String> PRESERVING_OPERATIONS=java.util.Set.of("resonant_orb","grid_plugin","grid_upgrade","staff_upgrade","arquebus_upgrade");
     public AssemblyRecipe(List<Ingredient> slots,ItemStack result) {this(slots,result,false,"fixed");}
     public AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean outerShapeless) {this(slots,result,outerShapeless,"fixed");}
     public AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean outerShapeless,String operation) {this(slots,result,outerShapeless,operation,true);}
@@ -22,7 +22,7 @@ public record AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean out
         // Legacy JSON/network flags remain readable; outer materials are unordered except diagonal staff assembly.
         outerShapeless=!operation.equals("staff");
         result=result.copy();
-        if(!List.of("fixed","alternating","grid_upgrade","staff","staff_upgrade","arquebus","arquebus_upgrade","armor_exchange","resonant_orb","void_orb").contains(operation)) throw new IllegalArgumentException("Unknown assembly operation: "+operation);
+        if(!List.of("fixed","alternating","grid_plugin","grid_upgrade","staff","staff_upgrade","arquebus","arquebus_upgrade","armor_exchange","resonant_orb","void_orb").contains(operation)) throw new IllegalArgumentException("Unknown assembly operation: "+operation);
         boolean pairedPorts=result.is(com.mcmagic.omnira.registry.ModItems.SPACETIME_PORT.get()) && result.getCount()==2;
         if(slots.size()!=7 || slots.stream().allMatch(Ingredient::isEmpty) || result.getCount()!=1 && !pairedPorts)
             throw new IllegalArgumentException("Assembly requires seven positions, at least one component and one result");
@@ -65,6 +65,7 @@ public record AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean out
         if(operation.equals("arquebus_upgrade") && (!(input.getItem(6).getItem() instanceof com.mcmagic.omnira.item.ArcaneArquebusItem)
                 || com.mcmagic.omnira.item.ArcaneArquebusItem.upgraded(input.getItem(6)))) return false;
         if(operation.startsWith("staff")) return !StaffAssemblyRecipes.assemble(input,operation).isEmpty();
+        if(operation.equals("grid_plugin") && input.getItem(6).has(com.mcmagic.omnira.registry.ModDataComponents.GRID_PLUGIN))return false;
         return matches(slots.get(6),input.getItem(6)) && matchOuter(input,0,0)
                 && (!operation.equals("grid_upgrade") || !GridAssemblyRecipes.upgrade(input,result).isEmpty());
     }
@@ -97,6 +98,18 @@ public record AssemblyRecipe(List<Ingredient> slots,ItemStack result,boolean out
             gun.remove(com.mcmagic.omnira.registry.ModDataComponents.ANCESTOR_LAUNCHER);
             gun.set(com.mcmagic.omnira.registry.ModDataComponents.ARQUEBUS_PLUGIN,plugin);
             return gun;
+        }
+        if(operation.equals("grid_plugin")) {
+            var source=input.getItem(6);
+            var plugin=result.get(com.mcmagic.omnira.registry.ModDataComponents.GRID_PLUGIN);
+            if(plugin==null || !(source.getItem() instanceof com.mcmagic.omnira.item.CrystalGridItem grid)
+                    || source.has(com.mcmagic.omnira.registry.ModDataComponents.GRID_PLUGIN))return ItemStack.EMPTY;
+            var installed=source.copyWithCount(1);
+            installed.set(com.mcmagic.omnira.registry.ModDataComponents.GRID_PLUGIN,plugin);
+            installed.set(com.mcmagic.omnira.registry.ModDataComponents.GRID_CURSOR,plugin==com.mcmagic.omnira.item.GridLogic.REVERSE?grid.capacity-1:0);
+            if(plugin==com.mcmagic.omnira.item.GridLogic.UNORDERED)
+                installed.set(com.mcmagic.omnira.registry.ModDataComponents.GRID_ROUND,java.util.concurrent.ThreadLocalRandom.current().nextLong());
+            return installed;
         }
         if(operation.equals("grid_upgrade")) return GridAssemblyRecipes.upgrade(input,result);
         return operation.startsWith("staff")?StaffAssemblyRecipes.assemble(input,operation):result.copy();

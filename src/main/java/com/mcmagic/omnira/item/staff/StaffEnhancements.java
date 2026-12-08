@@ -63,7 +63,7 @@ public final class StaffEnhancements {
         int infusions=(int)additions.stream().filter("infusion"::equals).count();
         var effects=new ArrayList<SpellEffect>();
         for(var effect:payload.effects()) {
-            boolean potion=!effect.utility() && !effect.darkness();
+            boolean potion=com.mcmagic.omnira.spell.AdvancedElement.of(effect.operation())==null && !effect.utility() && !effect.darkness();
             int duration=effect.duration(),amplifier=effect.amplifier();
             if(potion) {
                 if(clocks>0) {

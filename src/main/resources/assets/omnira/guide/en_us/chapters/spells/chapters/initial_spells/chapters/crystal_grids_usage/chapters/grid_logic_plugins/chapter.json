@@ -1,0 +1,12 @@
+{
+  "id": "grid_logic_plugins",
+  "title": "Grid Logic Plugins",
+  "icon": "omnira:grid_plugin_reverse",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/grid_plugin_reverse.json",
+    "entries/grid_plugin_repeat.json",
+    "entries/grid_plugin_return.json",
+    "entries/grid_plugin_unordered.json"
+  ]
+}

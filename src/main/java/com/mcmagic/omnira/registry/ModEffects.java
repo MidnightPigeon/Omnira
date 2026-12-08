@@ -9,6 +9,7 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect,MobEffect> TEMPORAL_DISLOCATION=EFFECTS.register("temporal_dislocation",com.mcmagic.omnira.time.TemporalDislocation::new);
     public static final DeferredHolder<MobEffect,MobEffect> CONSTRUCTION_LOCK=EFFECTS.register("construction_lock",()->new LockEffect());
     public static final DeferredHolder<MobEffect,MobEffect> PLEASURABLE_AGONY=EFFECTS.register("pleasurable_agony",()->new AgonyEffect());
+    public static final DeferredHolder<MobEffect,MobEffect> LIFE_EBB=EFFECTS.register("life_ebb",com.mcmagic.omnira.spell.LifeEbb::new);
     private static final class AgonyEffect extends MobEffect {
         AgonyEffect() {super(MobEffectCategory.HARMFUL,0xC869AE);
             addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,

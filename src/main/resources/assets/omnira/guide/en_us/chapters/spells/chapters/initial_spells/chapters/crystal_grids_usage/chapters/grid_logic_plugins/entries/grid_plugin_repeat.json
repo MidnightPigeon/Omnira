@@ -1,0 +1,10 @@
+{
+  "id": "grid_plugin_repeat",
+  "item": "omnira:grid_plugin_repeat",
+  "title": "Repeat",
+  "text": [
+    "Only the spell in the top slot is cast, over and over. The other slots dim, and the grid keeps its attribute bonuses.",
+    "The book beneath the first slot turns a page with each cast. Base spell cooldown doubles before reductions apply. There is no cycle cooldown."
+  ],
+  "recipes": true
+}

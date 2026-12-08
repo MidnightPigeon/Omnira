@@ -41,7 +41,9 @@ public final class SpacetimeBlink {
         if(!ManaEvents.trySpendExact(player,manaCost(context.reduction())))return false;
         player.teleportTo(dest.x,dest.y,dest.z);
         player.fallDistance=0;
-        player.getCooldowns().addCooldown(stack.getItem(),SpellCooldowns.ticks(context.stats().cooldownTicks(),context.cooldownReduction(),1));
+        int cooldown=SpellCooldowns.ticks(context.stats().cooldownTicks(),context.cooldownReduction(),1);
+        player.getCooldowns().addCooldown(stack.getItem(),cooldown);
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,cooldown);
         return true;
     }
     private static boolean fits(ServerPlayer player,Vec3 dest){

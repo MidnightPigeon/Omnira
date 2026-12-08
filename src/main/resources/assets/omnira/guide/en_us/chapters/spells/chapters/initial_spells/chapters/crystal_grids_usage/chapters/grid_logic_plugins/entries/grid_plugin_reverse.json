@@ -1,0 +1,9 @@
+{
+  "id": "grid_plugin_reverse",
+  "item": "omnira:grid_plugin_reverse",
+  "title": "Reverse",
+  "text": [
+    "Spells run backwards from the last slot. The serpent’s head follows the next crystal. Spell cooldown is reduced by 20%, and the fixed cycle cooldown is halved."
+  ],
+  "recipes": true
+}

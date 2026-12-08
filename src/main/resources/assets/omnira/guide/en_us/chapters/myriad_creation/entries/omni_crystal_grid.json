@@ -5,12 +5,24 @@
   "recipes": true,
   "text": [
     "Craft at an Advanced Assembly Table. The upgrade preserves the spell chain and appends empty slots.",
-    "Holds 12 spell crystals. Provides a 4x engine output multiplier and an additional 10% spell cooldown reduction when equipped."
+    "Provides a 4x engine output multiplier and an additional 10% spell cooldown reduction when equipped."
   ],
   "links": [
-    {"target": "miniature_world_framework", "label": "Omni Microcores"},
-    {"target": "grains_to_towers", "label": "Cultivating Genesis Particles"},
-    {"target": "advanced_assembly_table", "label": "Advanced Assembly Table"},
-    {"target": "arcane_crystal_grid", "label": "Arcane Crystal Grid"}
+    {
+      "target": "miniature_world_framework",
+      "label": "Omni Microcores"
+    },
+    {
+      "target": "grains_to_towers",
+      "label": "Cultivating Genesis Particles"
+    },
+    {
+      "target": "advanced_assembly_table",
+      "label": "Advanced Assembly Table"
+    },
+    {
+      "target": "arcane_crystal_grid",
+      "label": "Arcane Crystal Grid"
+    }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "id": "spell_solidification",
+  "item": "omnira:modifier_solidification",
+  "title": "修饰：凝固",
+  "text": [
+    "施放时只在面前凝出一枚悬浮的法术水晶，右键收取。此次基础耗蓝增加100%。复制品移除全部凝固修饰，保留其余编写内容，并据此计算下次施法消耗。"
+  ],
+  "recipes": false
+}

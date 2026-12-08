@@ -56,7 +56,7 @@
           "text": "Core",
           "x": 36,
           "y": 0,
-          "width": 58,
+          "width": 62,
           "height": 11,
           "color": "#355E68"
         },
@@ -72,15 +72,15 @@
           "text": "Primordial",
           "x": 36,
           "y": 15,
-          "width": 58,
+          "width": 62,
           "height": 18,
           "color": "#405462"
         },
         {
           "text": "2×",
-          "x": 94,
+          "x": 99,
           "y": 15,
-          "width": 30,
+          "width": 25,
           "height": 18,
           "color": "#405462"
         },
@@ -88,15 +88,15 @@
           "text": "Dream, Light/Dark",
           "x": 36,
           "y": 35,
-          "width": 58,
+          "width": 62,
           "height": 22,
           "color": "#405462"
         },
         {
           "text": "3×",
-          "x": 94,
+          "x": 99,
           "y": 35,
-          "width": 30,
+          "width": 25,
           "height": 22,
           "color": "#405462"
         },
@@ -104,15 +104,15 @@
           "text": "Spacetime, Unbound",
           "x": 36,
           "y": 59,
-          "width": 58,
+          "width": 62,
           "height": 22,
           "color": "#405462"
         },
         {
           "text": "4×",
-          "x": 94,
+          "x": 99,
           "y": 59,
-          "width": 30,
+          "width": 25,
           "height": 22,
           "color": "#405462"
         },
@@ -120,15 +120,15 @@
           "text": "Empty",
           "x": 36,
           "y": 83,
-          "width": 58,
+          "width": 62,
           "height": 22,
           "color": "#405462"
         },
         {
           "text": "1×",
-          "x": 94,
+          "x": 99,
           "y": 83,
-          "width": 30,
+          "width": 25,
           "height": 22,
           "color": "#405462"
         }

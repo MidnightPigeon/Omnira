@@ -1,0 +1,23 @@
+{
+  "type": "omnira:assembly",
+  "operation": "grid_plugin",
+  "slots": [
+    {
+      "item": "omnira:grid_plugin_unordered"
+    },
+    [],
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:elemental_crystal_grid"
+    }
+  ],
+  "result": {
+    "id": "omnira:elemental_crystal_grid",
+    "components": {
+      "omnira:grid_plugin": "unordered"
+    }
+  }
+}

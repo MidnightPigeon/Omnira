@@ -1,0 +1,12 @@
+{
+  "id": "advanced_components",
+  "title": "Advanced Spell Components",
+  "icon": "omnira:compound_form_convergence",
+  "introduction": "introduction.json",
+  "entries": [],
+  "chapters": [
+    "chapters/advanced_elements/chapter.json",
+    "chapters/advanced_modifiers/chapter.json",
+    "chapters/compound_forms/chapter.json"
+  ]
+}

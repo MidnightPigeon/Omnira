@@ -33,8 +33,9 @@ public final class MillRepairGameTests {
             ball.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,ResourceLocation.parse(c.get("loot").getAsString())),91L);
             var saved=ball.saveWithFullMetadata(level.registryAccess());ball.loadWithComponents(saved,level.registryAccess());
             h.assertTrue(ball.hasPendingLoot()&&ball.getUpdateTag(level.registryAccess()).getBoolean("PendingLoot"),"Loot mist lost on reload");
-            var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);ball.createMenu(1,player.getInventory(),player);
-            h.assertTrue(!ball.hasPendingLoot()&&!ball.isEmpty(),"Loot must resolve only when opened");balls++;
+            var player=PlayerWorkstationGameTests.menuPlayer(h,"orb-viewer");
+            h.assertTrue(!CrystalBallGameTests.openOrb(h,ball,player).ball.isEmpty(),"Player found no cellar treasure");
+            player.closeContainer();balls++;
         }
         h.assertTrue(balls==2,"Expected two treasure balls");
         h.runAfterDelay(120,()->{

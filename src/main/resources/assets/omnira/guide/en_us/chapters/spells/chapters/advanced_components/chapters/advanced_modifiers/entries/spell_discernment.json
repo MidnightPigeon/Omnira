@@ -1,0 +1,9 @@
+{
+  "id": "spell_discernment",
+  "item": "omnira:modifier_discernment",
+  "title": "Modifier: Discernment",
+  "text": [
+    "Area damage affects only hostiles. Area healing affects only the caster and allies. The same filter applies to mist."
+  ],
+  "recipes": false
+}

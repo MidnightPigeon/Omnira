@@ -1,0 +1,9 @@
+{
+  "id": "spell_cleanse",
+  "item": "omnira:element_cleanse",
+  "title": "Element: Cleanse",
+  "text": [
+    "Clears every status effect from the target, including beneficial effects."
+  ],
+  "recipes": false
+}

@@ -1,0 +1,9 @@
+{
+  "id": "spell_crystallization",
+  "item": "omnira:element_crystallization",
+  "title": "Element: Crystallization",
+  "text": [
+    "Transmutes a whole breakable block into spiritual crystal, or infused crystal with Infusion. Any stored contents are lost. Living targets gain Regeneration I and Resistance I for 30 seconds. Enhancement and Infusion each raise both levels; each Delay adds 30 seconds."
+  ],
+  "recipes": false
+}

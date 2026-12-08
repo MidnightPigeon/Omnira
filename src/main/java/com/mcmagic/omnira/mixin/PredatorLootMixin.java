@@ -17,6 +17,9 @@ abstract class PredatorLootMixin {
         original.call(table,params,seed,consumer);
         var attacker=params.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
         var credited=attacker instanceof net.minecraft.server.level.ServerPlayer?attacker:params.getOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER);
+        var victim=params.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        int extra=victim==null?0:victim.getPersistentData().getInt(com.mcmagic.omnira.spell.AdvancedElement.EXTRA_ROLLS);
+        for(int roll=0;roll<Math.min(3,extra);roll++)original.call(table,params,0L,consumer);
         if(PredatorFate.extraLoot(credited))original.call(table,params,0L,consumer);
     }
 }

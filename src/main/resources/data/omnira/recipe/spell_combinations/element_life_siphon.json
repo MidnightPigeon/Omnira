@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:sharp_breath"
+    },
+    {
+      "item": "omnira:healing_dew"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_life_siphon"
+  },
+  "outer_shapeless": true
+}

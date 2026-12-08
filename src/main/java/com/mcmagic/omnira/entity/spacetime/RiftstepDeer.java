@@ -16,6 +16,7 @@ public final class RiftstepDeer extends PathfinderMob {
     private int stepCooldown,angerTicks;
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(ANGRY,false);b.define(RAMMING,false);}
     public boolean angry(){return entityData.get(ANGRY);}
+    @Override public boolean isAggressive(){return angry() || super.isAggressive();}
     public boolean ramming(){return entityData.get(RAMMING);}
     public float headLowering(float partial){return net.minecraft.util.Mth.lerp(partial,previousHeadLowering,headLowering);}
     private final class RamGoal extends MeleeAttackGoal {

@@ -1,0 +1,9 @@
+{
+  "id": "spell_mana_affinity",
+  "item": "omnira:modifier_mana_affinity",
+  "title": "修饰：亲魔",
+  "text": [
+    "该法术的法力消耗减半。"
+  ],
+  "recipes": false
+}

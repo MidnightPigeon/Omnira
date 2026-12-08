@@ -28,18 +28,23 @@ public final class WorldEntityKinds {
             &&(entity.getType().getCategory()!=MobCategory.MISC||boss(entity));}
     public static Kind kind(LivingEntity entity){
         if(boss(entity))return Kind.BOSS;
-        if(entity.getType().is(NEUTRAL)||entity instanceof NeutralMob||entity instanceof Spider
-                ||entity instanceof net.minecraft.world.entity.monster.piglin.Piglin||entity instanceof Dolphin||entity instanceof Pufferfish
-                ||entity instanceof net.minecraft.world.entity.animal.goat.Goat||entity instanceof net.minecraft.world.entity.animal.horse.Llama)return Kind.NEUTRAL;
+        if(neutralFamily(entity))return Kind.NEUTRAL;
         if(entity.getType().is(FRIENDLY))return Kind.FRIENDLY;
         return entity.getType().is(HOSTILE)||entity instanceof Enemy||entity.getType().getCategory()==MobCategory.MONSTER?Kind.HOSTILE:Kind.FRIENDLY;
+    }
+    public static boolean neutralFamily(LivingEntity entity){
+        return entity.getType().is(NEUTRAL)||entity instanceof NeutralMob||entity instanceof Spider
+                ||entity instanceof net.minecraft.world.entity.monster.piglin.Piglin||entity instanceof Dolphin||entity instanceof Pufferfish
+                ||entity instanceof net.minecraft.world.entity.animal.goat.Goat||entity instanceof net.minecraft.world.entity.animal.horse.Llama;
     }
     public static boolean hostileNow(LivingEntity entity){
         if(!eligible(entity))return false;var family=kind(entity);
         if(family==Kind.HOSTILE||family==Kind.BOSS)return true;
-        if(family!=Kind.NEUTRAL)return false;
-        if(entity instanceof NeutralMob neutral&&(neutral.getRemainingPersistentAngerTime()>0||neutral.getPersistentAngerTarget()!=null))return true;
-        var mob=(Mob)entity;var brain=mob.getBrain();
+        return family==Kind.NEUTRAL && aggressive((Mob)entity);
+    }
+    public static boolean aggressive(Mob mob){
+        if(mob instanceof NeutralMob neutral&&(neutral.getRemainingPersistentAngerTime()>0||neutral.getPersistentAngerTarget()!=null))return true;
+        var brain=mob.getBrain();
         return mob.getTarget()!=null||mob.isAggressive()
                 ||brain.hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET)
                 ||brain.hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.ANGRY_AT);

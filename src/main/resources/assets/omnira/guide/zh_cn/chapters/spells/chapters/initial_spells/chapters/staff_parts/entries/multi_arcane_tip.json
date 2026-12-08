@@ -3,7 +3,7 @@
   "item": "omnira:multi_arcane_tip",
   "title": "多重秘法杖端",
   "text": [
-    "每次施放 2 发，发间隔 0.3 秒，链内基础冷却 3 秒，提供 2 个魔纹槽。每发分别消耗法力。"
+    "一次施法连续发射两次，每发分别消耗法力。"
   ],
   "recipes": false,
   "links": [

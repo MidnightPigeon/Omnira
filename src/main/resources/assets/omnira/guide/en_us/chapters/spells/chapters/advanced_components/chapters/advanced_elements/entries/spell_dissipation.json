@@ -1,0 +1,9 @@
+{
+  "id": "spell_dissipation",
+  "item": "omnira:element_dissipation",
+  "title": "Element: Dissipation",
+  "text": [
+    "For 30 seconds the target loses 1 health per second. Each loss becomes potion healing for another creature within 5 blocks, preferring the nearest player, then the nearest other creature. Each Enhancement doubles the loss up to 8 per second. Delay adds 30 seconds and Infusion adds 2 blocks of reach."
+  ],
+  "recipes": false
+}

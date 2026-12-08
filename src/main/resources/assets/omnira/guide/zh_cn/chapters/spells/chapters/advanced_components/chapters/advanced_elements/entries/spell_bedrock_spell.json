@@ -1,0 +1,9 @@
+{
+  "id": "spell_bedrock_spell",
+  "item": "omnira:element_bedrock_spell",
+  "title": "要素：基石",
+  "text": [
+    "在落点放置一个纯粹固化时空，放置条件与构筑相同。基础修饰不影响基石。"
+  ],
+  "recipes": false
+}

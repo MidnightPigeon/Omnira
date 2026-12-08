@@ -1,0 +1,9 @@
+{
+  "id": "spell_buildup",
+  "item": "omnira:modifier_buildup",
+  "title": "Modifier: Buildup",
+  "text": [
+    "After the previous cast's cooldown ends, gain up to 50% spell power over 3 seconds without casting. Switching wands or crystals preserves the buildup. A successful cast restarts it."
+  ],
+  "recipes": false
+}

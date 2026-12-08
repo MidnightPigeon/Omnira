@@ -73,13 +73,19 @@ public final class KirisameGameTests {
         h.assertTrue(ball.hasPendingLoot()&&ball.tank.isEmpty(),"Treasure opened early");
         ball.unpackLootTable(null);h.assertTrue(ball.hasPendingLoot(),"Automation opened treasure");
         h.assertTrue(ball.fluidHandler.fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000),net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE)==0,"Automation filled sealed treasure");
-        ball.unpackLootTable(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
-        var fluid=ball.tank.getFluid().copy();
-        h.assertTrue(!ball.hasPendingLoot()&&fluid.getAmount()==ball.tank.getCapacity(),"Not full after opening");
+        var opener=PlayerWorkstationGameTests.menuPlayer(h,"orb-viewer");
+        var view=(com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity)CrystalBallGameTests.openOrb(h,ball,opener).ball;
+        var fluid=view.tank.getFluid().copy();
+        h.assertTrue(!view.hasPendingLoot()&&fluid.getAmount()==view.tank.getCapacity(),"Not full after opening");
         h.assertTrue(com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity.treasureFluids().contains(fluid.getFluid()),"Ineligible fluid");
-        ball.unpackLootTable(h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));h.assertTrue(net.neoforged.neoforge.fluids.FluidStack.matches(fluid,ball.tank.getFluid()),"Treasure rerolled");
+        opener.closeContainer();
+        view=(com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity)CrystalBallGameTests.openOrb(h,ball,opener).ball;
+        h.assertTrue(net.neoforged.neoforge.fluids.FluidStack.matches(fluid,view.tank.getFluid()),"Treasure rerolled");
+        opener.closeContainer();
         var saved=ball.saveWithFullMetadata(level.registryAccess());ball.loadWithComponents(saved,level.registryAccess());
-        h.assertTrue(!ball.hasPendingLoot()&&net.neoforged.neoforge.fluids.FluidStack.matches(fluid,ball.tank.getFluid()),"Fluid save lost");h.succeed();
+        view=(com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity)CrystalBallGameTests.openOrb(h,ball,opener).ball;
+        h.assertTrue(!view.hasPendingLoot()&&net.neoforged.neoforge.fluids.FluidStack.matches(fluid,view.tank.getFluid()),"Fluid save lost");
+        opener.closeContainer();h.succeed();
     }
     @GameTest(template="spell_arena")
     public static void persistentPlantRenderAnchors(GameTestHelper h){

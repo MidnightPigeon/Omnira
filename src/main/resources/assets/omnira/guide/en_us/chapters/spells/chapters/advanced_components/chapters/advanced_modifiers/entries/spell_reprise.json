@@ -1,0 +1,9 @@
+{
+  "id": "spell_reprise",
+  "item": "omnira:modifier_reprise",
+  "title": "Modifier: Reprise",
+  "text": [
+    "One second after an effect triggers, it repeats at the original point if it can still apply. A slain target cannot be struck again. Etching sends out eight more lines from its origin."
+  ],
+  "recipes": false
+}

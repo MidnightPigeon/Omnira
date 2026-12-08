@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:infusion_bud"
+    },
+    {
+      "item": "omnira:lingering_thread"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:modifier_reprise"
+  },
+  "outer_shapeless": true
+}

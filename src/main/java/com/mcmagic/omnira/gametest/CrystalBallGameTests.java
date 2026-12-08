@@ -71,10 +71,17 @@ public final class CrystalBallGameTests {
         h.assertTrue(ball.isEmpty(),"Checking whether unopened loot is empty unpacked it");
         h.assertTrue(AbstractContainerMenu.getRedstoneSignalFromBlockEntity(ball)==0,"Comparator unpacked loot");
         h.assertTrue(table.equals(ball.getLootTable()) && ball.hasPendingLoot(),"Unopened loot lost its fog state");
-        var player=h.makeMockPlayer(GameType.SURVIVAL);
-        h.assertTrue(ball.createMenu(1,player.getInventory(),player)!=null && !ball.hasPendingLoot() && !ball.isEmpty(),
-                "Opening did not reveal the loot");
+        var player=PlayerWorkstationGameTests.menuPlayer(h,"orb-viewer");
+        h.assertTrue(!openOrb(h,ball,player).ball.isEmpty(),"Player's open menu did not reveal the loot");
+        player.closeContainer();
         h.succeed();
+    }
+    static CrystalBallMenu openOrb(GameTestHelper h,CrystalBallBlockEntity ball,net.minecraft.server.level.ServerPlayer player){
+        var pos=ball.getBlockPos();player.moveTo(pos.getCenter().add(2,0,0));
+        var hit=new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.EAST,pos,false);
+        player.gameMode.useItemOn(player,h.getLevel(),player.getMainHandItem(),net.minecraft.world.InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(player.containerMenu instanceof CrystalBallMenu && player.containerMenu.stillValid(player),"Orb did not open at the player's location");
+        return (CrystalBallMenu)player.containerMenu;
     }
     private static CrystalBallBlockEntity ball(GameTestHelper h) {
         var p=h.absolutePos(new BlockPos(5,2,5));
@@ -142,7 +149,7 @@ public final class CrystalBallGameTests {
         h.assertTrue(ball.impactCount()==1,"Mob landing did not count exactly once: "+ball.impactCount());h.succeed();
     }
     @GameTest(template="spell_arena")
-    public static void shatteringUnopenedLootReleasesContents(GameTestHelper h) {
+    public static void shatteringUnopenedLootRespectsOwnership(GameTestHelper h) {
         var ball=ball(h);var pos=ball.getBlockPos();
         ball.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,ResourceLocation.fromNamespaceAndPath("omnira","chests/wizard_tower_research")));
         ball.setLootTableSeed(42);
@@ -150,7 +157,8 @@ public final class CrystalBallGameTests {
         for(int i=0;i<9;i++) land(ball,cow,1);
         var drops=h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(pos).inflate(2));
         int crystals=drops.stream().filter(e->e.getItem().is(ModItems.SPIRITUAL_CRYSTAL.get())).mapToInt(e->e.getItem().getCount()).sum();
-        h.assertTrue(crystals>=16 && crystals<=24,"Pending loot lost or generated twice");
+        boolean personal=net.neoforged.fml.ModList.get().isLoaded("lootr");
+        h.assertTrue(h.getLevel().isEmptyBlock(pos) && (personal?drops.isEmpty():crystals>=16 && crystals<=24),"Shattering failed or released incorrect public loot");
         h.assertTrue(drops.stream().noneMatch(e->e.getItem().is(ModItems.CRYSTAL_BALL.get())),"Unopened globe dropped itself");
         h.succeed();
     }
@@ -177,11 +185,16 @@ public final class CrystalBallGameTests {
             var restored=new CrystalBallBlockEntity(ball.getBlockPos(),ball.getBlockState());restored.setLevel(h.getLevel());
             restored.loadWithComponents(tag,h.getLevel().registryAccess());
             h.assertTrue(table.equals(restored.getLootTable())&&restored.getLootTableSeed()==42,"Template lost loot metadata");
-            restored.unpackLootTable(null);
-            h.assertTrue(restored.getLootTable()==null&&!restored.isEmpty(),"Loot table did not generate: "+name);
-            var generated=restored.saveWithFullMetadata(h.getLevel().registryAccess());
-            restored.unpackLootTable(null);
-            h.assertTrue(generated.equals(restored.saveWithFullMetadata(h.getLevel().registryAccess())),"Loot rerolled");
+            h.getLevel().removeBlockEntity(ball.getBlockPos());h.getLevel().setBlockEntity(restored);
+            var player=PlayerWorkstationGameTests.menuPlayer(h,"orb-viewer");
+            var first=openOrb(h,restored,player).ball;
+            h.assertTrue(!first.isEmpty(),"Loot table did not generate: "+name);
+            var snapshot=first.displayItems().stream().map(ItemStack::copy).toList();
+            player.closeContainer();
+            var again=openOrb(h,restored,player).ball.displayItems();
+            h.assertTrue(snapshot.size()==again.size(),"Orb slot count changed on reopening");
+            for(int i=0;i<snapshot.size();i++)h.assertTrue(ItemStack.matches(snapshot.get(i),again.get(i)),"Loot rerolled");
+            player.closeContainer();ball=restored;
         }
         h.succeed();
     }

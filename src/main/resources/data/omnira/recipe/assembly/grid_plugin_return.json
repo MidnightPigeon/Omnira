@@ -1,0 +1,24 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "minecraft:sticky_piston"
+    },
+    {
+      "item": "minecraft:sticky_piston"
+    },
+    {
+      "item": "omnira:space_warp_point"
+    },
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:grid_frame"
+    }
+  ],
+  "result": {
+    "id": "omnira:grid_plugin_return"
+  },
+  "outer_shapeless": true
+}

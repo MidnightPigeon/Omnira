@@ -1,0 +1,9 @@
+{
+  "id": "spell_mana_affinity",
+  "item": "omnira:modifier_mana_affinity",
+  "title": "Modifier: Mana Affinity",
+  "text": [
+    "Halves the spell's mana cost."
+  ],
+  "recipes": false
+}

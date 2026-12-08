@@ -50,6 +50,16 @@ public final class ModDataComponents {
 
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<com.mcmagic.omnira.spell.SpellPayload>> SPELL_PAYLOAD =
             DATA_COMPONENTS.registerComponentType("spell_payload",b->b.persistent(com.mcmagic.omnira.spell.SpellPayload.CODEC).cacheEncoding());
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<com.mcmagic.omnira.item.GridLogic>> GRID_PLUGIN =
+            DATA_COMPONENTS.registerComponentType("grid_plugin",b->b.persistent(com.mcmagic.omnira.item.GridLogic.CODEC));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Boolean>> GRID_RETURNING =
+            DATA_COMPONENTS.registerComponentType("grid_returning",b->b.persistent(com.mojang.serialization.Codec.BOOL));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Long>> GRID_ROUND =
+            DATA_COMPONENTS.registerComponentType("grid_round",b->b.persistent(com.mojang.serialization.Codec.LONG));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Long>> GRID_USED_ROUND =
+            DATA_COMPONENTS.registerComponentType("grid_used_round",b->b.persistent(com.mojang.serialization.Codec.LONG));
+    public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> GRID_CAST_NUMBER =
+            DATA_COMPONENTS.registerComponentType("grid_cast_number",b->b.persistent(com.mojang.serialization.Codec.INT));
     public static final DeferredHolder<DataComponentType<?>,DataComponentType<Integer>> GRID_CURSOR =
             DATA_COMPONENTS.registerComponentType("grid_cursor",b->b.persistent(com.mojang.serialization.Codec.intRange(0,11)));
 

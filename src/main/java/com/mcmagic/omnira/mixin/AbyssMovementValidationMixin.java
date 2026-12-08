@@ -13,5 +13,5 @@ abstract class AbyssMovementValidationMixin {
     @Shadow public ServerPlayer player;
     @Shadow private boolean clientIsFloating;
     @Inject(method="handleMovePlayer",at=@At("TAIL"))
-    private void omnira$allowGravityMovement(ServerboundMovePlayerPacket packet,CallbackInfo ci){if(AbyssGravity.direction(player)!=1)clientIsFloating=false;}
+    private void omnira$allowGravityMovement(ServerboundMovePlayerPacket packet,CallbackInfo ci){if(AbyssGravity.direction(player)!=1 || com.mcmagic.omnira.spell.AdvancedForms.suspended(player))clientIsFloating=false;}
 }

@@ -1,0 +1,9 @@
+{
+  "id": "spell_intact_harvest",
+  "item": "omnira:element_intact_harvest",
+  "title": "要素：整取",
+  "text": [
+    "以铁级精准采集取回完整单方块，包括晶芽、紫水晶母岩和刷怪笼。强化和注魔均提高开采等级。床的半边与多方块器械的部件无法单独整取。"
+  ],
+  "recipes": false
+}

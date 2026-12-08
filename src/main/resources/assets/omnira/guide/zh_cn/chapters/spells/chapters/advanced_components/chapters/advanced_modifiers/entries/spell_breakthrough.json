@@ -1,0 +1,9 @@
+{
+  "id": "spell_breakthrough",
+  "item": "omnira:modifier_breakthrough",
+  "title": "修饰：破限",
+  "text": [
+    "相当于四份强化，基础法力消耗增加25%。各要素仍遵循自身的强化上限。"
+  ],
+  "recipes": false
+}

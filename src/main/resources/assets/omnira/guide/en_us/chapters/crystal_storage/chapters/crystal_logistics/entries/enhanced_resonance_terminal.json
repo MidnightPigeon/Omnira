@@ -4,7 +4,7 @@
   "title": "Enhanced Resonance Terminal",
   "recipes": true,
   "text": [
-    "Condense a Resonance Terminal at an Advanced Condensation Table to obtain a hexagonal terminal with six links instead of four. Existing links and ownership are retained.",
+    "Condense a Resonance Terminal at an Advanced Condensation Table to increase its link capacity. Existing links and ownership are retained.",
     "Destroyed nodes automatically free their link positions."
   ],
   "links": [

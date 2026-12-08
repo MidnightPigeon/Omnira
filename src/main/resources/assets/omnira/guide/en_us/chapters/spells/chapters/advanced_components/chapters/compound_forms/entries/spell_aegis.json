@@ -1,0 +1,10 @@
+{
+  "id": "spell_aegis",
+  "item": "omnira:compound_form_aegis",
+  "title": "Compound Form: Aegis",
+  "text": [
+    "A golden bubble surrounds you. Each hit triggers the written effect on you, and the fifth breaks the shield. You can cast through it, but melee strikes hit the shell. Strike it from inside to break it early.",
+    "Only one shield can be active. A direct hit on the shield and a hit it intercepts for you count separately. Your projectiles pass through it, but your explosions can hit it. Executions bypass the shield."
+  ],
+  "recipes": false
+}

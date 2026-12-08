@@ -62,9 +62,31 @@ public final class SpellElementGameTests {
                 "Infusion must preserve delayed composition");
         h.assertTrue(CrystalProcessingTableMenu.mayPlace(4,new ItemStack(ModItems.SHARP_BREATH.get())),"Tag missing");
         h.assertTrue(!CrystalProcessingTableMenu.mayPlace(5,new ItemStack(ModItems.LINGERING_THREAD.get())),"Clock accepted as element");
-        h.assertTrue(CrystalProcessingTableMenu.mayPlace(2,new ItemStack(Items.DIAMOND)),"Modifiers incorrectly whitelisted");
+        h.assertTrue(!CrystalProcessingTableMenu.mayPlace(2,new ItemStack(Items.DIAMOND)),"Untagged modifier accepted");
         inventory.setItem(5,new ItemStack(ModItems.SHARP_BREATH.get()));
         h.assertTrue(CrystalProcessingTableMenu.composeEffects(inventory).size()==1,"Repeated elements must apply once");
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void componentSlotsFollowTags(GameTestHelper h) {
+        var contents=new SimpleContainer(9);
+        var player=AdvancedSpellGameTests.player(h);
+        var table=new CrystalProcessingTableMenu(1,player.getInventory(),contents);
+        for(Item item:net.minecraft.core.registries.BuiltInRegistries.ITEM){
+            var stack=item.getDefaultInstance();
+            boolean element=stack.is(ModItemTags.SPELL_ELEMENTS);
+            boolean modifier=stack.is(ModItemTags.SPELL_MODIFIERS);
+            h.assertTrue(table.getSlot(4).mayPlace(stack)==element && table.getSlot(2).mayPlace(stack)==modifier,"Table: "+item);
+            h.assertTrue(com.mcmagic.omnira.item.PortableTableItem.accepts(contents,3,stack)==element
+                    && com.mcmagic.omnira.item.PortableTableItem.accepts(contents,2,stack)==modifier,"Portable: "+item);
+            h.assertTrue(com.mcmagic.omnira.aggregation.AggregationRingBlockEntity.accepts(2,stack)==element
+                    && com.mcmagic.omnira.aggregation.AggregationRingBlockEntity.accepts(5,stack)==modifier,"Ring: "+item);
+        }
+        player.getInventory().setItem(9,new ItemStack(ModItems.SPELL_PRAYER.get()));
+        h.assertTrue(!table.quickMoveStack(player,9).isEmpty() && contents.getItem(2).is(ModItems.SPELL_PRAYER),"Quick move lost advanced modifier");
+        contents.setItem(2,new ItemStack(Items.DIAMOND));
+        player.getInventory().setItem(9,new ItemStack(Items.DIAMOND));
+        h.assertTrue(table.quickMoveStack(player,9).isEmpty() && contents.getItem(2).getCount()==1,"Quick move merged into obsolete modifier");
         h.succeed();
     }
     @GameTest(template="spell_arena")

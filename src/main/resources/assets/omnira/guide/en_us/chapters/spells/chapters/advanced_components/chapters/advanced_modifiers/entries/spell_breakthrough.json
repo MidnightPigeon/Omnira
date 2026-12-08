@@ -1,0 +1,9 @@
+{
+  "id": "spell_breakthrough",
+  "item": "omnira:modifier_breakthrough",
+  "title": "Modifier: Breakthrough",
+  "text": [
+    "Counts as four Enhancements and increases base mana cost by 25%. Each element retains its own cap."
+  ],
+  "recipes": false
+}

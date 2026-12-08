@@ -10,14 +10,15 @@ public record SpellPayload(int baseCost,float damage,java.util.List<SpellEffect>
     public SpellPayload { effects=java.util.List.copyOf(effects); keywords=java.util.List.copyOf(keywords); }
     public SpellPayload(int baseCost,float damage,java.util.List<SpellEffect> effects) {this(baseCost,damage,effects,java.util.List.of());}
     public SpellPayload(int baseCost,float damage) {this(baseCost,damage,java.util.List.of());}
-    public boolean hasHarm() {return damage>0 || effects.stream().anyMatch(e->e.utility()?(e.operation().equals("construction")?e.enhancement()>0:e.delay()==0):!e.healing());}
-    public boolean hasHealing() {return effects.stream().anyMatch(SpellEffect::healing);}
+    public java.util.List<String> visibleKeywords(){var seen=new java.util.HashSet<String>();return keywords.stream().filter(key->!key.contains(":") && (!AdvancedModifiers.isModifier(key)||seen.add(key))).toList();}
+    public boolean hasHarm(){return damage>0 || effects.stream().anyMatch(SpellEffect::marksDamage);}
+    public boolean hasHealing() {return effects.stream().anyMatch(SpellEffect::benefitsTarget);}
     public static final SpellPayload EMPTY=new SpellPayload(componentCost(2),0);
     public static final Codec<SpellPayload> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.intRange(0,Integer.MAX_VALUE).fieldOf("base_cost").forGetter(SpellPayload::baseCost),
             Codec.floatRange(0,10000).optionalFieldOf("damage",0F).forGetter(SpellPayload::damage),
             SpellEffect.CODEC.listOf().optionalFieldOf("effects",java.util.List.of()).forGetter(SpellPayload::effects),
-            Codec.STRING.listOf().optionalFieldOf("keywords",java.util.List.of()).forGetter(SpellPayload::keywords)
+            Codec.STRING.xmap(com.mcmagic.omnira.registry.ModRegistryAliases::currentComponentId, java.util.function.Function.identity()).listOf().optionalFieldOf("keywords",java.util.List.of()).forGetter(SpellPayload::keywords)
     ).apply(i,SpellPayload::new));
     public static int componentCost(int components) {
         if(components<0) throw new IllegalArgumentException("Negative component count");

@@ -79,6 +79,7 @@ public final class ManaEngineState {
     public final SimpleContainer inventory=new SimpleContainer(4);
     public boolean enabled=true;
     private boolean dirty=true,loading;
+    private int gridRevision=EngineGridData.revision();
     public float rotorAngle,previousRotorAngle;
     public int outputMode;
     public ManaEngineState(BlockEntity host,boolean kinetic) {
@@ -89,11 +90,8 @@ public final class ManaEngineState {
         return !stack.isEmpty() && (slot==0?stack.getItem() instanceof com.mcmagic.omnira.energy.EngineCore:slot>=1 && slot<=3 && multiplier(stack)>0);
     }
     public static double multiplier(ItemStack stack) {
-        if(stack.is(ModItems.BASIC_CRYSTAL_GRID.get())) return 1.2;
-        if(stack.is(ModItems.ELEMENTAL_CRYSTAL_GRID.get())) return 1.5;
-        if(stack.is(ModItems.ARCANE_CRYSTAL_GRID.get())) return 2;
-        if(stack.is(ModItems.OMNI_CRYSTAL_GRID.get())) return 4;
-        return 0;
+        Double value=stack.isEmpty()?null:stack.getItemHolder().getData(EngineGridData.OUTPUT);
+        return value==null?0:value;
     }
     public int ratedCapacity() {
         return ratedOutput(false);
@@ -111,6 +109,10 @@ public final class ManaEngineState {
         return !timeStopped() && kinetic && enabled && ratedCapacity()>0?RPM:0;
     }
     public boolean pollChanges() {
+        if(gridRevision!=EngineGridData.revision()){
+            gridRevision=EngineGridData.revision();
+            dirty=true;
+        }
         boolean changed=dirty;dirty=false;return changed;
     }
     public void animate() {

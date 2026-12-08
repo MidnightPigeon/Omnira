@@ -1,0 +1,9 @@
+{
+  "id": "spell_corrosive_mist",
+  "item": "omnira:element_corrosive_mist",
+  "title": "Element: Corrosive Mist",
+  "text": [
+    "As long as a target stays in the same cloud, successive hits deal 1, 2, 3, then 4 damage. Further hits deal 4 until the target leaves. The cloud retains Shadow Mist's life steal."
+  ],
+  "recipes": false
+}

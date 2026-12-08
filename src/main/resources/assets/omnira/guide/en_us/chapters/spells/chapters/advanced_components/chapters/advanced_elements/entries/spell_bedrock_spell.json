@@ -1,0 +1,9 @@
+{
+  "id": "spell_bedrock_spell",
+  "item": "omnira:element_bedrock_spell",
+  "title": "Element: Bedrock Spell",
+  "text": [
+    "Places a block of Pure Solidified Spacetime wherever Construction could place a block. Basic modifiers do not alter it."
+  ],
+  "recipes": false
+}

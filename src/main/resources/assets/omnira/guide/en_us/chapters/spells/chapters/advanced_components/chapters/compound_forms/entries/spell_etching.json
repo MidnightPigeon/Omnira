@@ -1,0 +1,10 @@
+{
+  "id": "spell_etching",
+  "item": "omnira:compound_form_etching",
+  "title": "Compound Form: Etching",
+  "text": [
+    "Etching adds 100% to the base mana cost, or 200% in total with Solidification. Add other crystal cost percentages to the same total. Eight lines extend through walls in the cardinal and diagonal directions at 3 blocks per second. Touching any part of an initial line cuts it short there. The line roots the creature, triggers the effect, and seeks the nearest unlinked creature. After that, only the tip makes new links. If another line claims its target, the tip immediately seeks another. You and your mount remain in place for 20 seconds, even in midair.",
+    "Linked creatures are struck again on even seconds from 2 through 18. Even bosses can be rooted. A slain creature leaves a relay node until the lines fade."
+  ],
+  "recipes": false
+}

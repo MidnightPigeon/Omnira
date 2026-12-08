@@ -1,0 +1,9 @@
+{
+  "id": "spell_full_restore",
+  "item": "omnira:element_full_restore",
+  "title": "Element: Full Restore",
+  "text": [
+    "Instantly restores full health and fills a player's hunger bar. Creatures that invert healing take damage equal to their maximum health instead. Basic modifiers do not alter this effect."
+  ],
+  "recipes": false
+}

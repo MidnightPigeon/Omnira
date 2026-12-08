@@ -29,7 +29,7 @@ public final class ArcaneArquebusItem extends Item {
     }
     public static boolean upgraded(ItemStack gun) {return ArquebusPlugin.of(gun)!=ArquebusPlugin.NONE;}
     public static double manaCost(Player player,ItemStack gun,SpellPayload payload) {
-        return ManaCosts.cost(payload.baseCost(),ArquebusPlugin.of(gun).costMultiplier,CastAttributes.reduction(player,0));
+        return ManaCosts.cost(com.mcmagic.omnira.spell.AdvancedModifiers.cost(payload,crystal(gun).get(ModDataComponents.SPELL_PATTERN)),ArquebusPlugin.of(gun).costMultiplier,CastAttributes.reduction(player,0));
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
         var gun=player.getItemInHand(hand);
@@ -46,8 +46,11 @@ public final class ArcaneArquebusItem extends Item {
         return castLoaded((ServerPlayer)player,gun)?InteractionResultHolder.success(gun):InteractionResultHolder.fail(gun);
     }
     public static boolean castLoaded(ServerPlayer player,ItemStack gun) {
-        if(!IndependentSpellCooldown.ready(player,gun) || !fire(player,gun)) return false;
+        if(!IndependentSpellCooldown.ready(player,gun))return false;
+        if(com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(player,gun,crystal(gun),()->castLoaded(player,gun)))return true;
+        if(!fire(player,gun))return false;
         var profile=ArquebusPlugin.of(gun);
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,SpellCooldowns.ticks(profile.cooldownTicks,CastAttributes.cooldownReduction(player,0),profile.shots));
         IndependentSpellCooldown.start(player,gun,SpellCooldowns.ticks(profile.cooldownTicks,CastAttributes.cooldownReduction(player,0),profile.shots));
         ArquebusEvents.queue(player,gun);
         return true;
@@ -60,7 +63,7 @@ public final class ArcaneArquebusItem extends Item {
         double cost=manaCost(player,gun,payload);
         var mana=player.getData(ModAttachments.MANA);
         if(!mana.canSpend(cost)) {player.displayClientMessage(Component.translatable("message.omnira.mana.insufficient"),true);return false;}
-        if(!com.mcmagic.omnira.fate.ArcanistFate.cast(player,gun,bonus->SpellCasting.castArquebus(player,crystal.get(ModDataComponents.SPELL_PATTERN),payload,
+        if(!com.mcmagic.omnira.spell.AdvancedModifiers.solidify(player,crystal) && !com.mcmagic.omnira.fate.ArcanistFate.cast(player,gun,bonus->SpellCasting.castArquebus(player,crystal.get(ModDataComponents.SPELL_PATTERN),payload,
                 CastAttributes.power(player,ArquebusPlugin.of(gun).powerBonus)+bonus,ArquebusPlugin.of(gun)))) {
             player.displayClientMessage(Component.translatable("message.omnira.crystal.invalid_target"),true);return false;
         }

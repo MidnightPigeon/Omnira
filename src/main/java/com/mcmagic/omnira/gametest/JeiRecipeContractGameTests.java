@@ -44,7 +44,9 @@ public final class JeiRecipeContractGameTests {
                         input.setItem(slot,choice.copyWithCount(1));examples++;
                         var actual=new AssemblyRecipe.Input(input);
                         h.assertTrue(source.matches(actual,h.getLevel()),"Displayed assembly input rejected: "+holder.id()+" slot "+slot+" "+choice);
-                        h.assertTrue(ItemStack.matches(source.assemble(actual,h.getLevel().registryAccess()),display.result()),"Displayed assembly result differs: "+holder.id()+" slot "+slot);
+                        var product=source.assemble(actual,h.getLevel().registryAccess());
+                        var example=display.result();
+                        h.assertTrue(AssemblyOrderGameTests.sameProduct(example,product),"Displayed assembly result differs: "+holder.id()+" slot "+slot);
                     }
                     input.setItem(slot,previous);
                 }

@@ -31,11 +31,22 @@ public class LowTierMagicCrystalItem extends Item {
             }
             return InteractionResultHolder.fail(stack);
         }
+        if(player instanceof net.minecraft.server.level.ServerPlayer p){
+            if(com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(p,stack,stack,()->use(level,p,hand)))return InteractionResultHolder.success(stack);
+            var written=com.mcmagic.omnira.spell.SpellPayload.of(stack);
+            if(written.keywords().contains("modifier_solidification")){
+                double cost=com.mcmagic.omnira.mana.ManaCosts.cost(p,com.mcmagic.omnira.spell.AdvancedModifiers.cost(written,stack.get(ModDataComponents.SPELL_PATTERN)));
+                if(!com.mcmagic.omnira.mana.ManaEvents.trySpendExact(p,cost))return InteractionResultHolder.fail(stack);
+                com.mcmagic.omnira.spell.AdvancedModifiers.solidify(p,stack);stack.consume(1,p);
+                p.getCooldowns().addCooldown(this,20);com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(p,20);
+                return InteractionResultHolder.success(stack);
+            }
+        }
         if(stack.get(ModDataComponents.SPELL_PATTERN).chaosTheory()){
             if(player instanceof net.minecraft.server.level.ServerPlayer p){
                 var payload=com.mcmagic.omnira.spell.SpellPayload.of(stack);
                 if(!com.mcmagic.omnira.spell.ChaosBeam.start(p,hand,ItemStack.EMPTY,payload,p.getAttributeValue(com.mcmagic.omnira.registry.ModAttributes.SPELL_POWER),
-                        com.mcmagic.omnira.mana.ManaCosts.cost(p,payload.baseCost())))return InteractionResultHolder.fail(stack);
+                        com.mcmagic.omnira.mana.ManaCosts.cost(p,com.mcmagic.omnira.spell.AdvancedModifiers.cost(payload,stack.get(ModDataComponents.SPELL_PATTERN)))))return InteractionResultHolder.fail(stack);
                 player.awardStat(Stats.ITEM_USED.get(this));
             }
             return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
@@ -47,6 +58,7 @@ public class LowTierMagicCrystalItem extends Item {
             }
             player.getCooldowns().addCooldown(this, com.mcmagic.omnira.spell.SpellCooldowns.ticks(player,20,1));
             player.awardStat(Stats.ITEM_USED.get(this));
+            com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,com.mcmagic.omnira.spell.SpellCooldowns.ticks(player,20,1));
             stack.consume(1, player);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -74,7 +86,7 @@ public class LowTierMagicCrystalItem extends Item {
         tooltipComponents.add(form);
         if(!payload.keywords().isEmpty()) {
             var line=Component.empty();
-            for(String key:payload.keywords()) {
+            for(String key:payload.visibleKeywords()) {
                 if(!line.getSiblings().isEmpty()) line.append(", ");
                 line.append(Component.translatable("spell_component.omnira."+key));
             }

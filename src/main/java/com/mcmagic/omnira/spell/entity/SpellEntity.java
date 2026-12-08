@@ -64,6 +64,8 @@ public class SpellEntity extends Entity {
     private SpellPayload payload=SpellPayload.EMPTY;
     public boolean abyssTip(){return payload.keywords().contains("omnira:abyss_tip");}
     private boolean explosiveImpact;
+    private boolean directDelivery,areaDelivery;
+    public void markDirectDelivery(boolean area){directDelivery=true;areaDelivery=area;}
     private boolean directSingleTarget;
     public void directSingleTarget(boolean value){directSingleTarget=value;}
     public boolean directSingleTarget(){return directSingleTarget;}
@@ -249,35 +251,55 @@ public class SpellEntity extends Entity {
         float fade=Math.clamp((duration()-age(partialTick))/(kind()==Kind.SELF_FLIGHT?60F:15F),0,1);
         return kind()==Kind.SELF_FLIGHT?fade*fade*(3-2*fade):fade;
     }
-    public void applyEffects(Entity target) {
+    public SpellPayload applyEffects(Entity target) {
         if(!level().isClientSide&&kind()==Kind.SPATIAL_BLADE&&target instanceof SpellEntity)
             triggerCloud(target.position());
         if(target instanceof com.mcmagic.omnira.vehicle.CruiseOrbEntity orb){
             if(!level().isClientSide && ownerId!=null && ((ServerLevel)level()).getEntity(ownerId) instanceof Player player
                     && kind()!=Kind.BURST && !orb.isVehicle())orb.hurt(level().damageSources().playerAttack(player),1);
             else orb.impact();
-            return;
+            return SpellPayload.EMPTY;
+        }
+        if(target instanceof com.mcmagic.omnira.spell.Aegis shield){
+            if(level() instanceof ServerLevel level && (kind()==Kind.BURST || !shield.belongsTo(ownerId==null?null:level.getEntity(ownerId)))){
+                if(damage>0)shield.hurt(level.damageSources().magic(),damage);
+                var triggered=payload.keywords().contains("modifier_reprise")?new java.util.ArrayList<SpellEffect>():null;
+                for(var effect:effects)if(!shield.isRemoved() && effect.damagesShield(power()))
+                    if(shield.hurt(level.damageSources().magic(),1) && triggered!=null)triggered.add(effect);
+                if(triggered!=null)return new SpellPayload(payload.baseCost(),0,triggered,payload.keywords());
+            }
+            return SpellPayload.EMPTY;
         }
         var living=SpellCasting.livingTarget(target);
-        if(level().isClientSide || living==null || !living.isAlive()) return;
+        if(level().isClientSide || living==null || !living.isAlive()) return SpellPayload.EMPTY;
         if(explosiveImpact) directTarget=living.getUUID();
         Entity owner=ownerId==null?null:((ServerLevel)level()).getEntity(ownerId);
         var cabin=com.mcmagic.omnira.vehicle.CruiseOrbProtection.cabin(target);
-        if(cabin!=null && owner!=target){cabin.impact();return;}
+        if(cabin!=null && owner!=target){cabin.impact();return SpellPayload.EMPTY;}
         triggerCloud(target.position());
-        if(holy())com.mcmagic.omnira.spell.HolyMagic.touch(owner,living);
+        boolean hostile=holy() && com.mcmagic.omnira.spell.HolyMagic.hostile(owner,living);
+        float before=living.getHealth();
         if(damage>0) SpellDamageSource.direct(target,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
         if(knowledgeShock && knowledgeBlood() && living.isAlive())
             com.mcmagic.omnira.combat.OmniraDamage.trueDamage(living,2,SpellDamageSource.of(living,net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL,this,owner,"spell"));
-        for(var effect:effects) effect.apply(this,owner,target,power());
+        boolean area=areaDelivery || kind()==Kind.BURST && !directDelivery || kind()==Kind.REVERSE_FLOW || kind()==Kind.SPATIAL_BLADE;
+        var triggered=com.mcmagic.omnira.spell.ElementDelivery.deliver(this,owner,target,payload,power(),area);
+        if(kind()!=Kind.BURST || directDelivery)com.mcmagic.omnira.spell.ElementDelivery.reprise(owner,target,triggered,power(),rangeMultiplier(),target.getBoundingBox().getCenter(),area);
+        if(hostile && living.getHealth()<before)living.igniteForSeconds(10);
+        return triggered;
     }
     public void applyBlockEffects(net.minecraft.world.phys.BlockHitResult hit) {
         if(!(level() instanceof ServerLevel server)) return;
         if(explosiveImpact) directBlock=hit.getBlockPos().immutable();
-        triggerCloud(hit.getLocation());
         Entity owner=ownerId==null?null:server.getEntity(ownerId);
-        for(var effect:effects) UtilitySpellEffects.applyBlock(effect,owner,hit.getBlockPos(),
-                hit.getDirection(),hit.getBlockPos().relative(hit.getDirection()));
+        if(owner instanceof Player player){
+            SpellCasting.applyDirectBlock(player,payload,power(),rangeMultiplier(),hit.getBlockPos(),hit.getDirection(),
+                    hit.getBlockPos().relative(hit.getDirection()),darkTriggered?null:hit.getLocation());
+            darkTriggered=true;
+        }else{
+            triggerCloud(hit.getLocation());
+            for(var effect:effects)UtilitySpellEffects.applyBlock(effect,owner,hit.getBlockPos(),hit.getDirection(),hit.getBlockPos().relative(hit.getDirection()));
+        }
     }
     public void applyWardEffects(LivingEntity bearer,Entity attacker) {
         if(level().isClientSide) return;
@@ -290,8 +312,12 @@ public class SpellEntity extends Entity {
         if(damage>0 && attacker instanceof LivingEntity living)
             SpellDamageSource.direct(living,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
         for(var effect:effects) {
-            Entity target=effect.healing()?bearer:attacker;
-            if(target instanceof LivingEntity living && living.isAlive()) effect.apply(this,owner,living,power());
+            Entity target=effect.benefitsTarget()?bearer:attacker;
+            if(target instanceof LivingEntity living && living.isAlive()){
+                var one=new SpellPayload(payload.baseCost(),0,java.util.List.of(effect),payload.keywords());
+                var triggered=com.mcmagic.omnira.spell.ElementDelivery.deliver(this,owner,living,one,power(),false);
+                com.mcmagic.omnira.spell.ElementDelivery.reprise(owner,living,triggered,power(),1,living.getBoundingBox().getCenter(),false);
+            }
         }
     }
     public Kind kind() { return Kind.values()[entityData.get(KIND)]; }
@@ -481,7 +507,7 @@ public class SpellEntity extends Entity {
             return orb.getPassengers().stream().noneMatch(p->p.getUUID().equals(ownerId));
         // Homing projectiles must hit their selected entity; orbiting balls must not hit their center.
         var living=SpellCasting.livingTarget(entity);
-        return !entity.getUUID().equals(ownerId)
+        return !(entity instanceof com.mcmagic.omnira.spell.Aegis) && !entity.getUUID().equals(ownerId)
                 && !(reflectionGrace>0 && entity.getUUID().equals(lastMirror))
                 && !(kind() == Kind.ORB && entity.getUUID().equals(followedId))
                 && !(kind() == Kind.ORB && living!=null && living.getUUID().equals(followedId))

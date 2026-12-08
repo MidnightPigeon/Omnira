@@ -1,0 +1,10 @@
+{
+  "id": "grid_plugin_unordered",
+  "item": "omnira:grid_plugin_unordered",
+  "title": "Shuffle",
+  "text": [
+    "Load at least three spell crystals to gain 30% spell power. Each round casts every installed crystal once in random order before a new round begins. There is no cycle cooldown.",
+    "Stars mark slots already cast this round and change color each round. Below three crystals, the ring turns gray and ordinary casting resumes. Reaching three again starts a fresh round."
+  ],
+  "recipes": true
+}

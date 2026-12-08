@@ -1,0 +1,9 @@
+{
+  "id": "spell_cleanse",
+  "item": "omnira:element_cleanse",
+  "title": "要素：涤除",
+  "text": [
+    "一次清除目标身上的全部药水效果，包括增益与减益。"
+  ],
+  "recipes": false
+}

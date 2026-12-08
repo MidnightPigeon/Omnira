@@ -1,0 +1,23 @@
+{
+  "id": "advanced_elements",
+  "title": "Advanced Elements",
+  "icon": "omnira:element_heavy_strike",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/spell_heavy_strike.json",
+    "entries/spell_life_siphon.json",
+    "entries/spell_shatter.json",
+    "entries/spell_annihilation.json",
+    "entries/spell_shadow_execution.json",
+    "entries/spell_full_restore.json",
+    "entries/spell_cleanse.json",
+    "entries/spell_crystallization.json",
+    "entries/spell_dissipation.json",
+    "entries/spell_dissection.json",
+    "entries/spell_intact_harvest.json",
+    "entries/spell_banishment.json",
+    "entries/spell_bedrock_spell.json",
+    "entries/spell_ash_cloud.json",
+    "entries/spell_corrosive_mist.json"
+  ]
+}

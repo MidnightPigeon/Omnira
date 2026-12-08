@@ -1,0 +1,9 @@
+{
+  "id": "spell_banishment",
+  "item": "omnira:element_banishment",
+  "title": "Element: Banishment",
+  "text": [
+    "Banishes another entity or a block for 30 seconds. A creature returns to its original position even inside a wall. A block is lost if its space is occupied when it returns. Each Delay adds 30 seconds."
+  ],
+  "recipes": false
+}

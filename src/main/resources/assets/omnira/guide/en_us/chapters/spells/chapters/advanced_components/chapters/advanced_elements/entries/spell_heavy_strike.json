@@ -1,0 +1,9 @@
+{
+  "id": "spell_heavy_strike",
+  "item": "omnira:element_heavy_strike",
+  "title": "Element: Heavy Strike",
+  "text": [
+    "A guaranteed critical strike deals 6 base physical damage. Each Enhancement adds 3 base damage. Infusion turns the hit into magic damage."
+  ],
+  "recipes": false
+}

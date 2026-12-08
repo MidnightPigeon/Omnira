@@ -1,0 +1,9 @@
+{
+  "id": "spell_judgment",
+  "item": "omnira:modifier_judgment",
+  "title": "Modifier: Judgment",
+  "text": [
+    "Against targets below 25% health, direct damage to enemies and direct healing to allies increase by 50%."
+  ],
+  "recipes": false
+}

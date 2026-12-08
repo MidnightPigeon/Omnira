@@ -1,0 +1,9 @@
+{
+  "id": "spell_shatter",
+  "item": "omnira:element_shatter",
+  "title": "要素：击碎",
+  "text": [
+    "随机摧毁目标已装备的一件手持物或护甲。成功时造成10点基础伤害，否则造成2点。"
+  ],
+  "recipes": false
+}

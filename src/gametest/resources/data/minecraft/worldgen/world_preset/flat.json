@@ -103,8 +103,10 @@
       "generator": {
         "type": "omnira:spacetime_corridor",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "omnira:spacetime_corridor"
+          "type": "omnira:spacetime_strata",
+          "time_biome": "omnira:stilled_wastes",
+          "corridor_biome": "omnira:spacetime_corridor",
+          "folded_biome": "omnira:folded_caverns"
         }
       }
     }

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_spacetime_barrier")
 @PrefixGameTestTemplate(false)
 public final class SpacetimeBarrierGameTests {
-    @GameTest(template="spell_arena") public static void mirrorShellAndSingleBiome(GameTestHelper h){
+    @GameTest(template="spell_arena") public static void mirrorShellInCorridorLayer(GameTestHelper h){
         for(int z=-8;z<=8;z++)for(int x=-2;x<=2;x++)for(int y=128;y<=132;y++){
             var state=CorridorLayout.block(x,y,z);
             if(y==128 || y==132 || Math.abs(x)==2)h.assertTrue(state.is(DreamContent.MIRROR_ROCK.get())
@@ -19,11 +19,11 @@ public final class SpacetimeBarrierGameTests {
             else h.assertTrue(state.isAir(),"Corridor interior changed");
         }
         var world=h.getLevel().getServer().getLevel(com.mcmagic.omnira.world.dimension.ModDimensions.SPACETIME_CORRIDOR);
-        h.assertTrue(world.getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size()==1,"Placeholder must have one biome");
+        h.assertTrue(world.getChunkSource().getGenerator().getBiomeSource() instanceof com.mcmagic.omnira.spacetime.StrataBiomeSource,"Test dimension must use the playable spacetime biome source");
         h.assertTrue(world.getBiome(new BlockPos(0,130,0)).is(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira","spacetime_corridor")),"Biome identity changed");
         var settings=world.getBiome(new BlockPos(0,130,0)).value().getMobSettings();
         for(var category:net.minecraft.world.entity.MobCategory.values())
-            h.assertTrue(settings.getMobs(category).isEmpty(),"Vanilla mobs can spawn naturally in the corridor dimension");
+            h.assertTrue(settings.getMobs(category).isEmpty(),"Unexpected natural spawns in the mirror corridor layer");
         h.assertTrue(!world.dimensionType().natural() && world.dimensionType().hasSkyLight(),"Spacetime must retain authored skylight without natural dimension behavior");
         h.succeed();
     }

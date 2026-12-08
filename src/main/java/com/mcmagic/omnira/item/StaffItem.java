@@ -34,27 +34,43 @@ public final class StaffItem extends Item {
         var context=StaffCastContext.capture(player,held);
         var stats=context.stats();
         boolean independent=com.mcmagic.omnira.item.staff.StaffPart.of(com.mcmagic.omnira.item.staff.StaffAssembly.of(held).tip()).independentCooldown();
-        int baseCooldown=independent?stats.cooldownTicks():sequenceCooldown(CrystalGridMenu.locate(player,-2),stats.shots(),stats.cooldownTicks());
+        int baseCooldown=independent?GridLogic.baseCooldown(CrystalGridMenu.locate(player,-2),stats.cooldownTicks()):sequenceCooldown(CrystalGridMenu.locate(player,-2),stats.shots(),stats.cooldownTicks());
         int spellCooldown=nextSpellCooldown(player);
+        if(com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(player,held,nextCrystal(player),()->castHeld(player,held)))return InteractionResultHolder.success(held);
         int successes=castSequenceContents(player,context,1,held);
         if(successes==0) return InteractionResultHolder.fail(held);
         held.set(ModDataComponents.STAFF_CAST_AT,player.level().getGameTime());
         int cooldown=Math.max(spellCooldown,SpellCooldowns.ticks(baseCooldown,context.cooldownReduction(),1));
+        com.mcmagic.omnira.spell.AdvancedModifiers.cooldown(player,cooldown);
         player.getCooldowns().addCooldown(this,cooldown+(spellCooldown>0?0:(stats.shots()-1)*com.mcmagic.omnira.item.staff.StaffEvents.SHOT_INTERVAL));
         com.mcmagic.omnira.item.staff.StaffEvents.queue(player,held,spellCooldown>0 || ChaosBeam.active(player)?0:stats.shots()-1,cooldown);
         return InteractionResultHolder.success(held);
     }
     public static int sequenceCooldown(ItemStack grid,int shots,int staffCooldown) {
         if(!(grid.getItem() instanceof CrystalGridItem item)) return staffCooldown;
+        GridLogic mode=GridLogic.of(grid);
+        int cycle=GridLogic.cycleCooldown(grid);
+        if(cycle==0)
+            return GridLogic.baseCooldown(grid,staffCooldown);
         ItemStack preview=grid.copy();
         for(int i=0;i<shots;i++) {
             int slot=CrystalGridMenu.next(preview,item.capacity);
             if(slot<0) return staffCooldown;
-            preview.set(ModDataComponents.GRID_CURSOR,(slot+1)%item.capacity);
+            GridLogic.advance(preview,slot,item.capacity);
             int next=CrystalGridMenu.next(preview,item.capacity);
-            if(next<=slot) return Math.max(staffCooldown,CHAIN_COOLDOWN_TICKS);
+            if(mode==GridLogic.REVERSE){
+                if(next>=slot)return Math.max(staffCooldown,cycle);
+            }else if(next<=slot)return Math.max(staffCooldown,cycle);
         }
         return staffCooldown;
+    }
+    public static ItemStack nextCrystal(ServerPlayer p){
+        var grid=CrystalGridMenu.locate(p,-2);
+        if(!(grid.getItem() instanceof CrystalGridItem item))return ItemStack.EMPTY;
+        var list=NonNullList.withSize(item.capacity,ItemStack.EMPTY);
+        grid.getOrDefault(DataComponents.CONTAINER,ItemContainerContents.EMPTY).copyInto(list);
+        int slot=CrystalGridMenu.next(grid,item.capacity);
+        return slot<0?ItemStack.EMPTY:list.get(slot);
     }
     public static int nextSpellCooldown(ServerPlayer player){
         var grid=CrystalGridMenu.locate(player,-2);if(!(grid.getItem() instanceof CrystalGridItem item))return 0;
@@ -85,15 +101,17 @@ public final class StaffItem extends Item {
             if(pattern!=null&&pattern.worldRotation()){
                 if(!com.mcmagic.omnira.spell.world.WorldRotation.cast(player))break;
                 com.mcmagic.omnira.fate.ArcanistFate.completed(player,grid);
-                grid.set(ModDataComponents.GRID_CURSOR,(slot+1)%item.capacity);
+                GridLogic.advance(grid,slot,item.capacity);
                 com.mcmagic.omnira.progression.BranchProgress.spell(player,grid,slot,CrystalGridMenu.next(grid,item.capacity));successes++;break;
             }
             SpellPayload payload=com.mcmagic.omnira.item.staff.StaffEnhancements.apply(SpellPayload.of(crystal),context.enhancements());
-            double cost=ManaCosts.cost(payload.baseCost(),1,context.reduction());
+            double cost=ManaCosts.cost(com.mcmagic.omnira.spell.AdvancedModifiers.cost(payload,pattern),1,context.reduction());
             if(!player.getData(ModAttachments.MANA).canSpend(cost)) {
                 player.displayClientMessage(Component.translatable("message.omnira.mana.insufficient"),true);break;
             }
-            if(pattern!=null && pattern.chaosTheory()){
+            if(com.mcmagic.omnira.spell.AdvancedModifiers.solidify(player,crystal)){
+                player.setData(ModAttachments.MANA,player.getData(ModAttachments.MANA).spend(cost));
+            }else if(pattern!=null && pattern.chaosTheory()){
                 if(carrier.isEmpty() || !ChaosBeam.start(player,carrier==player.getOffhandItem()?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND,
                         grid,payload,context.power(),cost,context.stats().rangeMultiplier()))break;
             } else {
@@ -103,7 +121,7 @@ public final class StaffItem extends Item {
                 }
                 player.setData(ModAttachments.MANA,player.getData(ModAttachments.MANA).spend(cost));
             }
-            grid.set(ModDataComponents.GRID_CURSOR,(slot+1)%item.capacity);
+            GridLogic.advance(grid,slot,item.capacity);
             com.mcmagic.omnira.progression.BranchProgress.spell(player,grid,slot,CrystalGridMenu.next(grid,item.capacity));
             successes++;
             if(ChaosBeam.active(player))break;

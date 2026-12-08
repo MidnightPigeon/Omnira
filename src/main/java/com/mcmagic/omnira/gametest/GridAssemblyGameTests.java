@@ -110,6 +110,133 @@ public final class GridAssemblyGameTests {
                 && com.mcmagic.omnira.item.ArquebusPlugin.ANCESTOR_LAUNCHER.cooldownTicks==60,"Gun cooldown profiles incorrect");
         h.succeed();
     }
+    @GameTest(template="spell_arena")
+    public static void permanentPluginsUseAnyOuterSlot(GameTestHelper h){
+        var original=populatedGrid();
+        for(var mode:com.mcmagic.omnira.item.GridLogic.values()){
+            String plugin="grid_plugin_"+mode.getSerializedName();
+            var recipe=recipe(h,"basic_"+plugin);
+            for(int outer=0;outer<6;outer++){
+                var inventory=new SimpleContainer(7);
+                inventory.setItem(6,original.copy());
+                inventory.setItem(outer,new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id(plugin))));
+                var input=new AssemblyRecipe.Input(inventory);
+                h.assertTrue(recipe.matches(input,h.getLevel()),"Rejected outer slot "+outer);
+                var installed=recipe.assemble(input,h.getLevel().registryAccess());
+                h.assertTrue(installed.get(ModDataComponents.GRID_PLUGIN)==mode
+                        && installed.get(DataComponents.CONTAINER).equals(original.get(DataComponents.CONTAINER))
+                        && installed.getHoverName().equals(original.getHoverName()),"Installation lost grid data");
+                inventory.setItem(6,installed);
+                h.assertTrue(!recipe.matches(input,h.getLevel()),"Accepted a second plugin");
+            }
+        }
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void pluginOrderCooldownAndShuffleRound(GameTestHelper h){
+        var grid=populatedGrid();
+        var slots=com.mcmagic.omnira.item.GridLogic.slots(grid,3);
+        slots.set(1,slots.get(0).copy());grid.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(slots));
+        for(var mode:com.mcmagic.omnira.item.GridLogic.values()){
+            var carrier=grid.copy();carrier.set(ModDataComponents.GRID_PLUGIN,mode);
+            carrier.set(ModDataComponents.GRID_CURSOR,mode==com.mcmagic.omnira.item.GridLogic.REVERSE?2:0);
+            int[] order=switch(mode){
+                case REVERSE -> new int[]{2,1,0,2,1,0};
+                case RETURN -> new int[]{1,2,2,1,1,2,2};
+                case REPEAT -> new int[]{0,0,0};
+                case UNORDERED -> new int[6];
+            };
+            int seen=0;
+            for(int i=0;i<order.length;i++){
+                int slot=com.mcmagic.omnira.menu.CrystalGridMenu.next(carrier,3);
+                if(mode==com.mcmagic.omnira.item.GridLogic.UNORDERED){
+                    if(i%3==0)seen=0;
+                    h.assertTrue((seen&1<<slot)==0,"Shuffle repeated within cycle");
+                    seen|=1<<slot;
+                }else h.assertTrue(slot==order[i],"Wrong slot for "+mode+" at "+i);
+                int expected=mode==com.mcmagic.omnira.item.GridLogic.REPEAT ||
+                        mode==com.mcmagic.omnira.item.GridLogic.REVERSE && slot==0?40:20;
+                h.assertTrue(com.mcmagic.omnira.item.StaffItem.sequenceCooldown(carrier,1,20)==expected,"Wrong cooldown");
+                com.mcmagic.omnira.item.GridLogic.advance(carrier,slot,3);
+
+            }
+        }
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void pluginCastThroughStaff(GameTestHelper h){
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"plugin-caster"));
+        player.setPos(h.absoluteVec(new net.minecraft.world.phys.Vec3(5,3,5)));
+        player.setXRot(-90);
+        var grid=populatedGrid();
+        var slots=com.mcmagic.omnira.item.GridLogic.slots(grid,3);
+        var crystal=slots.get(0);
+        crystal.set(ModDataComponents.SPELL_PATTERN,new SpellPattern(ElementType.AIR,ElementType.AIR));
+        for(int i=0;i<3;i++)slots.set(i,crystal.copy());
+        grid.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(slots));
+        grid.set(ModDataComponents.GRID_PLUGIN,com.mcmagic.omnira.item.GridLogic.UNORDERED);
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElseThrow().setEquippedCurio("crystal_grid",0,grid);
+        var staff=com.mcmagic.omnira.item.staff.StaffAssembly.basic().create();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,staff);
+        var context=new top.theillusivec4.curios.api.SlotContext("crystal_grid",player,0,false,true);
+        var mods=((com.mcmagic.omnira.item.CrystalGridItem)grid.getItem()).getAttributeModifiers(context,id("plugin_test"),grid);
+        h.assertTrue(mods.get(ModAttributes.SPELL_POWER).stream().anyMatch(m->Math.abs(m.amount()-.30)<.0001),"Missing shuffle power");
+        int next=com.mcmagic.omnira.menu.CrystalGridMenu.next(grid,3);
+        player.setData(ModAttachments.MANA,new com.mcmagic.omnira.mana.ManaState(0,100));
+        h.assertTrue(com.mcmagic.omnira.item.StaffItem.castSequence(player,staff,1)==0 && com.mcmagic.omnira.menu.CrystalGridMenu.next(grid,3)==next,"Failed cast spent a shuffle slot");
+        player.setData(ModAttachments.MANA,new com.mcmagic.omnira.mana.ManaState(100,100));
+        h.assertTrue(com.mcmagic.omnira.item.StaffItem.castSequence(player,staff,3)==3,"Actual staff burst did not finish round");
+        long round=com.mcmagic.omnira.item.GridLogic.round(grid);
+        h.assertTrue(com.mcmagic.omnira.item.GridLogic.slots(grid,3).stream().allMatch(s->com.mcmagic.omnira.item.GridLogic.used(s,round)),"Last star never lit");
+        player.setData(ModAttachments.MANA,new com.mcmagic.omnira.mana.ManaState(100,100));
+        h.assertTrue(com.mcmagic.omnira.item.StaffItem.castSequence(player,staff,1)==1 && com.mcmagic.omnira.item.GridLogic.round(grid)!=round,"New round did not change colors");
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void shuffleThresholdInGridMenu(GameTestHelper h){
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"grid-edit"));
+        var grid=populatedGrid().transmuteCopy(ModItems.ELEMENTAL_CRYSTAL_GRID.get(),1);
+        var spells=com.mcmagic.omnira.item.GridLogic.slots(grid,5);
+        spells.set(1,spells.get(0).copy());
+        spells.set(3,spells.get(2).copy());
+        grid.set(ModDataComponents.GRID_PLUGIN,com.mcmagic.omnira.item.GridLogic.UNORDERED);
+        grid.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(spells));
+        com.mcmagic.omnira.item.GridLogic.advance(grid,0,5);
+        long previous=com.mcmagic.omnira.item.GridLogic.round(grid);
+        player.getInventory().setItem(0,grid);
+        var menu=new com.mcmagic.omnira.menu.CrystalGridMenu(1,player.getInventory(),0);
+        var third=menu.getSlot(2).getItem().copy();
+        menu.getSlot(3).set(ItemStack.EMPTY);
+        h.assertTrue(com.mcmagic.omnira.item.GridLogic.cycleCooldown(grid)==0 && previous==com.mcmagic.omnira.item.GridLogic.round(grid),"Four to three restarted shuffle");
+        menu.getSlot(2).set(ItemStack.EMPTY);
+        h.assertTrue(com.mcmagic.omnira.item.GridLogic.cycleCooldown(grid)==80,"Inactive shuffle needs the normal cycle cooldown");
+        menu.getSlot(2).set(third);
+        long fresh=com.mcmagic.omnira.item.GridLogic.round(grid);
+        h.assertTrue(fresh!=previous && com.mcmagic.omnira.item.GridLogic.cycleCooldown(grid)==0 &&
+                com.mcmagic.omnira.item.GridLogic.slots(grid,5).stream().noneMatch(s->com.mcmagic.omnira.item.GridLogic.used(s,fresh)),
+                "Reactivated shuffle kept a lit star or cooldown");
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void returnGridSkipsTopAndEmptySlots(GameTestHelper h){
+        var grid=arcaneGrid();
+        grid.set(ModDataComponents.GRID_PLUGIN,com.mcmagic.omnira.item.GridLogic.RETURN);
+        var slots=com.mcmagic.omnira.item.GridLogic.slots(grid,8);
+        var crystal=slots.get(0);
+        for(int i=1;i<8;i++)slots.set(i,ItemStack.EMPTY);
+        h.assertTrue(com.mcmagic.omnira.item.GridLogic.next(grid,slots)==-1,"Top slot alone could cast");
+        for(int i:new int[]{2,5,7})slots.set(i,crystal.copy());
+        grid.set(DataComponents.CONTAINER,ItemContainerContents.fromItems(slots));
+        grid.set(ModDataComponents.GRID_CURSOR,0);
+        for(int expected:new int[]{2,5,7,7,5,2,2}){
+            int next=com.mcmagic.omnira.menu.CrystalGridMenu.next(grid,8);
+            h.assertTrue(next==expected,"Wrong direction or endpoint in sparse grid");
+            com.mcmagic.omnira.item.GridLogic.advance(grid,next,8);
+        }
+        h.succeed();
+    }
     private static ResourceLocation id(String path) {return ResourceLocation.fromNamespaceAndPath("omnira",path);}
     private static AssemblyRecipe recipe(GameTestHelper h,String name) {
         return (AssemblyRecipe)h.getLevel().getRecipeManager().byKey(id("assembly/"+name)).orElseThrow().value();

@@ -61,6 +61,39 @@ public final class GuideTreeScreen extends ResponsiveScreen {
         }
         for(int i=0;i<=1440;i++){double a=i*Math.PI/720;circle.add(new double[]{Math.cos(a)*tree.radius(),Math.sin(a)*tree.radius()});}
     }
+    private record Label(String text,int dx,int dy,int width){}
+    private final Map<String,Label> labels=new HashMap<>();
+    private double labelZoom=-1;
+
+    private void layoutLabels(){
+        double zoom=view.zoom();
+        if(labelZoom==zoom)return;
+        labelZoom=zoom;
+        labels.clear();
+        if(zoom<.35)return;
+        int radius=zoom>=.55?10:3;
+        var occupied=new ArrayList<java.awt.Rectangle>();
+        for(var node:tree.nodes()){
+            int x=(int)Math.round(node.x()*zoom),y=(int)Math.round(node.y()*zoom);
+            occupied.add(new java.awt.Rectangle(x-radius-1,y-radius-1,2*radius+3,2*radius+3));
+        }
+        for(var node:tree.nodes()){
+            if(zoom<.9&&!node.overview())continue;
+            int limit=zoom>=.9?90:70;
+            String text=node.title();
+            if(font.width(text)>limit)text=font.plainSubstrByWidth(text,limit-font.width("…"))+"…";
+            int width=font.width(text),x=(int)Math.round(node.x()*zoom),y=(int)Math.round(node.y()*zoom);
+            int[][] positions={{-width/2,radius+4},{radius+5,-4},{-width-radius-5,-4},{-width/2,-radius-12}};
+            for(var pos:positions){
+                var bounds=new java.awt.Rectangle(x+pos[0]-2,y+pos[1]-1,width+4,11);
+                if(occupied.stream().anyMatch(bounds::intersects))continue;
+                labels.put(node.id(),new Label(text,pos[0],pos[1],width));
+                bounds.grow(1,1);
+                occupied.add(bounds);
+                break;
+            }
+        }
+    }
     private void addEdge(GuideTree.Node p,GuideTree.Node n,boolean extra,boolean association){
         var route=new ArrayList<double[]>();route.add(new double[]{p.x(),p.y()});
         if(p.x()==n.x()&&tree.nodes().stream().anyMatch(t->t.x()==p.x()&&t.y()>Math.min(p.y(),n.y())&&t.y()<Math.max(p.y(),n.y()))){
@@ -163,14 +196,17 @@ public final class GuideTreeScreen extends ResponsiveScreen {
             if(length>0){dx/=length;dy/=length;double inset=13;int x=(int)(sx(edge.to().x())-dx*inset),y=(int)(sy(edge.to().y())-dy*inset);
                 line(g,x,y,(int)(x-dx*3-dy*3),(int)(y-dy*3+dx*3),color,false);line(g,x,y,(int)(x-dx*3+dy*3),(int)(y-dy*3-dx*3),color,false);}
         }
+        layoutLabels();
         for(var n:tree.nodes()){
             int x=sx(n.x()),y=sy(n.y());if(x<mapX-50||x>mapX+mapW+50||y<mapY-35||y>mapY+mapH+35)continue;
             boolean detail=view.zoom()>=.55,focused=n.id().equals(active)||highlighted.contains(n.id());int r=detail?10:3,color=focused?0xFFFFE6A1:n.kind().equals("main")?GOLD:n.ring()?0xFFB59ECD:0xFF8EBCC6;
             g.fill(x-r,y-r,x+r+1,y+r+1,color);g.fill(x-r+1,y-r+1,x+r,y+r,PAPER);
             if(detail){var icon=icons.get(n.id());if(!icon.isEmpty())icon.draw(g,x-8,y-8);else g.fill(x-2,y-2,x+3,y+3,color);}
-            if(view.zoom()>=.9||view.zoom()>=.35&&n.overview()){
-                String name=font.plainSubstrByWidth(n.title(),view.zoom()>=.9?90:70);if(!name.equals(n.title()))name=font.plainSubstrByWidth(name,view.zoom()>=.9?82:62)+"…";
-                int half=font.width(name)/2;g.fill(x-half-2,y+r+2,x+half+3,y+r+13,0xE6152C36);g.drawString(font,name,x-half,y+r+3,INK,false);
+            var label=labels.get(n.id());
+            if(label!=null){
+                int left=x+label.dx(),top=y+label.dy();
+                g.fill(left-2,top-1,left+label.width()+2,top+10,0xE6152C36);
+                g.drawString(font,label.text(),left,top,INK,false);
             }
         }
         if(tree.nodes().isEmpty())g.drawCenteredString(font,Component.translatable("guide.omnira.tree_empty"),(int)cx(),(int)cy(),INK);

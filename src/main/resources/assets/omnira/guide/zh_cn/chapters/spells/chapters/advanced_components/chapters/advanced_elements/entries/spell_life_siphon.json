@@ -1,0 +1,9 @@
+{
+  "id": "spell_life_siphon",
+  "item": "omnira:element_life_siphon",
+  "title": "要素：汲命",
+  "text": [
+    "沿用伤害要素的效果，并将目标实际损失生命的一半返还给施法者。无羁魔能核心会阻止这次吸血。"
+  ],
+  "recipes": false
+}

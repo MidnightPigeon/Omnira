@@ -3,9 +3,9 @@
   "item": "omnira:basic_crystal_grid",
   "title": "Basic Crystal Grid",
   "text": [
-    "Holds three spell crystals. Equip it to supply the staff spell chain. In a Mana Engine it provides a 1.2x output multiplier.",
-    "R edits the first equipped grid, or only the first inventory grid if none is equipped. Inventory grids are editable but grant no bonuses, spell wheel or casting.",
-    "Only the first equipped grid supplies bonuses and the spell chain. Removing it promotes the next equipped grid. The spell wheel shows both shape and keywords."
+    "Equip it to supply the staff spell chain. In a Mana Engine it provides a 1.2x output multiplier.",
+    "Press R to edit the first equipped grid. If none is equipped, R opens the first grid in your inventory.",
+    "Only the first equipped grid supplies bonuses and the spell chain. Removing it activates the next equipped grid. Each wheel symbol shows the spell form, with its first element marked in the lower-right corner."
   ],
   "recipes": false,
   "links": [
@@ -20,6 +20,10 @@
     {
       "target": "mana_engine",
       "label": "Mana Engine"
+    },
+    {
+      "target": "grid_logic_plugins",
+      "label": "Grid Logic Plugins"
     }
   ]
 }

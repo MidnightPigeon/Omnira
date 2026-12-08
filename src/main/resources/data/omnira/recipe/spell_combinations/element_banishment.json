@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:dissociation_thread"
+    },
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_banishment"
+  },
+  "outer_shapeless": true
+}

@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:infusion_bud"
+    },
+    {
+      "item": "omnira:amplification_star"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:modifier_overload"
+  },
+  "outer_shapeless": true
+}

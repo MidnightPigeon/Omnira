@@ -1,0 +1,9 @@
+{
+  "id": "spell_prayer",
+  "item": "omnira:modifier_prayer",
+  "title": "修饰：祈祷",
+  "text": [
+    "静止引导3秒后施放，法术强度提高75%，法力消耗降低25%。可以转头瞄准。受伤、被击退或随坐骑、平台移动都会打断引导。"
+  ],
+  "recipes": false
+}

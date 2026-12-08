@@ -1,0 +1,9 @@
+{
+  "id": "spell_prayer",
+  "item": "omnira:modifier_prayer",
+  "title": "Modifier: Prayer",
+  "text": [
+    "Channel in place for 3 seconds to cast with 75% more spell power and 25% less mana cost. You can turn to aim. Damage or displacement interrupts the channel, including knockback and movement on a mount or platform."
+  ],
+  "recipes": false
+}

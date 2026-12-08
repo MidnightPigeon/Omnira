@@ -1,0 +1,9 @@
+{
+  "id": "spell_ash_cloud",
+  "item": "omnira:element_ash_cloud",
+  "title": "Element: Ash Cloud",
+  "text": [
+    "A stationary ash cloud forms at the impact point. Each time Shadow Mist would deal damage, the cloud breaks one eligible block within 10 blocks and leaves its drops. Modifiers to the mist's duration or frequency also apply."
+  ],
+  "recipes": false
+}

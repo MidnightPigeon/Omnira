@@ -24,6 +24,7 @@ public final class UniversalUnderstanding {
         if (pattern==null) return result;
         if(pattern.chaosTheory() || pattern.unordered())
             result.add(new ItemStack(ModItems.UNORDERED_ELEMENT_CLUSTER.get(),pattern.chaosTheory()?2:1));
+        else if(pattern.advanced())result.add(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira","compound_form_"+pattern.compositeName()))));
         else result.add(new ItemStack(pattern.targetElement().microcoreItem().get()));
         if (pattern.shapeElement()!=null) result.add(new ItemStack(pattern.shapeElement().microcoreItem().get()));
         if (pattern.worldRotation()) return result;
@@ -43,9 +44,9 @@ public final class UniversalUnderstanding {
                 case "holy" -> ModItems.HOLY_HALO.get();
                 case "enhancement" -> ModItems.AMPLIFICATION_STAR.get();
                 case "infusion" -> ModItems.INFUSION_BUD.get();
-                default -> null;
+                default -> (com.mcmagic.omnira.spell.AdvancedElement.of(keyword)!=null || com.mcmagic.omnira.spell.AdvancedModifiers.isModifier(keyword))?net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira",keyword)):null;
             };
-            boolean modifier=Set.of("delay","holy","enhancement","infusion").contains(keyword);
+            boolean modifier=Set.of("delay","holy","enhancement","infusion").contains(keyword) || com.mcmagic.omnira.spell.AdvancedModifiers.isModifier(keyword);
             if (item!=null && (modifier||seen.add(keyword))) result.add(new ItemStack(item));
         }
         return List.copyOf(result);
@@ -54,14 +55,16 @@ public final class UniversalUnderstanding {
         var result=new ArrayList<>(payload.keywords());
         int enhancement=0,delay=0,infusion=0;
         for(var effect:payload.effects()) {
-            String element=effect.utility()||effect.darkness()?effect.operation():effect.healing()?"healing":"harm";
+            boolean advanced=com.mcmagic.omnira.spell.AdvancedElement.of(effect.operation())!=null;
+            String element=advanced||effect.utility()||effect.darkness()?effect.operation():effect.healing()?"healing":"harm";
             if(!result.contains(element))result.add(element);
-            boolean potion=!effect.utility()&&!effect.darkness();
+            boolean potion=!advanced&&!effect.utility()&&!effect.darkness();
             enhancement=Math.max(enhancement,potion?Math.max(0,effect.amplifier()-(effect.duration()>0?0:1)):effect.enhancement());
             delay=Math.max(delay,potion&&effect.duration()>0?1+Math.max(0,(effect.duration()-800)/1200):effect.delay());
             infusion=Math.max(infusion,Math.max(effect.infusion(),effect.infused()?1:0));
         }
         // Older crystals may predate keywords; shared modifiers are inferred once, not once per effect.
+        if(result.contains("modifier_breakthrough"))enhancement=Math.max(0,enhancement-4);
         if(!result.contains("enhancement"))for(int i=0;i<enhancement;i++)result.add("enhancement");
         if(!result.contains("delay"))for(int i=0;i<delay;i++)result.add("delay");
         if(!result.contains("infusion"))for(int i=0;i<infusion;i++)result.add("infusion");

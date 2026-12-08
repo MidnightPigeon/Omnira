@@ -41,14 +41,20 @@ public final class MillTreasureGameTests {
         data.pulse(l,6000);h.assertTrue(l.isEmptyBlock(p)&&l.isEmptyBlock(p.east(2)),"Ordinary treasures stayed visible");
         for(var s:sites(p))if(s.reversed())h.assertTrue(ball(h,s.pos()).hasPendingLoot(),"Reversed treasure not misted");
         h.assertTrue(l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p).inflate(6)).isEmpty(),"Phase transition dropped items");
-        var rich=ball(h,p.south(3));var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);rich.createMenu(1,player.getInventory(),player);
-        h.assertTrue(!rich.isEmpty(),"Memory table missing");rich.clearContent();rich.setItem(0,new ItemStack(Items.EMERALD,3));
+        var player=PlayerWorkstationGameTests.menuPlayer(h,"orb-viewer");
+        var menu=CrystalBallGameTests.openOrb(h,ball(h,p.south(3)),player);
+        h.assertTrue(!menu.ball.isEmpty(),"Memory table missing");
+        for(int i=0;i<menu.storageSlots;i++)menu.clicked(i,0,net.minecraft.world.inventory.ClickType.QUICK_MOVE,player);
+        player.getInventory().setItem(9,new ItemStack(Items.EMERALD,3));
+        menu.clicked(menu.playerStart,0,net.minecraft.world.inventory.ClickType.QUICK_MOVE,player);
+        player.closeContainer();
         data=MillTreasures.load(data.save(new CompoundTag(),l.registryAccess()),l.registryAccess());data.pulse(l,7200);
         h.assertTrue(ball(h,p).getItem(0).getCount()==7&&l.isEmptyBlock(p.south(3)),"Snapshot lost normal inventory");ball(h,p).clearContent();
-        data.pulse(l,12000);h.assertTrue(!ball(h,p.south(3)).hasPendingLoot()&&ball(h,p.south(3)).getItem(0).getCount()==3,"Reversed loot rerolled or lost contents");
+        data.pulse(l,12000);var stored=CrystalBallGameTests.openOrb(h,ball(h,p.south(3)),player).ball.getItem(0);
+        h.assertTrue(stored.is(Items.EMERALD)&&stored.getCount()==3,"Reversed loot rerolled or lost contents");player.closeContainer();
         data.pulse(l,13200);h.assertTrue(ball(h,p).isEmpty(),"Emptied normal treasure refilled");
         data=MillTreasures.load(data.save(new CompoundTag(),l.registryAccess()),l.registryAccess());data.pulse(l,18000);
-        h.assertTrue(ball(h,p.south(3)).getItem(0).is(Items.EMERALD),"Hidden snapshot lost after reload");h.succeed();
+        h.assertTrue(CrystalBallGameTests.openOrb(h,ball(h,p.south(3)),player).ball.getItem(0).is(Items.EMERALD),"Hidden snapshot lost after reload");player.closeContainer();h.succeed();
     }
     @GameTest(template="spell_arena")
     public static void destroyedAndOccupiedSites(GameTestHelper h){

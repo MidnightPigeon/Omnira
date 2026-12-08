@@ -1,0 +1,8 @@
+{
+  "loader": "neoforge:obj",
+  "model": "omnira:models/item/form/altar.obj",
+  "automatic_culling": false,
+  "textures": {
+    "particle": "omnira:item/form_facets"
+  }
+}

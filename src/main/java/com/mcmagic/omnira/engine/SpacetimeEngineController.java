@@ -44,7 +44,7 @@ public final class SpacetimeEngineController extends BlockEntity implements Menu
         for(int i=0;i<3;i++)value*=Math.max(1,ManaEngineState.multiplier(grids.getStackInSlot(i)));
         return value;
     }
-    public int limit(){return (int)Math.round(BASE_LIMIT*gridMultiplier());}
+    public int limit(){return (int)Math.min(Integer.MAX_VALUE,Math.round(BASE_LIMIT*gridMultiplier()));}
     private void clamp(){for(int i=0;i<4;i++){capacity[i]=Math.clamp(capacity[i],0,limit());rpm[i]=Math.clamp(rpm[i],0,MAX_RPM);}}
     public int capacity(int side){return side>=0&&side<4?Math.min(capacity[side],limit()):0;}
     public int rpm(int side){return side>=0&&side<4?16:0;}

@@ -1,0 +1,9 @@
+{
+  "id": "spell_judgment",
+  "item": "omnira:modifier_judgment",
+  "title": "修饰：裁决",
+  "text": [
+    "目标当前生命低于上限的25%时，对敌方的直接伤害或对友方的直接治疗提高50%。"
+  ],
+  "recipes": false
+}

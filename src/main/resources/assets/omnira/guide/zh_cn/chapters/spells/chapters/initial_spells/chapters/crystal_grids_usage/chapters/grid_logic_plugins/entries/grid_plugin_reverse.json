@@ -1,0 +1,9 @@
+{
+  "id": "grid_plugin_reverse",
+  "item": "omnira:grid_plugin_reverse",
+  "title": "逆序",
+  "text": [
+    "从末格起逆向施法，蛇首指向下一枚水晶。法术冷却缩减20%，链尾的固定循环冷却减半。"
+  ],
+  "recipes": true
+}

@@ -7,11 +7,19 @@ import net.minecraft.world.item.ItemStack;
 
 public record SpellPattern(ElementType targetElement, ElementType shapeElement, Mode mode) {
     public enum Mode implements net.minecraft.util.StringRepresentable {
-        STANDARD, UNORDERED, CHAOS_THEORY;
+        STANDARD, UNORDERED, CHAOS_THEORY, CONVERGENCE, AEGIS, SANCTUARY, ETCHING;
         public String getSerializedName(){return name().toLowerCase(java.util.Locale.ROOT);}
     }
     public int tooltipColor(){return mode==Mode.STANDARD?targetElement.tooltipColor():0xC5A1DF;}
     public SpellPattern(ElementType target,ElementType shape){this(target,shape,Mode.STANDARD);}
+    public boolean advanced(){return mode.ordinal()>=Mode.CONVERGENCE.ordinal();}
+    public static Mode advancedMode(ItemStack stack){
+        if(stack.is(com.mcmagic.omnira.registry.ModItems.SPELL_CONVERGENCE.get()))return Mode.CONVERGENCE;
+        if(stack.is(com.mcmagic.omnira.registry.ModItems.SPELL_AEGIS.get()))return Mode.AEGIS;
+        if(stack.is(com.mcmagic.omnira.registry.ModItems.SPELL_SANCTUARY.get()))return Mode.SANCTUARY;
+        if(stack.is(com.mcmagic.omnira.registry.ModItems.SPELL_ETCHING.get()))return Mode.ETCHING;
+        return null;
+    }
     public boolean chaosTheory(){return mode==Mode.CHAOS_THEORY;}
     public boolean unordered(){return mode==Mode.UNORDERED;}
     public static final Codec<SpellPattern> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -35,8 +43,8 @@ public record SpellPattern(ElementType targetElement, ElementType shapeElement, 
 
     public boolean worldRotation(){return targetElement==ElementType.OMNI;}
     public boolean composite(){return mode!=Mode.STANDARD || targetElement==ElementType.TIME || targetElement==ElementType.SPACE || worldRotation();}
-    public String compositeName(){return unordered()?"unordered_combination":chaosTheory()?"chaos_theory":worldRotation()?"world_rotation":targetElement==ElementType.TIME?"reverse_timeflow":"spatial_blade";}
-    public static boolean composite(ItemStack stack){return ElementType.byMicrocore(stack).filter(e->e==ElementType.TIME||e==ElementType.SPACE).isPresent();}
+    public String compositeName(){return advanced()?mode.getSerializedName():unordered()?"unordered_combination":chaosTheory()?"chaos_theory":worldRotation()?"world_rotation":targetElement==ElementType.TIME?"reverse_timeflow":"spatial_blade";}
+    public static boolean composite(ItemStack stack){return advancedMode(stack)!=null || ElementType.byMicrocore(stack).filter(e->e==ElementType.TIME||e==ElementType.SPACE).isPresent();}
     public static boolean compatibleSlots(net.minecraft.world.Container inventory,int slot,ItemStack stack){
         var target=inventory.getItem(0);
         var shape=inventory.getItem(1);
@@ -66,10 +74,18 @@ public record SpellPattern(ElementType targetElement, ElementType shapeElement, 
     }
 
     public SpellTargetingRule targetingRule() {
-        return SpellTargetingRule.forPattern(targetKeyword(), shapeKeyword());
+        return switch(mode){
+            case CONVERGENCE -> SpellTargetingRule.forPattern(SpellTargetKeyword.TARGET,null);
+            case AEGIS,SANCTUARY,ETCHING -> SpellTargetingRule.forPattern(SpellTargetKeyword.SELF,null);
+            case CHAOS_THEORY -> new SpellTargetingRule(SpellAnchorPolicy.RAY_ENDPOINT,32,false,true);
+            case UNORDERED -> new SpellTargetingRule(SpellAnchorPolicy.CASTER,0,false,false);
+            case STANDARD -> SpellTargetingRule.forPattern(targetKeyword(),shapeKeyword());
+        };
     }
 
     public static Optional<SpellPattern> fromMicrocores(ItemStack targetMicrocore, ItemStack shapeMicrocore) {
+        var advanced=advancedMode(targetMicrocore);
+        if(advanced!=null)return shapeMicrocore.isEmpty()?Optional.of(new SpellPattern(null,null,advanced)):Optional.empty();
         if(cluster(shapeMicrocore) && (targetMicrocore.isEmpty() || cluster(targetMicrocore)))
             return Optional.of(new SpellPattern(null,null,targetMicrocore.isEmpty()?Mode.UNORDERED:Mode.CHAOS_THEORY));
         Optional<ElementType> targetElement = ElementType.byMicrocore(targetMicrocore);

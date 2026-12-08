@@ -3,7 +3,7 @@
   "item": "omnira:light_core_reinforcement",
   "title": "光晶核加固部件",
   "text": [
-    "每发法术减免 5 点法力消耗，并增加 10% 法术强度。"
+    "光晶核加固部件兼顾法术强度与每发施法的法力减免。"
   ],
   "recipes": false,
   "links": [

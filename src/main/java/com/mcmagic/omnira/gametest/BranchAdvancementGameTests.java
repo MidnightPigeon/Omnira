@@ -25,7 +25,10 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_branches") @PrefixGameTestTemplate(false)
 public final class BranchAdvancementGameTests {
     static ServerPlayer player(GameTestHelper h){
-        var profile=new GameProfile(UUID.randomUUID(),"branch-test");
+        return player(h,"branch-test");
+    }
+    static ServerPlayer player(GameTestHelper h,String name){
+        var profile=new GameProfile(UUID.randomUUID(),name);
         var player=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),profile,ClientInformation.createDefault());
         player.connection=new FakePlayer(h.getLevel(),profile).connection;return player;
     }

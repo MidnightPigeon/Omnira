@@ -1,0 +1,9 @@
+{
+  "id": "spell_overload",
+  "item": "omnira:modifier_overload",
+  "title": "Modifier: Overload",
+  "text": [
+    "Increases spell power and base mana cost by 50% each."
+  ],
+  "recipes": false
+}

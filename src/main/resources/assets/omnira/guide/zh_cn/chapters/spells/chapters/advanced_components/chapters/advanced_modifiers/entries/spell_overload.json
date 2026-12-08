@@ -1,0 +1,9 @@
+{
+  "id": "spell_overload",
+  "item": "omnira:modifier_overload",
+  "title": "修饰：过载",
+  "text": [
+    "法术强度提高50%，基础法力消耗也提高50%。"
+  ],
+  "recipes": false
+}

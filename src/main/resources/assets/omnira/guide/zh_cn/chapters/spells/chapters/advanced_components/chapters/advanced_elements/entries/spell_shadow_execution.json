@@ -1,0 +1,9 @@
+{
+  "id": "spell_shadow_execution",
+  "item": "omnira:element_shadow_execution",
+  "title": "要素：影杀",
+  "text": [
+    "造成4点基础魔法伤害。目标每损失10%最大生命，伤害再增加2点。"
+  ],
+  "recipes": false
+}

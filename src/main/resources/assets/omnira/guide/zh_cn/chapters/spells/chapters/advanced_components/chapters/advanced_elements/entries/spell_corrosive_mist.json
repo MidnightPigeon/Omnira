@@ -1,0 +1,9 @@
+{
+  "id": "spell_corrosive_mist",
+  "item": "omnira:element_corrosive_mist",
+  "title": "要素：蚀雾",
+  "text": [
+    "目标留在同一团雾中时，连续受到的伤害从1点逐次升至4点，此后维持4点。离开雾团会清除累积。蚀雾继承暗雾的吸血效果。"
+  ],
+  "recipes": false
+}

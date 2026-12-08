@@ -37,7 +37,10 @@ public final class ArquebusEvents {
                 || !player.level().dimension().equals(shot.dimension)) {SHOTS.remove(player.getUUID());return;}
         if(player.tickCount - shot.due < 0)return;
         SHOTS.remove(player.getUUID());
-        ArcaneArquebusItem.fire(player,shot.gun);
+        Runnable fire=()->{
+            if(ItemStack.matches(shot.snapshot,shot.gun))ArcaneArquebusItem.fire(player,shot.gun);
+        };
+        if(!com.mcmagic.omnira.spell.AdvancedModifiers.beginPrayer(player,shot.gun,ArcaneArquebusItem.crystal(shot.gun),fire))fire.run();
     }
     public static void senseTick(ServerPlayer player) {
         var gun=player.getMainHandItem();

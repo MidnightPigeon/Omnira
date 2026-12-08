@@ -37,7 +37,7 @@ public final class AggregationRingBlockEntity extends CrystalProcessingTableBloc
         if(slot==0)return CrystalProcessingTableMenu.isTargetMicrocore(stack)||stack.is(ModItems.OMNI_MICROCORE.get());
         if(slot==1)return CrystalProcessingTableMenu.isShapeMaterial(stack);
         if(slot<5)return CrystalProcessingTableMenu.isElement(stack);
-        if(slot<8)return true;
+        if(slot<8)return CrystalProcessingTableMenu.isModifier(stack);
         return slot==AggregationLayout.SUBSTRATE?stack.is(ModItems.INFUSED_SPIRITUAL_CRYSTAL.get()):
                 slot==AggregationLayout.INK?stack.is(ModItems.SPELL_INK.get()):
                 slot==AggregationLayout.CORE&&stack.getItem() instanceof SpellCoreItem;
@@ -59,11 +59,11 @@ public final class AggregationRingBlockEntity extends CrystalProcessingTableBloc
         if(!getItem(AggregationLayout.OUTPUT).isEmpty())return "output";
         if(!getItem(AggregationLayout.SUBSTRATE).is(ModItems.INFUSED_SPIRITUAL_CRYSTAL.get()))return "substrate";
         if(!getItem(AggregationLayout.INK).is(ModItems.SPELL_INK.get()))return "ink";
-        for(int i=0;i<8;i++)if(!getItem(i).isEmpty()&&!accepts(i,getItem(i)))return "nodes";
         if(getItem(0).is(ModItems.OMNI_MICROCORE.get())){
             for(int i=1;i<8;i++)if(!getItem(i).isEmpty())return "reserved";
             return "";
         }
+        for(int i=0;i<8;i++)if(!getItem(i).isEmpty()&&!accepts(i,getItem(i)))return "nodes";
         return com.mcmagic.omnira.spell.SpellPattern.fromMicrocores(getItem(0),getItem(1)).isPresent()?"":"pattern";
     }
     public boolean start(Player player){

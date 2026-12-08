@@ -6,7 +6,7 @@
   "text": [
     "Follow the model layout; individual block facings do not matter. Excited Rough Spatial Crystal Blocks can replace Spatial Crystal Blocks, and sedimented Living Temporal Silt also works. Use one Infused Spiritual Crystal on the processing table to assemble.",
     "The two upper blue nodes set the target and shape using the same rules as the Crystal Processing Table. The three green nodes hold elements and the three purple nodes hold modifiers. Duplicate elements do not stack.",
-    "Install a spell core centrally and place infused crystal and spell ink in the two smaller orbs. Use the floating button inside the lower ring to begin the eight-second synthesis of a High-Tier Magic Crystal. Each occupied spell node costs 20 crafting mana; casting retains the usual 10 per node. The core is retained.",
+    "Place a spell core in the center, with infused crystal and spell ink in the two smaller orbs. Press the floating button below the inner ring to begin. After eight seconds, the ring produces a High-Tier Magic Crystal. Crafting costs 20 mana per occupied spell node. The finished spell uses the same casting cost rules as the Crystal Processing Table. The core can be reused.",
     "Use nodes to insert or remove ingredients. Use the center to open the inventory or take the finished crystal. The ring cannot be mined, but can be transported whole in a Pocket Magic Bottle."
   ],
   "recipes": false,

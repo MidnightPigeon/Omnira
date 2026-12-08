@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:construction_matrix"
+    },
+    {
+      "item": "omnira:holy_halo"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:compound_form_sanctuary"
+  },
+  "outer_shapeless": true
+}

@@ -1,0 +1,12 @@
+{
+  "id": "advanced_components",
+  "title": "进阶法术组件",
+  "icon": "omnira:compound_form_convergence",
+  "introduction": "introduction.json",
+  "entries": [],
+  "chapters": [
+    "chapters/advanced_elements/chapter.json",
+    "chapters/advanced_modifiers/chapter.json",
+    "chapters/compound_forms/chapter.json"
+  ]
+}

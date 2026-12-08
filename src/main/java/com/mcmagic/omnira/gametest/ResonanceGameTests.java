@@ -33,7 +33,7 @@ public final class ResonanceGameTests {
             var terminal=new ItemStack(tier.equals("backpack")?ModItems.RESONANCE_TERMINAL.get():ModItems.ENHANCED_RESONANCE_TERMINAL.get());
             player.setItemInHand(hand,terminal);
             var hit=new net.minecraft.world.phys.BlockHitResult(nodePos.getCenter(),net.minecraft.core.Direction.UP,nodePos,false);
-            terminal.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,hit));
+            player.gameMode.useItemOn(player,level,terminal,hand,hit);
             h.assertTrue(node.terminal!=null && ResonanceTerminalItem.data(terminal).contains("Link0"),tier+" refused first binding");
             player.setShiftKeyDown(false);
             node.items().insertItem(0,new ItemStack(Items.DIAMOND,3),false);
@@ -60,7 +60,10 @@ public final class ResonanceGameTests {
                 h.assertTrue(localInventory!=null && localInventory.insertItem(0,new ItemStack(Items.EMERALD,11),false).isEmpty(),"Local decoy setup failed");
                 player.setItemInHand(hand,terminal);player.setShiftKeyDown(false);
             }
-            var selector=new ResonanceMenu(1,player.getInventory(),0);player.containerMenu=selector;
+            player.moveTo(pos.getCenter().add(100,0,0));
+            player.gameMode.useItem(player,player.serverLevel(),player.getMainHandItem(),hand);
+            h.assertTrue(player.containerMenu instanceof ResonanceMenu,tier+" did not open its selector");
+            var selector=(ResonanceMenu)player.containerMenu;
             h.assertTrue(selector.clickMenuButton(player,0)&&selector.clickMenuButton(player,ResonanceMenu.OPEN_CONTAINER),tier+" failed to open");
             if(crossDimension)h.assertTrue(selector.status(0)==ResonanceCoreBlockEntity.MIXED,
                     "Cold tank backpack link classified as "+selector.status(0));
@@ -152,12 +155,13 @@ public final class ResonanceGameTests {
         var bag=new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sophisticatedbackpacks",tier)));
         var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.moveTo(pos.getCenter().add(0,0,-2));
         player.setItemInHand(hand,bag);player.setShiftKeyDown(true);
         var level=player.serverLevel();
         level.setBlockAndUpdate(pos,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(pos.below(),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var place=new net.minecraft.world.phys.BlockHitResult(pos.below().getCenter().add(0,.5,0),net.minecraft.core.Direction.UP,pos.below(),false);
-        h.assertTrue(bag.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player,hand,place)).consumesAction(),"Backpack placement failed");
+        h.assertTrue(player.gameMode.useItemOn(player,level,bag,hand,place).consumesAction(),"Backpack placement failed");
     }
     @GameTest(template="spell_arena") public static void remoteMachineButtonsRecheckTheirRealHost(GameTestHelper h) throws Exception {
         var s=setup(h,false);var level=h.getLevel();var pos=s.ball.getBlockPos();

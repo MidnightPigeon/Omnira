@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:construction_matrix"
+    },
+    {
+      "item": "omnira:life_drain_origin"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:element_ash_cloud"
+  },
+  "outer_shapeless": true
+}

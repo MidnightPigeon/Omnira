@@ -22,7 +22,11 @@ import net.neoforged.neoforge.gametest.*;
 public final class TemporalSiltGameTests {
     private static void biome(GameTestHelper h,BlockPos pos,ResourceKey<Biome> key){
         var level=h.getLevel();var holder=level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
-        var chunk=level.getChunkAt(pos);chunk.fillBiomesFromNoise((x,y,z,s)->holder,level.getChunkSource().randomState().sampler());chunk.setUnsaved(true);
+        for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+            var chunk=level.getChunkAt(pos.offset(x*16,0,z*16));
+            chunk.fillBiomesFromNoise((qx,qy,qz,s)->holder,level.getChunkSource().randomState().sampler());chunk.setUnsaved(true);
+        }
+        h.assertTrue(level.getBiome(pos).is(key),"Sediment fixture is outside requested biome "+key.location());
     }
     @GameTest(template="spell_arena")
     public static void sedimentTimers(GameTestHelper h){

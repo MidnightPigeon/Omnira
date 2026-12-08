@@ -35,8 +35,7 @@ public final class PortableTableItem extends Item {
         boolean valid = switch (i) {
             case 0 -> CrystalProcessingTableMenu.isTargetMicrocore(item);
             case 1 -> CrystalProcessingTableMenu.isShapeMaterial(item);
-            case 2 -> item.is(ModItems.LINGERING_THREAD) || item.is(ModItems.HOLY_HALO)
-                    || item.is(ModItems.AMPLIFICATION_STAR) || item.is(ModItems.INFUSION_BUD);
+            case 2 -> CrystalProcessingTableMenu.isModifier(item);
             case 3 -> CrystalProcessingTableMenu.isElement(item);
             case 4 -> item.is(ModItems.SPIRITUAL_CRYSTAL);
             default -> false;

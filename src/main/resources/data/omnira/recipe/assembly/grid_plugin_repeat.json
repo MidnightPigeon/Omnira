@@ -1,0 +1,22 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "minecraft:repeater"
+    },
+    {
+      "item": "omnira:modifier_reprise"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:grid_frame"
+    }
+  ],
+  "result": {
+    "id": "omnira:grid_plugin_repeat"
+  },
+  "outer_shapeless": true
+}

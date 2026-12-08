@@ -1,0 +1,4 @@
+newmtl facets
+Kd 1 1 1
+d 1
+map_Kd omnira:item/form_facets

@@ -1,0 +1,9 @@
+{
+  "id": "spell_banishment",
+  "item": "omnira:element_banishment",
+  "title": "要素：归虚",
+  "text": [
+    "使其他实体或方块暂时消失，30秒后回归原位。生物即使身处墙中也会回来；若方块原位已被占据，则原方块消失。每份延时延长30秒。"
+  ],
+  "recipes": false
+}

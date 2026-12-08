@@ -1,0 +1,9 @@
+{
+  "id": "spell_solidification",
+  "item": "omnira:modifier_solidification",
+  "title": "Modifier: Solidification",
+  "text": [
+    "Casting produces a hovering spell crystal in front of you. Right-click to collect it. This cast adds 100% to the base mana cost. The copy keeps everything except Solidification and uses its remaining components to determine its own casting cost."
+  ],
+  "recipes": false
+}

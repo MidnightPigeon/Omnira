@@ -3,7 +3,7 @@
   "item": "omnira:low_tier_magic_crystal",
   "title": "Low-Tier Magic Crystal",
   "text": [
-    "A spell crystal stores its target, shape, elements, modifiers and authored base cost. Its keywords reflect the components used.",
+    "A spell crystal stores the target, form, elements and modifiers chosen when it was written.",
     "Right-click to cast once and consume the crystal. Alternatively, install it in an equipped crystal grid and cast repeatedly with a staff, consuming mana instead.",
     "While exploring ruins and vanilla loot chests, you may also find low-tier magic crystals with spells already inscribed, ready to use or install in a grid."
   ],
@@ -20,6 +20,10 @@
     {
       "target": "advanced_crystal_aggregation_ring",
       "label": "Advanced Crystal Aggregation Ring"
+    },
+    {
+      "target": "advanced_components",
+      "label": "Advanced Spell Components"
     }
   ]
 }
