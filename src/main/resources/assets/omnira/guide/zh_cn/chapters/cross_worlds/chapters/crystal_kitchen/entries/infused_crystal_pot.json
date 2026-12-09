@@ -1,0 +1,9 @@
+{
+  "id": "infused_crystal_pot",
+  "title": "厨之魔球",
+  "item": "omnira:infused_crystal_pot",
+  "recipes": false,
+  "text": [
+    "料理煮熟后会自动盛入输出格，无需另放碗或瓶。输出格装满时，剩余料理留在锅中。"
+  ]
+}

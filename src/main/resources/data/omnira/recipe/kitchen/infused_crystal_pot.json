@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "omnira:advanced_assembly_table",
+  "operation": "consume_all",
+  "slots": [
+    {
+      "item": "omnira:earth_microcore"
+    },
+    {
+      "item": "omnira:water_microcore"
+    },
+    {
+      "item": "omnira:fire_microcore"
+    },
+    {
+      "item": "omnira:air_microcore"
+    },
+    {
+      "item": "omnira:light_microcore"
+    },
+    {
+      "item": "omnira:dark_microcore"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:spiritual_crystal_pot"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:infused_crystal_pot"
+  }
+}

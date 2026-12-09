@@ -83,6 +83,9 @@ def extractCreateLibraries = tasks.register('extractCreateLibraries', Sync) {
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
     if (providers.gradleProperty('compatTestJar').isPresent()) localRuntime files(providers.gradleProperty('compatTestJar').get())
+    def farmersDelight = files("$testModsDir/FarmersDelight-1.21.1-1.3.4.jar")
+    compileOnly farmersDelight
+    if (providers.gradleProperty('withFarmersDelight').isPresent()) localRuntime farmersDelight
     compileOnly files(installedCreate)
     compileOnly files(installedSable)
     if (!providers.gradleProperty('withoutSable').isPresent() && !providers.gradleProperty('withoutCreate').isPresent()) {

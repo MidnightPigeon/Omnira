@@ -280,64 +280,16 @@
       "overview": false
     },
     {
-      "id": "grid_plugin_reverse",
+      "id": "grid_logic_plugins",
       "stage": 0,
       "kind": "ring",
       "x": 252,
       "y": 598,
       "ring_side": 1,
-      "target": "grid_plugin_reverse",
+      "target": "grid_logic_plugins",
       "related": [
         "map:early_grid"
       ]
-    },
-    {
-      "id": "grid_plugin_repeat",
-      "stage": 0,
-      "kind": "ring",
-      "x": 252,
-      "y": 554,
-      "ring_side": 1,
-      "target": "grid_plugin_repeat",
-      "related": [
-        "map:early_grid"
-      ]
-    },
-    {
-      "id": "grid_plugin_return",
-      "stage": 0,
-      "kind": "ring",
-      "x": 252,
-      "y": 508,
-      "ring_side": 1,
-      "target": "grid_plugin_return",
-      "related": [
-        "map:early_grid"
-      ]
-    },
-    {
-      "id": "grid_plugin_unordered",
-      "stage": 0,
-      "kind": "ring",
-      "x": 252,
-      "y": 462,
-      "ring_side": 1,
-      "target": "grid_plugin_unordered",
-      "related": [
-        "map:early_grid"
-      ]
-    },
-    {
-      "id": "modifier_infusion",
-      "stage": 0,
-      "kind": "ring",
-      "x": 252.0,
-      "y": 416,
-      "ring_side": 1,
-      "target": "modifier_infusion",
-      "parent": null,
-      "also": [],
-      "overview": false
     },
     {
       "id": "map:early_workstations",
@@ -405,8 +357,7 @@
       "parent": "advanced_condensation_table",
       "also": [
         "map:light_dark",
-        "map:basic_materials",
-        "modifier_infusion"
+        "map:basic_materials"
       ],
       "overview": true,
       "column": 1,

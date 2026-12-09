@@ -11,6 +11,7 @@
     "chapters/easter_egg_sources/chapter.json",
     "chapters/contact_author/chapter.json",
     "chapters/cataclysm_power/chapter.json",
-    "chapters/industrial_hand/chapter.json"
+    "chapters/industrial_hand/chapter.json",
+    "chapters/crystal_kitchen/chapter.json"
   ]
 }

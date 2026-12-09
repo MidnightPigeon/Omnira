@@ -1,0 +1,16 @@
+{
+  "id": "farmers_delight_integration",
+  "title": "Farmer’s Delight",
+  "item": "minecraft:iron_hoe",
+  "recipes": false,
+  "text": [
+    "With Farmer’s Delight, crystal kitchen tools can cut ingredients, speed up cooking and serve meals automatically."
+  ],
+  "links": [
+    {
+      "target": "crystal_kitchen",
+      "label": "Crystal Kitchen",
+      "required_mod": "farmersdelight"
+    }
+  ]
+}

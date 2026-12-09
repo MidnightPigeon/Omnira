@@ -1,0 +1,16 @@
+{
+  "id": "farmers_delight_integration",
+  "title": "农夫乐事",
+  "item": "minecraft:iron_hoe",
+  "recipes": false,
+  "text": [
+    "农夫乐事带来了可以自动切配食材、加快烹饪和盛装料理的水晶厨具。"
+  ],
+  "links": [
+    {
+      "target": "crystal_kitchen",
+      "label": "水晶厨具",
+      "required_mod": "farmersdelight"
+    }
+  ]
+}

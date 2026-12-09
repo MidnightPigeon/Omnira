@@ -33,7 +33,7 @@ public final class CrystalBallRenderer implements BlockEntityRenderer<CrystalBal
     }
     private static void globe(PoseStack pose,MultiBufferSource buffers,double time,int light,int overlay,CrystalBallBlockEntity ball) {
         // Shared sorted glass batch; never let the shell write an opaque depth silhouette.
-        MultiBufferSource contents=CrystalGlassLayer.contents(buffers);
+
         pose.pushPose();pose.translate(0,.125+Math.sin(time*.035)*.018,0);
         boolean liquid=ball instanceof com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity;
         if(liquid)LiquidOrbVisuals.render((com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity)ball,pose,buffers,time,light,overlay);
@@ -47,28 +47,31 @@ public final class CrystalBallRenderer implements BlockEntityRenderer<CrystalBal
             var item=displayed.get(i);
             if(item.isEmpty())continue;
             if(stellar){StellarVisuals.centeredItem(item,pose,buffers,overlay);continue;}
-            double phase=time*.025+i*1.93;
-            pose.pushPose();pose.translate(Math.sin(phase)*.13,Math.sin(phase*1.31+i)*.11,Math.cos(phase*.87+i)*.12);
-            if(OmniraConfig.CRYSTAL_BALL_DISPLAY_MODE.get()==1)draw("mote",pose,buffers,LightTexture.FULL_BRIGHT,overlay);
-            else {
-                var mc=Minecraft.getInstance();
-                var renderer=mc.getItemRenderer();
-                var baked=renderer.getModel(item,ball.getLevel(),null,i);
-                pose.translate(.5,.5,.5);
-                pose.mulPose(Axis.YP.rotationDegrees((float)(time*.65+i*137.5)));
-                boolean thin=!baked.isGui3d() || !baked.usesBlockLight();
-                if(thin)pose.mulPose(Axis.XP.rotationDegrees(20+(float)Math.sin(phase)*15));
-                boolean miniature=thin && CrystalBallItemShape.apply(baked,pose);
-                if(!miniature)pose.scale(.2F,.2F,.2F);
-                UnstableAggregateRenderer.inStorage(()->renderer.render(item,miniature?ItemDisplayContext.NONE:ItemDisplayContext.GROUND,false,
-                        pose,contents,LightTexture.FULL_BRIGHT,overlay,baked));
-            }
-            pose.popPose();
+            floatingItem(item,i,ball.getLevel(),time,pose,buffers,overlay);
         }
         String shell=ball!=null && ball.crackStage()>0?"cracks_"+ball.crackStage():"shell";
         if(com.mcmagic.omnira.compat.LootrOrbs.appearance(ball))StaticModelQuads.drawTinted(Minecraft.getInstance().getModelManager().getModel(model(shell)),pose,
                 buffers.getBuffer(CrystalGlassLayer.ATLAS),light,overlay,0x9DDED5,true);
         else draw(shell,pose,buffers,light,overlay);
+        pose.popPose();
+    }
+    public static void floatingItem(ItemStack item,int i,net.minecraft.world.level.Level level,double time,PoseStack pose,MultiBufferSource buffers,int overlay) {
+        double phase=time*.025+i*1.93;
+        pose.pushPose();pose.translate(Math.sin(phase)*.13,Math.sin(phase*1.31+i)*.11,Math.cos(phase*.87+i)*.12);
+        if(OmniraConfig.CRYSTAL_BALL_DISPLAY_MODE.get()==1)draw("mote",pose,buffers,LightTexture.FULL_BRIGHT,overlay);
+        else {
+            var mc=Minecraft.getInstance();
+            var renderer=mc.getItemRenderer();
+            var baked=renderer.getModel(item,level,null,i);
+            pose.translate(.5,.5,.5);
+            pose.mulPose(Axis.YP.rotationDegrees((float)(time*.65+i*137.5)));
+            boolean thin=!baked.isGui3d() || !baked.usesBlockLight();
+            if(thin)pose.mulPose(Axis.XP.rotationDegrees(20+(float)Math.sin(phase)*15));
+            boolean miniature=thin && CrystalBallItemShape.apply(baked,pose);
+            if(!miniature)pose.scale(.2F,.2F,.2F);
+            UnstableAggregateRenderer.inStorage(()->renderer.render(item,miniature?ItemDisplayContext.NONE:ItemDisplayContext.GROUND,false,
+                    pose,CrystalGlassLayer.contents(buffers),LightTexture.FULL_BRIGHT,overlay,baked));
+        }
         pose.popPose();
     }
     private static void fog(PoseStack pose,MultiBufferSource buffers,double time,boolean lootr) {

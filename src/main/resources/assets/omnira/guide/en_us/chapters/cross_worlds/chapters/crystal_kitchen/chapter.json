@@ -1,0 +1,17 @@
+{
+  "id": "crystal_kitchen",
+  "title": "Crystal Kitchen",
+  "required_mod": "farmersdelight",
+  "icon": "omnira:infused_crystal_pot",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/infused_crystal_knife.json",
+    "entries/enchanted_cutting_board.json",
+    "entries/mana_stove.json",
+    "entries/spiritual_crystal_pot.json",
+    "entries/infused_crystal_pot.json",
+    "entries/rune_stew.json",
+    "entries/yesterdays_sliced_eel.json",
+    "entries/unordered_popcorn.json"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "spiritual_crystal_pot",
+  "title": "灵性水晶锅",
+  "item": "omnira:spiritual_crystal_pot",
+  "recipes": false,
+  "text": [
+    "放入食材，在热源上烹饪，再用配方所需的容器盛出。"
+  ]
+}

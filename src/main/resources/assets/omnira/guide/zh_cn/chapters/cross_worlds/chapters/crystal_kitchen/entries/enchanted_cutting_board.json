@@ -1,0 +1,9 @@
+{
+  "id": "enchanted_cutting_board",
+  "title": "注魔砧板",
+  "item": "omnira:enchanted_cutting_board",
+  "recipes": false,
+  "text": [
+    "放入食材后，砧板依次尝试刀、剪刀、剑、镐和斧。首个适用的工具完成一次切配；需要特殊工具的食材仍可手动处理。"
+  ]
+}

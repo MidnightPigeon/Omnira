@@ -1,0 +1,9 @@
+{
+  "id": "yesterdays_sliced_eel",
+  "title": "昨日鲜切时流鳗",
+  "item": "omnira:yesterdays_sliced_eel",
+  "recipes": false,
+  "text": [
+    "入口恢复3点饱食度与2点饱和度。五秒后，同一口鱼的鲜味再回来一次，恢复同样的数值。"
+  ]
+}

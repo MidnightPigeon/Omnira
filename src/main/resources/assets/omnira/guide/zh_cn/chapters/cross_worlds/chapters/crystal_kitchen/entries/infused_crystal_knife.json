@@ -1,0 +1,9 @@
+{
+  "id": "infused_crystal_knife",
+  "title": "注灵水晶刀",
+  "item": "omnira:infused_crystal_knife",
+  "recipes": false,
+  "text": [
+    "可作切配用刀，与注灵工具一样消耗法力修复耐久。"
+  ]
+}

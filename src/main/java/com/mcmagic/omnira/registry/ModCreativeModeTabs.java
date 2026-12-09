@@ -61,8 +61,11 @@ public final class ModCreativeModeTabs {
     }
     public static List<String> declaredIds(Category category){
         var ids=new ArrayList<String>();
-        for(var group:CATALOG.getAsJsonArray(category.name().toLowerCase(Locale.ROOT)))
-            for(var id:group.getAsJsonObject().getAsJsonArray("items"))ids.add(id.getAsString());
+        for(var entry:CATALOG.getAsJsonArray(category.name().toLowerCase(Locale.ROOT))) {
+            var group=entry.getAsJsonObject();
+            if(group.has("requires") && !net.neoforged.fml.ModList.get().isLoaded(group.get("requires").getAsString()))continue;
+            for(var id:group.getAsJsonArray("items"))ids.add(id.getAsString());
+        }
         return List.copyOf(ids);
     }
     public static List<Item> uncategorized(){

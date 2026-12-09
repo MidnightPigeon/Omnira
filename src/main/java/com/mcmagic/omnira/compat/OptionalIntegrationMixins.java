@@ -13,6 +13,7 @@ public final class OptionalIntegrationMixins implements IMixinConfigPlugin {
 
     @Override public void onLoad(String mixinPackage) {
         modId = switch (mixinPackage) {
+            case "com.mcmagic.omnira.compat.kitchen.mixin" -> "farmersdelight";
             case "com.mcmagic.omnira.compat.create.mixin" -> "create";
             case "com.mcmagic.omnira.compat.sable.mixin" -> "sable";
             case "com.mcmagic.omnira.compat.simulated.mixin" -> "simulated";

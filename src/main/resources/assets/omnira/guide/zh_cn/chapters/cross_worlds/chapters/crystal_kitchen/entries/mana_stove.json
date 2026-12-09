@@ -1,0 +1,9 @@
+{
+  "id": "mana_stove",
+  "title": "魔动灶台",
+  "item": "omnira:mana_stove",
+  "recipes": false,
+  "text": [
+    "常燃的灶火可以同时烤制四份食材，烤熟后自动弹出。从背面输入魔力脉冲，炉火随之增强，烤制和正上方锅中的烹饪速度翻倍。"
+  ]
+}

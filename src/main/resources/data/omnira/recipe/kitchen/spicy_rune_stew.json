@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "farmersdelight:cooking",
+  "ingredients": [
+    {
+      "item": "omnira:void_starflow_bucket"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "item": "omnira:sharp_breath"
+    }
+  ],
+  "container": {
+    "id": "minecraft:bowl"
+  },
+  "cookingtime": 400,
+  "recipe_book_tab": "meals",
+  "result": {
+    "id": "omnira:spicy_rune_stew",
+    "count": 1
+  }
+}

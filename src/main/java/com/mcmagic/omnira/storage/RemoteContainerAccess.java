@@ -104,7 +104,12 @@ public final class RemoteContainerAccess implements AutoCloseable {
                     provider.writeClientSideData(menu,buffer);
                     if(buffer.writerIndex()==0 && net.neoforged.fml.ModList.get().isLoaded("create"))
                         com.mcmagic.omnira.compat.CreateRemoteToolbox.write(provider,buffer);
-                    if(buffer.writerIndex()==0&&net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(menu.getType()).getNamespace().equals("omnira"))buffer.writeBlockPos(target.getBlockPos());
+                    if (buffer.writerIndex() == 0) {
+                        var type = net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(menu.getType());
+                        // These native screens consume the host position before resolving its snapshot.
+                        if (type.getNamespace().equals("omnira") || type.equals(net.minecraft.resources.ResourceLocation.parse("farmersdelight:cooking_pot")))
+                            buffer.writeBlockPos(target.getBlockPos());
+                    }
                 }
             });
             if(result.isEmpty())access.close();

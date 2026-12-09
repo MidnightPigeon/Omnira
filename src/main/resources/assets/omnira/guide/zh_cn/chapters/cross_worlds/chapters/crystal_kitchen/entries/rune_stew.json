@@ -1,0 +1,18 @@
+{
+  "id": "rune_stew",
+  "title": "虚空星流乱炖要素符文",
+  "item": "omnira:spicy_rune_stew",
+  "recipes": false,
+  "text": [
+    "每碗提供5分钟滋养。投入的符文决定汤的口味。",
+    "• 伤害·烈辛：力量II，60秒。",
+    "• 治疗·回甘：生命恢复II，60秒。",
+    "• 构筑·凝羹：伤害吸收V，120秒。",
+    "• 解离·化鲜：清除所有负面状态，获得30秒饱和II。"
+  ],
+  "related_items": [
+    "omnira:sweet_rune_stew",
+    "omnira:thick_rune_stew",
+    "omnira:clear_rune_stew"
+  ]
+}

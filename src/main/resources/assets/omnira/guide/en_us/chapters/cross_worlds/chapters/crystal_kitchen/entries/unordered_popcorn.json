@@ -1,0 +1,9 @@
+{
+  "id": "unordered_popcorn",
+  "title": "Unordered Popcorn",
+  "item": "omnira:unordered_popcorn",
+  "recipes": false,
+  "text": [
+    "One batch makes four handfuls. Each serving has a 50% chance to leave one last kernel that pops into colored sparks overhead half a second later."
+  ]
+}

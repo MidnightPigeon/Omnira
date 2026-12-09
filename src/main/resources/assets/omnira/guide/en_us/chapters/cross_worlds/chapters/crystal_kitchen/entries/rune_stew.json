@@ -1,0 +1,18 @@
+{
+  "id": "rune_stew",
+  "title": "Void Starflow Rune Stew",
+  "item": "omnira:spicy_rune_stew",
+  "recipes": false,
+  "text": [
+    "Every bowl grants five minutes of Nourishment. The rune determines the flavor.",
+    "• Fiery (Damage): Strength II for 60 seconds.",
+    "• Sweet (Healing): Regeneration II for 60 seconds.",
+    "• Thick (Construction): Absorption V for 120 seconds.",
+    "• Clear (Dissociation): Clears all harmful effects and grants Saturation II for 30 seconds."
+  ],
+  "related_items": [
+    "omnira:sweet_rune_stew",
+    "omnira:thick_rune_stew",
+    "omnira:clear_rune_stew"
+  ]
+}

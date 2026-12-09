@@ -1,0 +1,9 @@
+{
+  "id": "infused_crystal_pot",
+  "title": "Culinary Orb",
+  "item": "omnira:infused_crystal_pot",
+  "recipes": false,
+  "text": [
+    "Serves cooked meals directly into the output slot without supplying bowls or bottles. Excess servings stay in the pot until there is room."
+  ]
+}

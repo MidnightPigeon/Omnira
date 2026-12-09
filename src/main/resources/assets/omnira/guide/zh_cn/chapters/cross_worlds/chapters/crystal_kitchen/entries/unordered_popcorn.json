@@ -1,0 +1,9 @@
+{
+  "id": "unordered_popcorn",
+  "title": "无序爆米花",
+  "item": "omnira:unordered_popcorn",
+  "recipes": false,
+  "text": [
+    "一锅爆出四份米花。每吃完一份，有一半机会留下一粒迟爆的米花，半秒后在头顶炸开彩花。"
+  ]
+}

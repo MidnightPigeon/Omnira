@@ -1,0 +1,36 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
+  "type": "omnira:assembly",
+  "outer_shapeless": true,
+  "slots": [
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:spiritual_crystal"
+    },
+    {
+      "item": "omnira:spiritual_crystal"
+    },
+    {
+      "item": "omnira:primordial_spell_core"
+    },
+    {
+      "item": "farmersdelight:cutting_board"
+    }
+  ],
+  "result": {
+    "id": "omnira:enchanted_cutting_board"
+  }
+}

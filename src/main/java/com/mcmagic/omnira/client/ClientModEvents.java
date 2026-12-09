@@ -85,6 +85,8 @@ public final class ClientModEvents {
         event.register(com.mcmagic.omnira.client.renderer.MemoryCubeRenderer.model(false));
         event.register(com.mcmagic.omnira.client.renderer.MemoryCubeRenderer.model(true));
         for(String part:com.mcmagic.omnira.client.renderer.AdvancedForgeRenderer.PARTS)event.register(com.mcmagic.omnira.client.renderer.AdvancedForgeRenderer.model(part));
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))
+            for (var part : com.mcmagic.omnira.client.renderer.PopcornRenderer.PARTS) event.register(part);
         event.register(com.mcmagic.omnira.client.renderer.CrystalGridRenderer.part("infused_spiritual_crystal","body"));
         event.register(com.mcmagic.omnira.client.renderer.CrystalGridRenderer.part("infused_spiritual_crystal","mote"));
         event.register(com.mcmagic.omnira.client.renderer.FlyingNeedleRenderer.MODEL);
@@ -192,6 +194,11 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void itemRenderers(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.ResourceLocation.parse("omnira:unordered_popcorn")).ifPresent(item ->
+                event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+                    private final com.mcmagic.omnira.client.renderer.PopcornRenderer renderer = new com.mcmagic.omnira.client.renderer.PopcornRenderer();
+                    @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
+                }, item));
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){
             private net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer renderer;
             @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer(){
@@ -442,6 +449,8 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))
+            com.mcmagic.omnira.compat.kitchen.CulinaryOrbRenderer.register(event);
         event.registerEntityRenderer(com.mcmagic.omnira.registry.ModEntityTypes.TIME_THIEF_MOSQUITO.get(),com.mcmagic.omnira.client.renderer.TimeThiefMosquitoRenderer::new);
         event.registerEntityRenderer(com.mcmagic.omnira.registry.ModEntityTypes.AGECOIL_SNAIL.get(),ctx->new com.mcmagic.omnira.client.renderer.SpacetimeFaunaRenderer<>(ctx,"agecoil_snail",.3F));
         event.registerEntityRenderer(com.mcmagic.omnira.registry.ModEntityTypes.RIFTSTEP_DEER.get(),ctx->new com.mcmagic.omnira.client.renderer.SpacetimeFaunaRenderer<>(ctx,"riftstep_deer",.45F));

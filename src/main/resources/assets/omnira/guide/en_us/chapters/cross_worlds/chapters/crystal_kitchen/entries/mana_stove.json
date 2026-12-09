@@ -1,0 +1,9 @@
+{
+  "id": "mana_stove",
+  "title": "Mana Stove",
+  "item": "omnira:mana_stove",
+  "recipes": false,
+  "text": [
+    "Roasts four ingredients at once and ejects them when done. A mana pulse from the rear brightens the flame and doubles both roasting speed and cooking speed in the pot directly above."
+  ]
+}

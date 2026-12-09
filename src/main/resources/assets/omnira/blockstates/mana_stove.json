@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "facing=north,flame=0": {
+      "model": "omnira:block/mana_stove",
+      "y": 0
+    },
+    "facing=north,flame=1": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 0
+    },
+    "facing=north,flame=2": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 0
+    },
+    "facing=north,flame=3": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 0
+    },
+    "facing=north,flame=4": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 0
+    },
+    "facing=north,flame=5": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 0
+    },
+    "facing=east,flame=0": {
+      "model": "omnira:block/mana_stove",
+      "y": 90
+    },
+    "facing=east,flame=1": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 90
+    },
+    "facing=east,flame=2": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 90
+    },
+    "facing=east,flame=3": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 90
+    },
+    "facing=east,flame=4": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 90
+    },
+    "facing=east,flame=5": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 90
+    },
+    "facing=south,flame=0": {
+      "model": "omnira:block/mana_stove",
+      "y": 180
+    },
+    "facing=south,flame=1": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 180
+    },
+    "facing=south,flame=2": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 180
+    },
+    "facing=south,flame=3": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 180
+    },
+    "facing=south,flame=4": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 180
+    },
+    "facing=south,flame=5": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 180
+    },
+    "facing=west,flame=0": {
+      "model": "omnira:block/mana_stove",
+      "y": 270
+    },
+    "facing=west,flame=1": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 270
+    },
+    "facing=west,flame=2": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 270
+    },
+    "facing=west,flame=3": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 270
+    },
+    "facing=west,flame=4": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 270
+    },
+    "facing=west,flame=5": {
+      "model": "omnira:block/mana_stove_powered",
+      "y": 270
+    }
+  }
+}

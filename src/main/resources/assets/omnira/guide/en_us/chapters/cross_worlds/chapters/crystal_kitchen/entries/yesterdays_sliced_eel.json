@@ -1,0 +1,9 @@
+{
+  "id": "yesterdays_sliced_eel",
+  "title": "Yesterday’s Sliced Timeflow Eel",
+  "item": "omnira:yesterdays_sliced_eel",
+  "recipes": false,
+  "text": [
+    "Restores 3 hunger and 2 saturation. Five seconds later, the same bite returns and restores both again."
+  ]
+}

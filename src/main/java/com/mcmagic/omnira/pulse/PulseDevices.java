@@ -41,6 +41,10 @@ final class PulseDevices {
             for(int p:new int[]{3,5})sockets.add(new Socket(root.offset(ReactionPoolBlock.offset(facing,p)),ReactionPoolBlock.outward(facing,p)));
             return new Device(root,0,sockets,()->0,0,1024,8192);
         }
+        if (state.getBlock() instanceof RearPulseConsumer inlet) {
+            var face = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
+            return side == face ? new Device(pos, 0, List.of(new Socket(pos, face)), () -> 0, 0, inlet.minimumPulse(), inlet.maximumPulse()) : null;
+        }
         if(be instanceof AssemblyAccess){
             var face=state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();if(side!=face)return null;
             return new Device(pos,0,List.of(new Socket(pos,face)),()->0,0,256,2048);

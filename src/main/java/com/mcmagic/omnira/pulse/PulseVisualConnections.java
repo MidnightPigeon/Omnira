@@ -16,6 +16,7 @@ public final class PulseVisualConnections {
         if(be instanceof com.mcmagic.omnira.codex.CodexAccess)return state.getValue(com.mcmagic.omnira.codex.MyriadCodexBlock.FACING).getOpposite()==face;
         if(be instanceof com.mcmagic.omnira.block.entity.ManaEngineAccess)return state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)==face;
         if(be instanceof com.mcmagic.omnira.block.entity.AssemblyAccess)return state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite()==face;
+        if (state.getBlock() instanceof RearPulseConsumer) return state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite() == face;
         if(state.getBlock() instanceof com.mcmagic.omnira.workstation.CrystalWorkstationBlock block)return block.shaft(state,face);
         if(state.is(com.mcmagic.omnira.registry.ModBlocks.REACTION_POOL.get())){int part=state.getValue(com.mcmagic.omnira.alchemy.ReactionPoolBlock.PART);return (part==3||part==5)&&face==com.mcmagic.omnira.alchemy.ReactionPoolBlock.outward(state.getValue(com.mcmagic.omnira.alchemy.ReactionPoolBlock.FACING),part);}
         if(state.is(com.mcmagic.omnira.engine.SpacetimeEngineContent.BLOCK.get())){int side=com.mcmagic.omnira.engine.SpacetimeEngineBlock.side(state.getValue(com.mcmagic.omnira.engine.SpacetimeEngineBlock.PART));return side>=0&&face==com.mcmagic.omnira.engine.SpacetimeEngineBlock.OUTPUTS[side];}

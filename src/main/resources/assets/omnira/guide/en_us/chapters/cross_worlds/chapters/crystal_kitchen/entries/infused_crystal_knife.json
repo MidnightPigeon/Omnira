@@ -1,0 +1,9 @@
+{
+  "id": "infused_crystal_knife",
+  "title": "Infused Crystal Knife",
+  "item": "omnira:infused_crystal_knife",
+  "recipes": false,
+  "text": [
+    "Cuts ingredients and repairs itself with mana like other infused tools."
+  ]
+}

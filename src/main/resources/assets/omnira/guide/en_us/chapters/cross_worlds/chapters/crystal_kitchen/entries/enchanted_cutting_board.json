@@ -1,0 +1,9 @@
+{
+  "id": "enchanted_cutting_board",
+  "title": "Enchanted Cutting Board",
+  "item": "omnira:enchanted_cutting_board",
+  "recipes": false,
+  "text": [
+    "Place an ingredient on the board. It tries a knife, shears, sword, pickaxe and axe in order, stopping after the first successful cut. Special tools can still be used by hand."
+  ]
+}

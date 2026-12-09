@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "com.mcmagic.omnira.compat.kitchen.mixin",
+  "plugin": "com.mcmagic.omnira.compat.OptionalIntegrationMixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PotCookingMixin",
+    "BoardInventoryMixin",
+    "PotMenuMixin"
+  ],
+  "client": ["StoveFoodHeightMixin", "CulinaryOrbScreenMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

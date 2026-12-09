@@ -87,6 +87,13 @@
       ]
     },
     {
+      "group": "Kitchen tools",
+      "requires": "farmersdelight",
+      "items": [
+        "infused_crystal_knife"
+      ]
+    },
+    {
       "group": "Weapons",
       "items": [
         "crystallized_bone_nail",
@@ -252,6 +259,16 @@
         "infused_crystal_grindstone",
         "infused_crystal_anvil",
         "advanced_assembly_table"
+      ]
+    },
+    {
+      "group": "Cooking stations",
+      "requires": "farmersdelight",
+      "items": [
+        "enchanted_cutting_board",
+        "mana_stove",
+        "spiritual_crystal_pot",
+        "infused_crystal_pot"
       ]
     },
     {
@@ -726,6 +743,18 @@
         "void_starflow_bucket",
         "dilute_spacetime_bucket",
         "refined_spacetime_bucket"
+      ]
+    },
+    {
+      "group": "Prepared food",
+      "requires": "farmersdelight",
+      "items": [
+        "spicy_rune_stew",
+        "sweet_rune_stew",
+        "thick_rune_stew",
+        "clear_rune_stew",
+        "yesterdays_sliced_eel",
+        "unordered_popcorn"
       ]
     },
     {

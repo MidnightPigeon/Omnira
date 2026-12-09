@@ -1,0 +1,9 @@
+{
+  "id": "spiritual_crystal_pot",
+  "title": "Spiritual Crystal Cooking Pot",
+  "item": "omnira:spiritual_crystal_pot",
+  "recipes": false,
+  "text": [
+    "Cook ingredients over a heat source, then serve each meal in its required container."
+  ]
+}

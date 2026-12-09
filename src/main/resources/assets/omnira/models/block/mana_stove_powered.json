@@ -1,0 +1,202 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "omnira:block/spiritual_crystal_clear",
+    "body": "omnira:block/spiritual_crystal_clear",
+    "edge": "omnira:block/infused_crystal_block",
+    "fire": "omnira:block/mana_stove_wisp",
+    "cooktop": "omnira:block/mana_stove_cooktop"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "sealed crystal housing",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "cooktop",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#cooktop"
+        }
+      }
+    },
+    {
+      "name": "rear pulse socket",
+      "from": [
+        5,
+        5,
+        16
+      ],
+      "to": [
+        11,
+        10,
+        16.3
+      ],
+      "faces": {
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        }
+      }
+    },
+    {
+      "name": "arcane flame",
+      "from": [
+        3,
+        2,
+        8
+      ],
+      "to": [
+        13,
+        13,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "light_emission": 12
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "light_emission": 12
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "arcane flame",
+      "from": [
+        8,
+        2,
+        3
+      ],
+      "to": [
+        8,
+        13,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "light_emission": 12
+        },
+        "west": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "light_emission": 12
+        }
+      },
+      "shade": false
+    }
+  ]
+}

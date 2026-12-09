@@ -24,6 +24,8 @@ public final class Omnira {
     public Omnira(IEventBus modEventBus, ModContainer modContainer) {
         net.neoforged.neoforge.common.NeoForgeMod.enableMilkFluid();
         modEventBus.addListener(this::commonSetup);
+        if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))
+            com.mcmagic.omnira.compat.kitchen.CrystalKitchen.register(modEventBus);
         modEventBus.addListener((net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent event) ->
                 event.register(com.mcmagic.omnira.registry.EngineGridData.OUTPUT));
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.mcmagic.omnira.registry.EngineGridData::onReload);
