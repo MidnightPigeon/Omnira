@@ -1,0 +1,9 @@
+{
+  "id": "time_bookshelf",
+  "title": "Time Bookshelf",
+  "item": "omnira:time_bookshelf",
+  "recipes": false,
+  "text": [
+    "Each Time Bookshelf provides 3 enchanting power. One active shelf gives the enchanting table a chance to offer non-curse treasure enchantments."
+  ]
+}

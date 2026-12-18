@@ -289,6 +289,18 @@
       ]
     },
     {
+      "id": "map:enchanting_bookshelves",
+      "title": "Enchanting Bookshelves",
+      "icon": "omnira:time_bookshelf",
+      "text": [
+        "A Shadow Wood Bookshelf provides 2 enchanting power. A Time Bookshelf provides 3 and gives the enchanting table a chance to offer treasure enchantments."
+      ],
+      "links": [
+        "shadow_bookshelf",
+        "time_bookshelf"
+      ]
+    },
+    {
       "id": "map:time_relics",
       "title": "Treasures of Time",
       "icon": "omnira:golden_throne",

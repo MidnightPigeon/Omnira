@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "BCB",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "omnira:time_planks"
+    },
+    "C": {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    "B": {
+      "item": "omnira:guide_book"
+    }
+  },
+  "result": {
+    "id": "omnira:time_bookshelf",
+    "count": 1
+  }
+}

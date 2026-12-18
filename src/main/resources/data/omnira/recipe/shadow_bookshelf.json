@@ -3,12 +3,15 @@
   "category": "building",
   "pattern": [
     "PPP",
-    "BBB",
+    "BCB",
     "PPP"
   ],
   "key": {
     "P": {
       "item": "omnira:shadow_planks"
+    },
+    "C": {
+      "item": "omnira:spiritual_crystal"
     },
     "B": {
       "item": "minecraft:book"

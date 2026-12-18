@@ -14,6 +14,12 @@ public final class TimeNatureContent {
     public static final DeferredBlock<Block> STRIPPED_LOG=block("stripped_time_log",()->new RotatedPillarBlock(copy(Blocks.STRIPPED_OAK_LOG)));
     public static final DeferredBlock<Block> STRIPPED_WOOD=block("stripped_time_wood",()->new RotatedPillarBlock(copy(Blocks.STRIPPED_OAK_WOOD)));
     public static final DeferredBlock<Block> PLANKS=block("time_planks",()->new Block(copy(Blocks.OAK_PLANKS)));
+    public static final DeferredBlock<Block> BOOKSHELF=block("time_bookshelf",()->new Block(copy(Blocks.BOOKSHELF)) {
+        @Override public float getEnchantPowerBonus(net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos) {
+            return 3;
+        }
+    });
     public static final DeferredBlock<Block> LEAVES=block("time_leaves",()->new TimeLeavesBlock(copy(Blocks.OAK_LEAVES)));
     public static final DeferredBlock<Block> SAPLING=block("time_sapling",()->new TimeSaplingBlock(copy(Blocks.OAK_SAPLING)));
     public static final DeferredBlock<Block> STAIRS=block("time_stairs",()->new com.mcmagic.omnira.block.DecorativeStairBlock(PLANKS.get().defaultBlockState(),copy(Blocks.OAK_STAIRS)));
@@ -45,6 +51,7 @@ public final class TimeNatureContent {
         var fire=(FireBlock)Blocks.FIRE;
         for(var b:new Block[]{LOG.get(),WOOD.get(),STRIPPED_LOG.get(),STRIPPED_WOOD.get()})fire.setFlammable(b,5,5);
         for(var b:new Block[]{PLANKS.get(),STAIRS.get(),SLAB.get(),FENCE.get(),GATE.get()})fire.setFlammable(b,5,20);
+        fire.setFlammable(BOOKSHELF.get(),30,20);
         fire.setFlammable(LEAVES.get(),30,60);
     }
     private TimeNatureContent(){}

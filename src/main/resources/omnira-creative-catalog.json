@@ -508,7 +508,8 @@
         "time_door",
         "time_trapdoor",
         "time_pressure_plate",
-        "time_button"
+        "time_button",
+        "time_bookshelf"
       ]
     },
     {

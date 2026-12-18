@@ -39,6 +39,57 @@ public final class ShadowLibraryGameTests {
         level.setBlockAndUpdate(p,DreamContent.SHADOW_LANTERN.get().defaultBlockState());
         h.assertTrue(!level.getBlockState(p).getValue(chain),"Standing lamp acquired ceiling chain");h.succeed();
     }
+    @GameTest(template="spell_arena")
+    public static void distinctBookshelfRecipes(GameTestHelper h) {
+        var level = h.getLevel();
+        for (boolean crystal : new boolean[]{false, true}) {
+            var grid = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+            for (int i = 0; i < 9; i++) {
+                var item = i / 3 == 1 ? Items.BOOK : DreamContent.SHADOW_PLANKS.get().asItem();
+                if (crystal && i == 4) item = ModItems.SPIRITUAL_CRYSTAL.get();
+                grid.add(item.getDefaultInstance());
+            }
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var matches = level.getRecipeManager().getRecipesFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+            var expected = crystal ? DreamContent.SHADOW_BOOKSHELF.get() : Blocks.BOOKSHELF;
+            h.assertTrue(matches.size() == 1 && matches.getFirst().value().assemble(input, level.registryAccess()).is(expected.asItem()),
+                    "Expected only " + expected + ", got " + matches);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="spell_arena")
+    public static void timeShelfTreasure(GameTestHelper h) {
+        var level=h.getLevel();
+        var table=h.absolutePos(new BlockPos(4,3,4));
+        level.setBlockAndUpdate(table,Blocks.ENCHANTING_TABLE.defaultBlockState());
+        for(int z=-2;z<=2;z++) {
+            level.setBlockAndUpdate(table.offset(1,0,z/2),Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(table.offset(2,0,z),TimeNatureContent.BOOKSHELF.get().defaultBlockState());
+        }
+        h.assertTrue(level.getBlockState(table.east(2)).getEnchantPowerBonus(level,table.east(2))==3,"Wrong time shelf power");
+        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        player.moveTo(table.getCenter().add(0,1,0));
+        player.setExperienceLevels(60);
+        var menu=new net.minecraft.world.inventory.EnchantmentMenu(1,player.getInventory(),net.minecraft.world.inventory.ContainerLevelAccess.create(level,table));
+        var registry=level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+        menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(Items.LAPIS_LAZULI,3));
+        for(int seed=0;seed<256;seed++) {
+            menu.setData(3,seed);
+            menu.getSlot(0).set(Items.BOOK.getDefaultInstance());
+            for(int slot=0;slot<3;slot++) {
+                var clue=registry.getHolder(menu.enchantClue[slot]);
+                if(clue.isEmpty() || !clue.get().is(EnchantmentTags.TREASURE))continue;
+                h.assertTrue(!clue.get().is(EnchantmentTags.CURSE),"Unexpected curse");
+                h.assertTrue(menu.clickMenuButton(player,slot),"Cannot confirm treasure");
+                var stored=menu.getSlot(0).getItem().get(DataComponents.STORED_ENCHANTMENTS);
+                h.assertTrue(stored!=null && stored.getLevel(clue.get())>0,"Treasure preview mismatch");
+                h.succeed();
+                return;
+            }
+        }
+        h.fail("No treasure offered");
+    }
     @GameTest(template="spell_arena") public static void bookshelfPowerAndObstruction(GameTestHelper h) {
         var table=h.absolutePos(new BlockPos(4,2,4));var offset=new BlockPos(2,0,0);var shelf=table.offset(offset);
         h.getLevel().setBlockAndUpdate(table,Blocks.ENCHANTING_TABLE.defaultBlockState());

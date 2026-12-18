@@ -289,6 +289,18 @@
       ]
     },
     {
+      "id": "map:enchanting_bookshelves",
+      "title": "附魔书架",
+      "icon": "omnira:time_bookshelf",
+      "text": [
+        "暗影木书架提供2点附魔能力，时光木书架提供3点，还能让附魔台有机会出现宝藏附魔。"
+      ],
+      "links": [
+        "shadow_bookshelf",
+        "time_bookshelf"
+      ]
+    },
+    {
       "id": "map:time_relics",
       "title": "时间遗迹珍藏",
       "icon": "omnira:golden_throne",

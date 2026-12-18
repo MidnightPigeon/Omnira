@@ -1,0 +1,9 @@
+{
+  "id": "time_bookshelf",
+  "title": "时光木书架",
+  "item": "omnira:time_bookshelf",
+  "recipes": false,
+  "text": [
+    "每座时光木书架提供3点附魔能力。只要有一座对附魔台生效，就有机会获得非诅咒类宝藏附魔。"
+  ]
+}

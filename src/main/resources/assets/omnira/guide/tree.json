@@ -766,6 +766,18 @@
       "row": -5
     },
     {
+      "id": "map:enchanting_bookshelves",
+      "stage": 2,
+      "kind": "ring",
+      "x": -252,
+      "y": 76,
+      "ring_side": -1,
+      "target": "map:enchanting_bookshelves",
+      "parent": null,
+      "also": [],
+      "overview": true
+    },
+    {
       "id": "map:time_relics",
       "stage": 2,
       "kind": "ring",
