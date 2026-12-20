@@ -1,0 +1,16 @@
+{
+  "id": "amorphous_rune_cluster",
+  "item": "omnira:amorphous_rune_cluster",
+  "title": "无定型符文簇",
+  "text": [
+    "伤害、治疗、解离、构筑、强化、延时和注魔这七种基础符文，共同构成了无定型符文簇。",
+    "暗雾与神圣也能参与组合，但无法通过晶球聚合。"
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "rune_aggregation_orb",
+      "label": "符文聚合晶球"
+    }
+  ]
+}

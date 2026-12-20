@@ -44,6 +44,7 @@ public final class Omnira {
         com.mcmagic.omnira.registry.TimeNatureContent.init();
         com.mcmagic.omnira.time.EventideMasonry.init();
         com.mcmagic.omnira.time.SundialContent.init();
+        com.mcmagic.omnira.runes.RuneOrbs.init();
         com.mcmagic.omnira.workstation.CrystalWorkstations.init();
         com.mcmagic.omnira.aggregation.AggregationContent.init();
         com.mcmagic.omnira.mire.MireContent.register(modEventBus);

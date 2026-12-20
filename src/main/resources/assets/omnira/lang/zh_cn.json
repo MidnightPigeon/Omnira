@@ -1,4 +1,7 @@
 {
+  "item.omnira.amorphous_rune_cluster": "无定型符文簇",
+  "item.omnira.portable_rune_aggregation_orb": "便携符文聚合晶球",
+  "block.omnira.rune_aggregation_orb": "符文聚合晶球",
   "item.omnira.spicy_rune_stew": "虚空星流乱炖要素符文·烈辛",
   "item.omnira.sweet_rune_stew": "虚空星流乱炖要素符文·回甘",
   "item.omnira.thick_rune_stew": "虚空星流乱炖要素符文·凝羹",
@@ -685,6 +688,7 @@
   "tooltip.omnira.crystal.damage": "伤害：%s",
   "message.omnira.grid.missing": "尚未装备水晶格栅",
   "message.omnira.grid.empty": "水晶格栅中没有已写入的水晶",
+  "message.omnira.rune_busy": "正在使用便携符文聚合晶球",
   "message.omnira.mana.insufficient": "法力不足",
   "hud.omnira.chain.cost": "法力 %s",
   "item.omnira.sharp_breath": "锋锐之息",

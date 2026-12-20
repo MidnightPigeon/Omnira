@@ -19,7 +19,10 @@ public abstract class ViolinHandLayerMixin extends RenderLayer<LivingEntity,Huma
     @Inject(method="render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",at=@At("HEAD"),cancellable=true)
     private void omnira$instrument(PoseStack pose,MultiBufferSource buffers,int light,LivingEntity e,
             float limb,float amount,float partial,float age,float yaw,float pitch,CallbackInfo ci){
-        if(GuideProjection.holding(e)){
+        if(e instanceof Player p&&com.mcmagic.omnira.runes.RuneClient.charging(p)){
+            com.mcmagic.omnira.runes.RuneClient.held(p,pose,buffers,light,partial,age);
+            ci.cancel();
+        }else if(GuideProjection.holding(e)){
             GuideProjection.thirdPerson(pose,buffers,getParentModel(),partial);
         }else if(e instanceof Player p&&ViolinClient.active(p)){
             ViolinRender.thirdPerson(p,getParentModel(),pose,buffers,light);ci.cancel();

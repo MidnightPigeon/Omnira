@@ -1,0 +1,16 @@
+{
+  "id": "portable_rune_aggregation_orb",
+  "item": "omnira:portable_rune_aggregation_orb",
+  "title": "Portable Rune Aggregation Orb",
+  "text": [
+    "Hold right-click to open the ring. Release over a rune to make one and collect it automatically. Release elsewhere to cancel.",
+    "You can turn but cannot walk during aggregation. Taking damage, being displaced or switching away from the orb interrupts it."
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "rune_aggregation_orb",
+      "label": "Rune Aggregation Orb"
+    }
+  ]
+}

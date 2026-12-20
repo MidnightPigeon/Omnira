@@ -16,6 +16,7 @@
   ],
   "chapters": [
     "chapters/dream_spell_modifiers/chapter.json",
+    "chapters/rune_aggregation/chapter.json",
     "chapters/arquebuses_usage/chapter.json"
   ],
   "directory_order": [
@@ -23,6 +24,7 @@
     "shadow_mist",
     "dark_breath",
     "dream_spell_modifiers",
+    "rune_aggregation",
     "fulfillment_star",
     "infused_grimoire_usage",
     "shadow_staff_shaft",

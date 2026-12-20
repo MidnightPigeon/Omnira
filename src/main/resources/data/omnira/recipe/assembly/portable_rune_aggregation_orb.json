@@ -1,0 +1,23 @@
+{
+  "type": "omnira:assembly",
+  "slots": [
+    {
+      "item": "omnira:portable_crystal_processing_table"
+    },
+    {
+      "item": "omnira:grid_frame"
+    },
+    [],
+    [],
+    [],
+    [],
+    {
+      "item": "omnira:rune_aggregation_orb"
+    }
+  ],
+  "result": {
+    "id": "omnira:portable_rune_aggregation_orb",
+    "count": 1
+  },
+  "outer_shapeless": true
+}

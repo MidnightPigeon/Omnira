@@ -1,4 +1,7 @@
 {
+  "item.omnira.amorphous_rune_cluster": "Amorphous Rune Cluster",
+  "item.omnira.portable_rune_aggregation_orb": "Portable Rune Aggregation Orb",
+  "block.omnira.rune_aggregation_orb": "Rune Aggregation Orb",
   "item.omnira.spicy_rune_stew": "Fiery Void Starflow Rune Stew",
   "item.omnira.sweet_rune_stew": "Sweet Void Starflow Rune Stew",
   "item.omnira.thick_rune_stew": "Thick Void Starflow Rune Stew",
@@ -685,6 +688,7 @@
   "tooltip.omnira.crystal.damage": "Damage: %s",
   "message.omnira.grid.missing": "No crystal grid equipped",
   "message.omnira.grid.empty": "No written crystals in the grid",
+  "message.omnira.rune_busy": "Portable rune aggregation in progress",
   "message.omnira.mana.insufficient": "Insufficient mana",
   "hud.omnira.chain.cost": "Mana %s",
   "item.omnira.sharp_breath": "Keen Breath",

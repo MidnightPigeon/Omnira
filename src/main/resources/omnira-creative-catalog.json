@@ -250,6 +250,8 @@
         "analysis_artisan_table",
         "crystal_processing_table",
         "portable_crystal_processing_table",
+        "rune_aggregation_orb",
+        "portable_rune_aggregation_orb",
         "advanced_crystal_aggregation_ring",
         "arcane_assembly_table",
         "crystal_furnace",
@@ -571,6 +573,7 @@
         "stardust",
         "crude_light_core",
         "grid_frame",
+        "amorphous_rune_cluster",
         "spell_ink",
         "shadow_mist",
         "milk_suspension"

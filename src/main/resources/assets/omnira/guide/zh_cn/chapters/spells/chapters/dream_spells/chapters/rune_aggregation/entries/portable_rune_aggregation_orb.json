@@ -1,0 +1,16 @@
+{
+  "id": "portable_rune_aggregation_orb",
+  "item": "omnira:portable_rune_aggregation_orb",
+  "title": "便携符文聚合晶球",
+  "text": [
+    "按住右键展开符文环，在想要的符文上松手，便会自动聚合一枚并收入背包。在空处松手可取消选择。",
+    "聚合时可以转头，但无法行走。受伤、被推离原位或换下晶球都会打断聚合。"
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "rune_aggregation_orb",
+      "label": "符文聚合晶球"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "type": "omnira:advanced_assembly_table",
+  "slots": [
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:amorphous_rune_cluster"
+    },
+    {
+      "item": "omnira:crystal_ball"
+    },
+    {
+      "item": "omnira:amorphous_rune_cluster"
+    }
+  ],
+  "result": {
+    "id": "omnira:rune_aggregation_orb",
+    "count": 1
+  }
+}

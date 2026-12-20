@@ -1,0 +1,21 @@
+{
+  "id": "rune_aggregation_orb",
+  "item": "omnira:rune_aggregation_orb",
+  "title": "Rune Aggregation Orb",
+  "text": [
+    "Use the Advanced Assembly Table to fit the clusters into a Crystal Ball.",
+    "Right-click to open. Drag from the center with the left button and release over a rune to link it. Right-click the center to unlink.",
+    "Hold the center to keep making runes. Click the linked slot to collect them."
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "amorphous_rune_cluster",
+      "label": "Amorphous Rune Cluster"
+    },
+    {
+      "target": "portable_rune_aggregation_orb",
+      "label": "Portable Rune Aggregation Orb"
+    }
+  ]
+}

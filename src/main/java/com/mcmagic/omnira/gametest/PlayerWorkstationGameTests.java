@@ -18,7 +18,7 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_player_workstations")
 @PrefixGameTestTemplate(false)
 public final class PlayerWorkstationGameTests {
-    static ServerPlayer menuPlayer(GameTestHelper h,String name){
+    public static ServerPlayer menuPlayer(GameTestHelper h,String name){
         var player=AdvancedSpellGameTests.player(h,name);
         var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
         new io.netty.channel.embedded.EmbeddedChannel(connection);

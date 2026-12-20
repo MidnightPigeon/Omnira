@@ -1,0 +1,11 @@
+{
+  "id": "rune_aggregation",
+  "title": "Rune Aggregation",
+  "icon": "omnira:amorphous_rune_cluster",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/amorphous_rune_cluster.json",
+    "entries/rune_aggregation_orb.json",
+    "entries/portable_rune_aggregation_orb.json"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rune_aggregation_orb",
+  "item": "omnira:rune_aggregation_orb",
+  "title": "符文聚合晶球",
+  "text": [
+    "在高阶装配台将无定型符文簇装入水晶球。",
+    "右键打开晶球，从中央按住左键拖向一枚符文，松开建立连接。右键中央可断开连线。",
+    "按住中央持续聚合。点击对应槽位，取出已凝成的符文。"
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "amorphous_rune_cluster",
+      "label": "无定型符文簇"
+    },
+    {
+      "target": "portable_rune_aggregation_orb",
+      "label": "便携符文聚合晶球"
+    }
+  ]
+}

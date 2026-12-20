@@ -401,6 +401,18 @@
       "row": 4
     },
     {
+      "id": "rune_aggregation",
+      "stage": 1,
+      "kind": "branch",
+      "target": "rune_aggregation",
+      "parent": "portable_crystal_processing_table",
+      "related": [
+        "advanced_assembly_table"
+      ],
+      "column": 2,
+      "row": 4
+    },
+    {
       "id": "advanced_assembly_table",
       "stage": 1,
       "kind": "main",

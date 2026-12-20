@@ -47,6 +47,8 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>,AttachmentType<Integer>> RABBIT_TICKS=TYPES.register(
             "rabbit_ticks",()->AttachmentType.builder(()->0).sync((holder,recipient)->holder==recipient,ByteBufCodecs.VAR_INT).build());
 
+    public static final DeferredHolder<AttachmentType<?>,AttachmentType<Integer>> RUNE_LIGHT = TYPES.register("rune_light",
+            () -> AttachmentType.builder(() -> 0).sync(ByteBufCodecs.VAR_INT).build());
     private ModAttachments() {}
     public static final DeferredHolder<AttachmentType<?>,AttachmentType<Long>> WORLD_ROTATION_READY=TYPES.register(
             "world_rotation_ready",()->AttachmentType.builder(()->0L).serialize(Codec.LONG).copyOnDeath().build());

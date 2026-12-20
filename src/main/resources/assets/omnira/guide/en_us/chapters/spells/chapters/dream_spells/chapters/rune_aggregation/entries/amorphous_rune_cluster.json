@@ -1,0 +1,16 @@
+{
+  "id": "amorphous_rune_cluster",
+  "item": "omnira:amorphous_rune_cluster",
+  "title": "Amorphous Rune Cluster",
+  "text": [
+    "Damage, Healing, Dissociation, Construction, Enhancement, Delay and Infusion form the seven basic runes of the cluster.",
+    "Dark Mist and Holy can also combine with other components, but the orb cannot produce them."
+  ],
+  "recipes": false,
+  "links": [
+    {
+      "target": "rune_aggregation_orb",
+      "label": "Rune Aggregation Orb"
+    }
+  ]
+}
