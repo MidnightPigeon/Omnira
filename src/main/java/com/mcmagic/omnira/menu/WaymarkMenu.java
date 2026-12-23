@@ -61,7 +61,7 @@ public final class WaymarkMenu extends AbstractContainerMenu {
         if(!editing) return player.getItemInHand(hand)==bound && bound.getItem() instanceof RecallCrystalItem;
         if(entries.size()!=1) return false;
         var entry=entries.getFirst();
-        return player.level().dimension().location().equals(entry.dimension()) && player.distanceToSqr(entry.pos().getCenter())<=64
+        return player.level().dimension().location().equals(entry.dimension()) && com.mcmagic.omnira.travel.TravelFrame.near(player,entry.pos())
                 && player.level().getBlockEntity(entry.pos()) instanceof WaymarkBlockEntity mark && mark.id().equals(entry.id());
     }
     public void rename(ServerPlayer player,String name) {

@@ -19,6 +19,30 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_crystal_encasing")
 @PrefixGameTestTemplate(false)
 public final class CrystalEncasingGameTests {
+    @GameTest(template="spell_arena") public static void woodAndWrench(GameTestHelper h){
+        var p=PlayerWorkstationGameTests.menuPlayer(h,"casing-tool");var l=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(4,4,4));p.setPos(pos.getCenter().add(0,0,2));
+        var hit=new BlockHitResult(pos.getCenter(),Direction.SOUTH,pos,false);
+        var hand=InteractionHand.MAIN_HAND;
+        for(String family:java.util.List.of("shadow","time"))for(String part:java.util.List.of("log","wood")){
+            var wood=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("omnira:stripped_"+family+"_"+part));
+            for(boolean brass:new boolean[]{true,false}){
+                l.setBlockAndUpdate(pos,wood.defaultBlockState());
+                var held=new ItemStack(brass?com.simibubi.create.AllItems.BRASS_INGOT.get():com.simibubi.create.AllItems.ANDESITE_ALLOY.get());
+                p.setItemInHand(hand,held);p.gameMode.useItemOn(p,l,held,hand,hit);
+                h.assertTrue(l.getBlockState(pos).is(brass?AllBlocks.BRASS_CASING.get():AllBlocks.ANDESITE_CASING.get()),"No casing "+wood+" brass="+brass);
+            }
+        }
+        var tool=new ItemStack(com.simibubi.create.AllItems.WRENCH.get());p.setItemInHand(hand,tool);
+        for(var block:java.util.List.of(ModBlocks.CRYSTAL_CASING.get(),ModBlocks.INFUSED_CRYSTAL_CASING.get())){
+            l.setBlockAndUpdate(pos,block.defaultBlockState());p.setShiftKeyDown(false);
+            p.gameMode.useItemOn(p,l,tool,hand,hit);
+            h.assertTrue(l.getBlockState(pos).is(block),"Ordinary wrench removed casing");
+            p.setShiftKeyDown(true);p.gameMode.useItemOn(p,l,tool,hand,hit);
+            h.assertTrue(l.getBlockState(pos).isAir()&&p.getInventory().countItem(block.asItem())==1,"Sneak wrench failed "+block);
+        }
+        h.succeed();
+    }
     @GameTest(template="spell_arena",timeoutTicks=240)
     public static void crystalPipePumpFlow(GameTestHelper h){PortCreateAutomationChecks.pipes(h,true,0);}
     @GameTest(template="spell_arena",timeoutTicks=240)

@@ -46,12 +46,13 @@ public final class SpacetimePortState {
         b.peer=a.host.getBlockPos();b.peerIdentity=a.identity;b.white=false;b.selectedUntil=0;
         a.sync();b.sync();((SpacetimePortHost)a.host).attachPortKinetics();((SpacetimePortHost)b.host).attachPortKinetics();return true;
     }
-    public void unlink(){
+    public void unlink(){unlink(false);}
+    void unlink(boolean removing){
         if(host.getLevel()==null||host.getLevel().isClientSide)return;
         var other=other();((SpacetimePortHost)host).detachPortKinetics();
         if(other!=null)((SpacetimePortHost)other.host).detachPortKinetics();
         clear();sync();if(other!=null){other.clear();other.sync();((SpacetimePortHost)other.host).attachPortKinetics();}
-        ((SpacetimePortHost)host).attachPortKinetics();
+        if(!removing)((SpacetimePortHost)host).attachPortKinetics();
     }
     private void clear(){peer=null;peerIdentity=null;white=false;selectedUntil=0;}
     public void sync(){

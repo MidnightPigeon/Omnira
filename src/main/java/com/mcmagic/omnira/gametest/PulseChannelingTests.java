@@ -86,7 +86,8 @@ public final class PulseChannelingTests {
     public static void missingHeartbeatStopsSource(GameTestHelper h){
         h.setBlock(AT,PulseContent.ORB.get());var p=player(h);hold(h,p,102);
         h.runAtTickTime(103,()->h.assertTrue(PulseChanneling.active(p),"Not charged"));
-        h.runAtTickTime(120,()->{h.assertTrue(!PulseChanneling.active(p),"Missing heartbeat kept source alive");close(h,PulseNetworks.available(orb(h,AT)),0);h.succeed();});
+        h.runAtTickTime(120,()->h.assertTrue(PulseChanneling.active(p),"Short packet gap cancelled power"));
+        h.runAtTickTime(136,()->{h.assertTrue(!PulseChanneling.active(p),"Missing heartbeat kept source alive");close(h,PulseNetworks.available(orb(h,AT)),0);h.succeed();});
     }
     @GameTest(template="spell_arena",timeoutTicks=140)
     public static void aimAndReplacementInvalidateSource(GameTestHelper h){

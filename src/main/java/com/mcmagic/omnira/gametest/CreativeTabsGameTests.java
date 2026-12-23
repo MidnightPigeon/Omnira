@@ -36,6 +36,19 @@ public final class CreativeTabsGameTests {
         var ids=ModCreativeModeTabs.declaredIds(category);int at=ids.indexOf(family.getFirst());
         h.assertTrue(at>=0&&at+family.size()<=ids.size()&&ids.subList(at,at+family.size()).equals(family),"Separated progression: "+family);
     }
+    @GameTest(template="spell_arena") public static void optionalStaffIndex(GameTestHelper h){
+        boolean installed=net.neoforged.fml.ModList.get().isLoaded("cataclysm");
+        var previews=com.mcmagic.omnira.recipe.StaffAssemblyRecipes.previews();
+        h.assertTrue(!previews.isEmpty(),"No base staffs left");
+        for(var preview:previews)h.assertTrue(!ModCreativeModeTabs.unavailableStack(preview.result()),"Hidden JEI variant "+preview.result());
+        for(String name:List.of("monstrous_staff_shaft","remnant_staff_shaft","ignitium_reinforcement","witherite_reinforcement",
+                "cursium_reinforcement","guard_reinforcement","storm_tip","abyss_tip")){
+            var part=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("omnira:"+name));
+            h.assertTrue(ModCreativeModeTabs.unavailable(part)!=installed,"JEI visibility "+name);
+            h.assertTrue(previews.stream().anyMatch(recipe->recipe.slots().stream().anyMatch(slot->slot.test(new ItemStack(part))))==installed,"JEI staff preview "+name);
+        }
+        h.succeed();
+    }
     @GameTest(template="spell_arena") public static void completeExclusiveCatalog(GameTestHelper h) {
         var assigned=new HashMap<Item,ModCreativeModeTabs.Category>();
         var declared=new HashSet<String>();var invalid=new ArrayList<String>();

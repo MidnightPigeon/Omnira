@@ -851,6 +851,7 @@
   "gui.omnira.waymark.delete_title": "Remove bookmark?",
   "gui.omnira.waymark.delete_confirm": "Remove your personal bookmark for “%s”?",
   "gui.omnira.waymark.delete": "Remove bookmark",
+  "gui.omnira.waymark.structure": "On structure",
   "gui.omnira.waymark.lost": "Lost Waymark %s",
   "gui.omnira.waymark.unnamed": "Unnamed Waymark",
   "gui.omnira.waymark.empty": "No matching waymarks",

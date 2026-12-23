@@ -122,7 +122,7 @@ public final class CompositeSpellMotion {
                 }
                 continue;
             }
-            if(entity==owner && com.mcmagic.omnira.spell.Aegis.active(owner)!=null)continue;
+            if(entity==owner||living==owner)continue;
             int damage=living==null?0:percentDamage(living,infused(payload));
             if(living!=null&&living.isAlive()&&!(living instanceof Player p&&(p.isCreative()||p.isSpectator()))){
                 com.mcmagic.omnira.combat.OmniraDamage.trueDamage(living,damage,

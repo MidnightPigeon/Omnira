@@ -23,7 +23,10 @@ public final class FoldGateBlockEntity extends BlockEntity {
     public FoldGateBlockEntity(BlockPos p,BlockState s){super(ModBlockEntityTypes.FOLD_GATE.get(),p,s);}
     public void sync(){setChanged();if(level!=null)level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(),3);}
     public static FoldGateBlockEntity resolve(net.minecraft.server.MinecraftServer server,GlobalPos p){
-        var l=server.getLevel(p.dimension());if(l==null)return null;l.getChunkAt(p.pos());
+        var l=server.getLevel(p.dimension());if(l==null)return null;
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(l,p.pos())){
+            if(com.mcmagic.omnira.travel.TravelFrame.world(l,p.pos().getCenter())==null)return null;
+        }else l.getChunkAt(p.pos());
         return l.getBlockEntity(p.pos()) instanceof FoldGateBlockEntity g?g:null;
     }
     public static boolean pair(FoldGateBlockEntity a,FoldGateBlockEntity b){

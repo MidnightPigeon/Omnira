@@ -25,10 +25,10 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
     private Component[] rowTexts;
     public WaymarkScreen(WaymarkMenu menu,Inventory inventory,Component title) {super(menu,inventory,title);imageWidth=280;imageHeight=220;}
     @Override protected void init() {
-        imageWidth=280;imageHeight=menu.editing?124:220;
+        imageWidth=280;imageHeight=menu.editing&&location(menu.entries.getFirst()).isEmpty()?100:menu.editing?124:220;
         super.init();rows.clear();deleteButtons.clear();
         labels=new String[menu.entries.size()];locations=new String[labels.length];searchTexts=new String[labels.length];costs=new double[labels.length];rowTexts=new Component[labels.length];
-        for(int i=0;i<labels.length;i++){labels[i]=uncachedLabel(i);locations[i]=location(menu.entries.get(i));searchTexts[i]=(labels[i]+" "+locations[i]).toLowerCase(Locale.ROOT);rowTexts[i]=Component.literal(labels[i]+"\n"+locations[i]);}
+        for(int i=0;i<labels.length;i++){labels[i]=uncachedLabel(i);locations[i]=location(menu.entries.get(i));searchTexts[i]=(labels[i]+" "+locations[i]).toLowerCase(Locale.ROOT);rowTexts[i]=Component.literal(locations[i].isEmpty()?labels[i]:labels[i]+"\n"+locations[i]);}
         input=addRenderableWidget(new EditBox(font,leftPos+12,topPos+35,imageWidth-24,16,Component.translatable(menu.editing?"gui.omnira.waymark.name":"gui.omnira.waymark.search")));
         input.setMaxLength(32);
         input.setBordered(false);
@@ -51,14 +51,14 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
                 },supplier->supplier.get()) {
                     @Override protected void renderWidget(GuiGraphics g,int mx,int my,float partial) {
                         int index=page*rowCount+slot;if(index>=filtered.size()) return;
-                        var entry=menu.entries.get(filtered.get(index));
+                        String detail=locations[filtered.get(index)];
+                        int lineY=getY()+(detail.isEmpty()?(getHeight()-font.lineHeight)/2:4);
                         MachinePanelArt.frame(CrystalUi.pixels(g,getX(),getY()),0,0,getWidth(),getHeight(),
                                 isHoveredOrFocused()?0xFF486B7B:0xFF304D5D);
                         String cost="-"+(int)Math.ceil(cost(filtered.get(index)));
-                        g.drawString(font,font.plainSubstrByWidth(label(filtered.get(index)),getWidth()-font.width(cost)-18),getX()+5,getY()+4,MachinePanelArt.LIGHT,false);
-                        g.drawString(font,cost,getX()+getWidth()-font.width(cost)-5,getY()+4,active?MachinePanelArt.MINT:0xFFECAAA3,false);
+                        g.drawString(font,font.plainSubstrByWidth(label(filtered.get(index)),getWidth()-font.width(cost)-18),getX()+5,lineY,MachinePanelArt.LIGHT,false);
+                        g.drawString(font,cost,getX()+getWidth()-font.width(cost)-5,lineY,active?MachinePanelArt.MINT:0xFFECAAA3,false);
                         g.pose().pushPose();g.pose().translate(getX()+5,getY()+15,0);g.pose().scale(.75F,.75F,1);
-                        String detail=locations[filtered.get(index)];
                         g.drawString(font,font.plainSubstrByWidth(detail,(int)((getWidth()-10)/.75F)),0,0,0xFFBCD5DD,false);
                         g.pose().popPose();
                     }
@@ -101,15 +101,9 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
         if(entry.id().equals(menu.amber))return Component.translatable(com.mcmagic.omnira.spacetime.AmberDirectory.MARK_NAME).getString();
         return name.isBlank()?Component.translatable("gui.omnira.waymark.unnamed").getString():name;
     }
-    private static String dimensionName(net.minecraft.resources.ResourceLocation dimension) {
-        // Minecraft's language table already falls back to en_us before using the supplied ID path.
-        return Component.translatableWithFallback(dimension.toLanguageKey("dimension"),dimension.getPath()).getString();
-    }
-    private static String location(com.mcmagic.omnira.travel.WaymarkDirectory.Entry entry) {
-        String dimension = dimensionName(entry.dimension());
-        if (entry.biome() == null || entry.biome().getPath().isBlank()) return dimension;
-        String biome = Component.translatableWithFallback(entry.biome().toLanguageKey("biome"),entry.biome().getPath()).getString();
-        return biome.isBlank() ? dimension : dimension + " · " + biome;
+    private String location(com.mcmagic.omnira.travel.WaymarkDirectory.Entry entry) {
+        return com.mcmagic.omnira.travel.TravelFrame.plot(minecraft.level,entry.pos())
+                ? Component.translatable("gui.omnira.waymark.structure").getString() : "";
     }
     private double cost(int index) {return costs[index];}
     private double calculateCost(int index) {

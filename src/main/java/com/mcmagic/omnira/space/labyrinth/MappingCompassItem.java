@@ -17,47 +17,115 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
+import com.mcmagic.omnira.compat.SableCompass;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class MappingCompassItem extends Item {
     public static final int DURATION=60;
     private static final String BINDING="OmniraCompassRespawn";
     public MappingCompassItem(Properties properties){super(properties.stacksTo(1));}
     public static boolean bound(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().contains(BINDING);}
+    private static boolean sable(){return net.neoforged.fml.ModList.get().isLoaded("sable");}
     public static boolean bind(ServerPlayer player,ItemStack stack){
         var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();data.remove(BINDING);
         var pos=player.getRespawnPosition();var level=player.server.getLevel(player.getRespawnDimension());
         if(pos!=null&&level!=null){
-            level.getChunkAt(pos);var tag=new CompoundTag();tag.putString("Dimension",level.dimension().location().toString());
-            tag.putLong("Pos",pos.asLong());tag.putFloat("Angle",player.getRespawnAngle());tag.putBoolean("Forced",player.isRespawnForced());
-            tag.putString("Block",net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString());data.put(BINDING,tag);
+            var tag=new CompoundTag();tag.putString("Dimension",level.dimension().location().toString());
+            tag.putFloat("Angle",player.getRespawnAngle());tag.putBoolean("Forced",player.isRespawnForced());
+            UUID tracker=sable()?SableCompass.tracker(player):null;
+            if(tracker!=null)tag.putUUID("Tracker",tracker);
+            else{
+                if(sable()&&SableCompass.plot(level,pos))return false;
+                tag.putLong("Pos",pos.asLong());
+                if(level.hasChunkAt(pos))tag.putString("Block",net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString());
+            }
+            data.put(BINDING,tag);
         }
         stack.set(DataComponents.CUSTOM_DATA,CustomData.of(data));return data.contains(BINDING);
     }
-    public static DimensionTransition destination(ServerPlayer player,ItemStack stack){
+    private record Arrival(DimensionTransition target,boolean bound){}
+    private static void prepare(ServerLevel level,BlockPos pos){
+        if(!level.hasChunkAt(pos))level.getChunkSource().addRegionTicket(TicketType.PORTAL,new ChunkPos(pos),2,pos);
+    }
+    private static Arrival resolve(ServerPlayer player,ItemStack stack,boolean prepareOnly){
         var tag=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompound(BINDING);
         var id=ResourceLocation.tryParse(tag.getString("Dimension"));
-        if(id!=null&&tag.contains("Pos")){
-            var level=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,id));
-            if(level!=null){
-                var pos=net.minecraft.core.BlockPos.of(tag.getLong("Pos"));level.getChunkAt(pos);
-                if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString().equals(tag.getString("Block"))){
-                    // Native resolver includes modded respawn blocks; keepInventory prevents anchor-charge consumption.
+        var level=id==null?null:player.server.getLevel(ResourceKey.create(Registries.DIMENSION,id));
+        if(level!=null){
+            if(tag.hasUUID("Tracker")){
+                var point=sable()?SableCompass.resolve(level,tag.getUUID("Tracker"),player,prepareOnly):null;
+                if(point==null)return null;
+                prepare(level,BlockPos.containing(point));
+                return new Arrival(new DimensionTransition(level,point,Vec3.ZERO,tag.getFloat("Angle"),0,DimensionTransition.DO_NOTHING),true);
+            }
+            if(tag.contains("Pos")){
+                var pos=BlockPos.of(tag.getLong("Pos"));
+                if(sable()&&SableCompass.plot(level,pos)){
+                    // Legacy bindings can reuse a matching personal tracker, never load plot coordinates as terrain.
+                    var tracker=pos.equals(player.getRespawnPosition())&&level.dimension().equals(player.getRespawnDimension())?SableCompass.tracker(player):null;
+                    var point=tracker==null?null:SableCompass.resolve(level,tracker,player,prepareOnly);
+                    if(point==null)return null;
+                    prepare(level,BlockPos.containing(point));
+                    return new Arrival(new DimensionTransition(level,point,Vec3.ZERO,tag.getFloat("Angle"),0,DimensionTransition.DO_NOTHING),true);
+                }
+                prepare(level,pos);
+                if(prepareOnly||!level.hasChunkAt(pos))return null;
+                if(!tag.contains("Block")||net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString().equals(tag.getString("Block"))){
                     var resolved=CompassRespawnAccessor.omnira$respawn(level,pos,tag.getFloat("Angle"),tag.getBoolean("Forced"),true);
-                    if(resolved.isPresent()){var target=resolved.get();return new DimensionTransition(level,target.position(),Vec3.ZERO,target.yaw(),0,DimensionTransition.DO_NOTHING);}
+                    var state=level.getBlockState(pos);
+                    boolean validBed=state.getBlock() instanceof net.minecraft.world.level.block.BedBlock&&level.dimensionType().bedWorks();
+                    boolean validAnchor=state.is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR)
+                            &&level.dimensionType().respawnAnchorWorks()&&state.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE)>0;
+                    if(resolved.isEmpty()&&(validBed||validAnchor)){
+                        var nearby=com.mcmagic.omnira.travel.RecallTravel.findLanding(level,player,pos,0);
+                        if(nearby!=null)return new Arrival(new DimensionTransition(level,nearby,Vec3.ZERO,tag.getFloat("Angle"),0,DimensionTransition.DO_NOTHING),true);
+                    }
+                    if(resolved.isPresent()){
+                        var target=resolved.get();
+                        return new Arrival(new DimensionTransition(level,target.position(),Vec3.ZERO,target.yaw(),0,DimensionTransition.DO_NOTHING),true);
+                    }
                 }
             }
         }
-        return new DimensionTransition(player.server.overworld(),player,DimensionTransition.DO_NOTHING);
+        return worldSpawn(player,prepareOnly);
+    }
+    private static Arrival worldSpawn(ServerPlayer player,boolean prepareOnly){
+        var world=player.server.overworld();
+        var spawn=world.getSharedSpawnPos();
+        prepare(world,spawn);
+        if(prepareOnly)return null;
+        // Bound work independently of the spawnRadius gamerule. Never probe unloaded columns.
+        for(var column:BlockPos.spiralAround(spawn,4,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.SOUTH)){
+            if(!world.hasChunkAt(column)||!world.getWorldBorder().isWithinBounds(column))continue;
+            var surface=world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,column);
+            for(var pos:List.of(column.immutable(),surface)){
+                if(world.isOutsideBuildHeight(pos)||!world.getBlockState(pos.below()).isFaceSturdy(world,pos.below(),net.minecraft.core.Direction.UP))continue;
+                if(!world.getFluidState(pos).isEmpty()||!world.getFluidState(pos.above()).isEmpty())continue;
+                var feet=Vec3.atBottomCenterOf(pos);
+                if(world.noCollision(player,player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet)))
+                    return new Arrival(new DimensionTransition(world,feet,Vec3.ZERO,world.getSharedSpawnAngle(),0,DimensionTransition.DO_NOTHING),false);
+            }
+        }
+        return null;
+    }
+    public static DimensionTransition destination(ServerPlayer player,ItemStack stack){
+        var arrival=resolve(player,stack,false);
+        return arrival==null?null:arrival.target();
     }
     public static boolean returnHome(ServerPlayer player,ItemStack stack){
-        var target=destination(player,stack);
+        var arrival=resolve(player,stack,false);
+        if(arrival==null)return false;
+        var target=arrival.target();
+        if(!target.newLevel().hasChunkAt(BlockPos.containing(target.pos())))return false;
         var source=player.serverLevel();var origin=player.position();
         if(!com.mcmagic.omnira.space.anchor.StabilityField.toolTravel(player,true,()->
                 player.teleportTo(target.newLevel(),target.pos().x,target.pos().y,target.pos().z,Set.of(),target.yRot(),target.xRot())))return false;
         player.setData(ModAttachments.MANA,player.getData(ModAttachments.MANA).withCurrent(0));
-        var binding=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompound(BINDING);
-        if(binding.contains("Pos")&&target.newLevel().dimension().location().toString().equals(binding.getString("Dimension"))
-                &&net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(target.newLevel().getBlockState(net.minecraft.core.BlockPos.of(binding.getLong("Pos"))).getBlock()).toString().equals(binding.getString("Block")))
+        if(arrival.bound())
             com.mcmagic.omnira.progression.BranchProgress.record(player,"bound_return");
         player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;
         source.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,origin.x,origin.y+1,origin.z,12,.3,.5,.3,.02);
@@ -75,6 +143,10 @@ public final class MappingCompassItem extends Item {
     @Override public int getUseDuration(ItemStack stack,LivingEntity user){return DURATION;}
     @Override public void onUseTick(Level level,LivingEntity user,ItemStack stack,int remaining){
         if(level instanceof net.minecraft.server.level.ServerLevel server&&remaining%5==0){
+            if(user instanceof ServerPlayer player&&remaining==DURATION){
+                resolve(player,stack,true);
+                if(bound(stack))worldSpawn(player,true);
+            }
             double phase=(DURATION-remaining)*.3;
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,user.getX()+Math.cos(phase)*.4,user.getY()+1,user.getZ()+Math.sin(phase)*.4,1,0,0,0,0);
         }

@@ -19,6 +19,37 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_stellar_crafts")
 @PrefixGameTestTemplate(false)
 public final class StellarCraftGameTests {
+    @GameTest(template="spell_arena") public static void ordinaryFishReachInventory(GameTestHelper h)throws Exception{
+        var p=PlayerWorkstationGameTests.menuPlayer(h,"fishing-check");
+        var hand=InteractionHand.MAIN_HAND;
+        var rod=StarlightContent.ROD.get().getDefaultInstance();
+        p.setItemInHand(hand,rod);
+        var bite=net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredField("nibble");
+        bite.setAccessible(true);
+        int fish=0;
+        for(int i=0;i<12;i++){
+            p.gameMode.useItem(p,p.level(),rod,hand);
+            var hook=p.fishing;
+            h.assertTrue(hook!=null,"Missing starlight float");
+            bite.setInt(hook,20);
+            var area=hook.getBoundingBox().inflate(1);
+            p.gameMode.useItem(p,p.level(),rod,hand);
+            TideIntegrationTests.winIfPending(p);
+            for(var drop:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area)){
+                var item=drop.getItem().getItem();
+                if(drop.getItem().is(net.minecraft.tags.ItemTags.FISHES)){
+                    int before=p.getInventory().countItem(item);
+                    drop.setNoPickUpDelay();
+                    drop.playerTouch(p);
+                    h.assertTrue(p.getInventory().countItem(item)>before,"Fish vanished during pickup: "+item);
+                    fish++;
+                }
+                drop.discard();
+            }
+        }
+        h.assertTrue(fish>0,"No ordinary fish in 12 catches");
+        h.succeed();
+    }
     @GameTest(template="spell_arena") public static void heronIsAnExtraCatchAndHiddenChallenge(GameTestHelper h) throws ReflectiveOperationException {
         var level=h.getLevel();
         var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"bird-angler");
@@ -52,6 +83,7 @@ public final class StellarCraftGameTests {
         hook.getRandom().setSeed(seed);
         var area=hook.getBoundingBox().inflate(1);
         rod.use(level,p,InteractionHand.MAIN_HAND);
+        TideIntegrationTests.winIfPending(p);
         var loot=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area);
         h.assertTrue(loot.stream().anyMatch(e->e.getItem().is(statue))&&loot.stream().anyMatch(e->e.getItem().is(StarlightContent.DUST_ITEM.get()))
                 &&loot.stream().anyMatch(e->!e.getItem().is(statue)&&!e.getItem().is(StarlightContent.DUST_ITEM.get())),"Missing bonus or ordinary catch");
@@ -115,6 +147,7 @@ public final class StellarCraftGameTests {
         hook.getRandom().setSeed(seed);
         var catchArea=hook.getBoundingBox().inflate(1);
         rod.use(level,player,InteractionHand.MAIN_HAND);
+        TideIntegrationTests.winIfPending(player);
         var caught=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,catchArea);
         h.assertTrue(caught.stream().filter(e->e.getItem().is(StarlightContent.DUST_ITEM.get())).mapToInt(e->e.getItem().getCount()).sum()==1
                 &&caught.stream().anyMatch(e->!e.getItem().is(StarlightContent.DUST_ITEM.get())),"Bonus did not accompany the ordinary catch");

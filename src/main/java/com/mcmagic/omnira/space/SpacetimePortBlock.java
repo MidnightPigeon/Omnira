@@ -28,7 +28,7 @@ public class SpacetimePortBlock extends BaseEntityBlock {
     @Override protected RenderShape getRenderShape(BlockState s){return RenderShape.ENTITYBLOCK_ANIMATED;}
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return net.neoforged.fml.ModList.get().isLoaded("create")?com.mcmagic.omnira.compat.CreateSpacetimePort.entity(p,s):new SpacetimePortBlockEntity(p,s);}
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> t){return t==ModBlockEntityTypes.SPACETIME_PORT.get()?(world,pos,state,entity)->{if(net.neoforged.fml.ModList.get().isLoaded("create"))com.mcmagic.omnira.compat.CreateSpacetimePort.tick(entity);else if(!world.isClientSide)((SpacetimePortHost)entity).port().tick();}:null;}
-    @Override protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock())&&l.getBlockEntity(p) instanceof SpacetimePortHost host)host.port().unlink();super.onRemove(s,l,p,next,moving);}
+    @Override protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){if(!s.is(next.getBlock())&&l.getBlockEntity(p) instanceof SpacetimePortHost host)host.port().unlink(true);super.onRemove(s,l,p,next,moving);}
     @Override protected BlockState rotate(BlockState s,Rotation r){return s.setValue(FACING,r.rotate(s.getValue(FACING)));}
     @Override protected BlockState mirror(BlockState s,Mirror m){return rotate(s,m.getRotation(s.getValue(FACING)));}
 }

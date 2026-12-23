@@ -41,7 +41,13 @@
         "wooden_staff_shaft",
         "shadow_staff_shaft",
         "time_staff_shaft",
-        "blaze_staff_shaft",
+        "blaze_staff_shaft"
+      ]
+    },
+    {
+      "group": "Cataclysm Staff shafts",
+      "requires": "cataclysm",
+      "items": [
         "monstrous_staff_shaft",
         "remnant_staff_shaft"
       ]
@@ -52,7 +58,13 @@
         "iron_reinforcement",
         "diamond_reinforcement",
         "netherite_reinforcement",
-        "light_core_reinforcement",
+        "light_core_reinforcement"
+      ]
+    },
+    {
+      "group": "Cataclysm Staff reinforcements",
+      "requires": "cataclysm",
+      "items": [
         "ignitium_reinforcement",
         "witherite_reinforcement",
         "cursium_reinforcement",
@@ -64,9 +76,20 @@
       "items": [
         "spiritual_crystal_tip",
         "infused_crystal_tip",
-        "spacetime_aggregate_tip",
+        "spacetime_aggregate_tip"
+      ]
+    },
+    {
+      "group": "Cataclysm Staff tips",
+      "requires": "cataclysm",
+      "items": [
         "storm_tip",
-        "abyss_tip",
+        "abyss_tip"
+      ]
+    },
+    {
+      "group": "Advanced tips and runes",
+      "items": [
         "multi_arcane_tip",
         "elemental_fusion_tip",
         "amplification_rune",

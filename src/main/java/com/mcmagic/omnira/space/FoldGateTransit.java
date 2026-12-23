@@ -16,10 +16,12 @@ public final class FoldGateTransit {
             if(Math.max(Math.abs(dx),Math.abs(dz))!=r)continue;
             for(int dy=0;dy<=vertical*2;dy++){
                 int y=origin.getY()+(dy%2==0?dy/2:-(dy+1)/2);var p=new BlockPos(origin.getX()+dx,y,origin.getZ()+dz);
-                if(y<=level.getMinBuildHeight()||y+root.getBbHeight()>=level.getMaxBuildHeight()||!level.getWorldBorder().isWithinBounds(p))continue;
+                if(y<=level.getMinBuildHeight()||y+root.getBbHeight()>=level.getMaxBuildHeight())continue;
                 level.getChunkAt(p);
                 if(!level.getBlockState(p.below()).isFaceSturdy(level,p.below(),Direction.UP))continue;
-                var point=Vec3.atBottomCenterOf(p);boolean safe=true;
+                var point=com.mcmagic.omnira.travel.TravelFrame.world(level,Vec3.atBottomCenterOf(p));
+                if(point==null||!level.getWorldBorder().isWithinBounds(BlockPos.containing(point)))continue;
+                boolean safe=true;
                 for(var member:root.getSelfAndPassengers().toList()){
                     var box=member.getBoundingBox().move(point.subtract(root.position()));
                     for(int x=net.minecraft.util.Mth.floor(box.minX)>>4;x<=net.minecraft.util.Mth.floor(box.maxX)>>4;x++)
@@ -37,7 +39,8 @@ public final class FoldGateTransit {
         if(stable){
             if(gate.peer==null)return false;
             var other=FoldGateBlockEntity.resolve(source.getServer(),gate.peer);
-            if(other==null||!FoldGateBlock.stable(other.getBlockState())||!other.identity.equals(gate.peerIdentity)||!gate.identity.equals(other.peerIdentity)
+            if(other==null)return false;
+            if(!FoldGateBlock.stable(other.getBlockState())||!other.identity.equals(gate.peerIdentity)||!gate.identity.equals(other.peerIdentity)
                     ||other.peer==null||!other.peer.equals(GlobalPos.of(source.dimension(),gate.getBlockPos()))){gate.unlink();return false;}
             destination=(ServerLevel)other.getLevel();var direction=other.getBlockState().getValue(FoldGateBlock.FACING);
             for(var side:new Direction[]{direction,direction.getOpposite()}){
@@ -48,11 +51,13 @@ public final class FoldGateTransit {
             var worlds=new java.util.ArrayList<ServerLevel>();source.getServer().getAllLevels().forEach(worlds::add);
             destination=worlds.get(source.random.nextInt(worlds.size()));
             double scale=source.dimensionType().coordinateScale()/destination.dimensionType().coordinateScale();
-            double mappedX=gate.getBlockPos().getX()*scale,mappedZ=gate.getBlockPos().getZ()*scale;
+            var center=com.mcmagic.omnira.travel.TravelFrame.world(source,gate.getBlockPos().getCenter());
+            if(center==null)return false;
+            double mappedX=Math.floor(center.x)*scale,mappedZ=Math.floor(center.z)*scale;
             for(int attempt=0;attempt<16&&arrival==null;attempt++){
                 double angle=source.random.nextDouble()*Math.PI*2,distance=128+source.random.nextDouble()*384;
                 int x=net.minecraft.util.Mth.floor(mappedX+Math.cos(angle)*distance),z=net.minecraft.util.Mth.floor(mappedZ+Math.sin(angle)*distance);
-                var origin=new BlockPos(x,Math.clamp(gate.getBlockPos().getY(),destination.getMinBuildHeight()+1,destination.getMaxBuildHeight()-3),z);
+                var origin=new BlockPos(x,Math.clamp(net.minecraft.util.Mth.floor(center.y),destination.getMinBuildHeight()+1,destination.getMaxBuildHeight()-3),z);
                 arrival=landing(destination,root,origin,0,destination.getHeight());
             }
             if(arrival==null)return false;

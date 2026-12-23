@@ -33,7 +33,6 @@
     "minecraft:iron_ingot",
     "minecraft:iron_sword",
     "minecraft:jukebox",
-    "minecraft:kelp",
     "minecraft:lava_bucket",
     "minecraft:melon",
     "minecraft:melon_seeds",
@@ -53,7 +52,7 @@
     "minecraft:totem_of_undying",
     "minecraft:wind_charge",
     "minecraft:gravel",
-    "minecraft:cod",
+    "minecraft:kelp",
     "cataclysm:cursium_ingot",
     "cataclysm:essence_of_the_storm",
     "cataclysm:gauntlet_of_guard",
@@ -160,10 +159,10 @@
       "在置物台或[传送带]上",
       "on a depot or [belt]"
     ],
-    "minecraft:cod": [
-      "→ [鳕鱼]",
-      "→ [Cod]",
-      "yields [cod]"
+    "minecraft:kelp": [
+      "→ [海带]",
+      "→ [Kelp]",
+      "yields [kelp]"
     ],
     "omnira:intake_upgrade": [
       "[汲取]与弹出升级",

@@ -12,6 +12,9 @@ config="omnira.kitchen.mixins.json"
 config="omnira.create.mixins.json"
 
 [[mixins]]
+config="omnira.tide.mixins.json"
+
+[[mixins]]
 config="omnira.sable.mixins.json"
 
 [[mixins]]

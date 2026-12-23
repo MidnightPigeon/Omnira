@@ -17,6 +17,26 @@ final class SpacetimePortCompatibilityChecks {
         h.getLevel().setBlockAndUpdate(pos,ModBlocks.SPACETIME_PORT.get().defaultBlockState().setValue(SpacetimePortBlock.FACING,face));
         return SpacetimePortState.at(h.getLevel(),pos);
     }
+    static void removeLoad(GameTestHelper h){
+        var l=h.getLevel();var a=h.absolutePos(new BlockPos(2,3,2));var b=h.absolutePos(new BlockPos(8,3,8));
+        l.setBlockAndUpdate(a,ModBlocks.MANA_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.EAST));
+        ((ManaEngineAccess)l.getBlockEntity(a)).engineState().inventory.setItem(0,new ItemStack(ModItems.TEST_SPELL_CORE.get()));
+        var load=com.simibubi.create.AllBlocks.MILLSTONE.getDefaultState();
+        l.setBlockAndUpdate(b,load);
+        var white=port(h,a,Direction.EAST);var black=port(h,b,Direction.DOWN);
+        h.assertTrue(SpacetimePortState.pair(white,black),"Pair failed");
+        h.runAfterDelay(15,()->{
+            var source=(KineticBlockEntity)l.getBlockEntity(a);
+            var dest=(KineticBlockEntity)l.getBlockEntity(b);
+            h.assertTrue(dest.getSpeed()!=0&&source.getOrCreateNetwork().getActualStressOf(dest)>0,"Millstone not under load");
+            l.destroyBlock(b,false);
+        });
+        h.runAfterDelay(22,()->{
+            var source=(KineticBlockEntity)l.getBlockEntity(a);
+            h.assertTrue(white.peer==null&&!source.isOverStressed()&&source.getSpeed()!=0&&source.getOrCreateNetwork().calculateStress()==0,"Phantom load after breaking millstone");
+            h.succeed();
+        });
+    }
     static void verify(GameTestHelper h){
         var l=h.getLevel();var a=h.absolutePos(new BlockPos(2,3,2));var b=h.absolutePos(new BlockPos(8,3,8));
         l.setBlockAndUpdate(a,ModBlocks.MANA_ENGINE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.EAST));

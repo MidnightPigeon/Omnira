@@ -19,9 +19,13 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
-public final class WaymarkBlock extends BaseEntityBlock {
+public class WaymarkBlock extends BaseEntityBlock {
     public static final MapCodec<WaymarkBlock> CODEC=simpleCodec(WaymarkBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF=BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static WaymarkBlock createForWorld(Properties properties){
+        return net.neoforged.fml.ModList.get().isLoaded("sable")
+                ?com.mcmagic.omnira.compat.SableTravelBlocks.makeWaymarkBlock(properties):new WaymarkBlock(properties);
+    }
     public WaymarkBlock(Properties properties) {super(properties);registerDefaultState(stateDefinition.any().setValue(HALF,DoubleBlockHalf.LOWER));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec() {return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {builder.add(HALF);}

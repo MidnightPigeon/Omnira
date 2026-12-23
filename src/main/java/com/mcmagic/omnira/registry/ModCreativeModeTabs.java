@@ -51,9 +51,33 @@ public final class ModCreativeModeTabs {
             return new Gson().fromJson(in,JsonObject.class);
         }catch(java.io.IOException ex){throw new IllegalStateException("Cannot read creative catalog",ex);}
     }
+    private static final Map<String,String> REQUIREMENTS=requirements();
+    private static Map<String,String> requirements(){
+        var map=new HashMap<String,String>();
+        for(var category:Category.values())for(var entry:CATALOG.getAsJsonArray(category.name().toLowerCase(Locale.ROOT))){
+            var group=entry.getAsJsonObject();
+            if(group.has("requires"))for(var id:group.getAsJsonArray("items"))
+                map.put(id.getAsString(),group.get("requires").getAsString());
+        }
+        map.put("industrial_wheel","create");
+        map.put("incomplete_industrial_wheel","create");
+        return Map.copyOf(map);
+    }
+    public static boolean unavailable(Item item){
+        var key=BuiltInRegistries.ITEM.getKey(item);
+        if(key==null||!key.getNamespace().equals(Omnira.MOD_ID))return false;
+        var mod=REQUIREMENTS.get(key.getPath());
+        return mod!=null&&!net.neoforged.fml.ModList.get().isLoaded(mod);
+    }
+    public static boolean unavailableStack(ItemStack stack){
+        if(unavailable(stack.getItem()))return true;
+        if(!stack.is(ModItems.MODULAR_STAFF.get()))return false;
+        var staff=StaffAssembly.of(stack);
+        return unavailable(staff.shaft().getItem())||unavailable(staff.reinforcement().getItem())
+                ||unavailable(staff.tip().getItem())||staff.upgrades().stream().anyMatch(s->unavailable(s.getItem()));
+    }
     public static boolean hidden(Item item){
-        return item==ModItems.INCOMPLETE_INDUSTRIAL_WHEEL.get()
-                ||item==ModItems.INDUSTRIAL_WHEEL.get()&&!com.mcmagic.omnira.item.IndustrialWheelItem.available()
+        return unavailable(item)||item==ModItems.INCOMPLETE_INDUSTRIAL_WHEEL.get()
                 ||item==ModItems.PERMANENT_VOID_CRYSTAL.get()
                 ||item==com.mcmagic.omnira.codex.MyriadCodexContent.HEART_ITEM.get()
                 ||item==DreamContent.CRYSTAL_COLUMN_CAPITAL.get().asItem()

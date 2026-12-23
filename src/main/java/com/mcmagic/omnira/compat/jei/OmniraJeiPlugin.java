@@ -33,9 +33,12 @@ public final class OmniraJeiPlugin implements IModPlugin {
     }
     @Override public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime available) {
         runtime=available;
-        if(!com.mcmagic.omnira.item.IndustrialWheelItem.available())runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,List.of(new ItemStack(ModItems.INDUSTRIAL_WHEEL.get()),new ItemStack(ModItems.INCOMPLETE_INDUSTRIAL_WHEEL.get())));
-        runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
-                List.of(new ItemStack(ModItems.PERMANENT_VOID_CRYSTAL.get()),new ItemStack(DreamContent.CRYSTAL_COLUMN_CAPITAL.get())));
+        var ingredients=runtime.getIngredientManager();
+        var type=mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
+        var hidden=ingredients.getAllIngredients(type).stream().filter(stack->
+                stack.is(ModItems.PERMANENT_VOID_CRYSTAL.get())||stack.is(DreamContent.CRYSTAL_COLUMN_CAPITAL.get().asItem())
+                        ||ModCreativeModeTabs.unavailableStack(stack)).toList();
+        if(!hidden.isEmpty())ingredients.removeIngredientsAtRuntime(type,hidden);
     }
     @Override public void onRuntimeUnavailable() {runtime=null;}
     public static boolean engineUnderMouse() {

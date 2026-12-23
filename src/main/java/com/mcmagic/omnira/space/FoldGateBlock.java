@@ -17,10 +17,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 /** A two-block doorway; only its lower half owns the link. */
-public final class FoldGateBlock extends BaseEntityBlock {
+public class FoldGateBlock extends BaseEntityBlock {
     public static final MapCodec<FoldGateBlock> CODEC=simpleCodec(FoldGateBlock::new);
     public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF=BlockStateProperties.DOUBLE_BLOCK_HALF;
+    public static FoldGateBlock createForWorld(Properties properties){
+        return net.neoforged.fml.ModList.get().isLoaded("sable")
+                ?com.mcmagic.omnira.compat.SableTravelBlocks.makeFoldGateBlock(properties):new FoldGateBlock(properties);
+    }
     public FoldGateBlock(Properties properties){super(properties);registerDefaultState(stateDefinition.any().setValue(FACING,Direction.NORTH).setValue(HALF,DoubleBlockHalf.LOWER));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> b){b.add(FACING,HALF);}

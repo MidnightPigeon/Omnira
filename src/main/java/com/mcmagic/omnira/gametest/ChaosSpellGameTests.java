@@ -112,6 +112,30 @@ public final class ChaosSpellGameTests {
         }
         h.succeed();
     }
+    @GameTest(template="spell_arena") public static void surfaceAndFluids(GameTestHelper h){
+        var p=caster(h,500);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));
+        var level=h.getLevel();
+        var origin=p.blockPosition().above(60);
+        try{
+            p.setPos(origin.getX()+.5,origin.getY()+.5-p.getEyeHeight(),origin.getZ()-6);
+            level.setBlock(origin,Blocks.STONE.defaultBlockState(),2);
+            level.setBlock(origin.above(),Blocks.SNOW.defaultBlockState(),2);
+            level.setBlock(origin.east(),Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,5),2);
+            level.setBlock(origin.west(),Blocks.WATER.defaultBlockState(),2);
+            level.setBlock(origin.south(),Blocks.LAVA.defaultBlockState(),2);
+            float health=p.getHealth();
+            ChaosBeam.start(p,InteractionHand.MAIN_HAND,ItemStack.EMPTY,new SpellPayload(20,0,List.of(),List.of("infusion")),1,20);
+            advance(p,ChaosBeam.TRAVEL_TICKS);
+            h.assertTrue(level.isEmptyBlock(origin)&&level.isEmptyBlock(origin.above())&&level.isEmptyBlock(origin.east()),"Snow layer survived");
+            h.assertTrue(p.getHealth()==health&&p.getData(ModAttachments.MANA).current()==480,"Terrain caused backlash");
+            h.assertTrue(level.getBlockState(origin.west()).is(Blocks.WATER)&&level.getBlockState(origin.south()).is(Blocks.LAVA),"Fluid destroyed");
+        }finally{
+            ChaosBeam.stop(p);
+            for(var pos:net.minecraft.core.BlockPos.betweenClosed(origin.offset(-1,-1,-1),origin.offset(1,1,1)))level.removeBlock(pos,false);
+        }
+        h.succeed();
+    }
     @GameTest(template="spell_arena") public static void infusionDiameter(GameTestHelper h){
         var p=caster(h,500);
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.STICK));

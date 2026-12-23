@@ -133,7 +133,12 @@ public final class CrystalBallMenu extends AbstractContainerMenu {
         } else if(liquid()) {
             if(!moveItemStackTo(stack,0,1,false))return ItemStack.EMPTY;
         } else {
-            for(int i=0;i<storageSlots && !stack.isEmpty();i++) {var remainder=ball.itemHandler.insertItem(i,stack,false);stack.setCount(remainder.getCount());}
+            for(int pass=0;pass<2&&!stack.isEmpty();pass++){
+                for(int i=0;i<storageSlots&&!stack.isEmpty();i++){
+                    if(ball.itemHandler.getStackInSlot(i).isEmpty()!=(pass==1))continue;
+                    stack.setCount(ball.itemHandler.insertItem(i,stack,false).getCount());
+                }
+            }
             if(stack.getCount()==original.getCount())return ItemStack.EMPTY;
         }
         if(stack.isEmpty())slot.setByPlayer(ItemStack.EMPTY);else slot.setChanged();slot.onTake(player,stack);return original;

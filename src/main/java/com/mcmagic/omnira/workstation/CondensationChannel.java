@@ -11,7 +11,7 @@ import java.util.*;
 
 @EventBusSubscriber(modid="omnira")
 public final class CondensationChannel {
-    public static final int SHORT_TICKS=5,HEARTBEAT=2;
+    public static final int SHORT_TICKS=5,HEARTBEAT=2,HEARTBEAT_TIMEOUT=30;
     private static final Map<UUID,Session> SESSIONS=new HashMap<>();
     private static final class Session {
         final ServerPlayer player;final SimpleCondensationTableBlockEntity table;final long started;final boolean center;
@@ -30,7 +30,8 @@ public final class CondensationChannel {
                 stop(p);if(click&&s.center)shortClick(p,s.table);
             }return;
         }
-        if(s!=null){s.heartbeat=p.level().getGameTime();return;}
+        if(s!=null&&s.table.getBlockPos().equals(pos)){s.heartbeat=p.level().getGameTime();return;}
+        if(s!=null)stop(p);
         var hit=aim(p,pos);
         if(hit==null||p.isSpectator()||!p.isAlive()||!p.level().mayInteract(p,pos)
                 ||!(p.level().getBlockEntity(pos) instanceof SimpleCondensationTableBlockEntity table))return;
@@ -52,7 +53,7 @@ public final class CondensationChannel {
         for(var s:List.copyOf(SESSIONS.values())){
             var p=s.player;long now=p.level().getGameTime();
             if(p.hasDisconnected()||!p.isAlive()||p.isSpectator()||p.level()!=s.table.getLevel()||s.table.isRemoved()
-                    ||!p.level().mayInteract(p,s.table.getBlockPos())||now-s.heartbeat>HEARTBEAT*3||aim(p,s.table.getBlockPos())==null){stop(p);continue;}
+                    ||!p.level().mayInteract(p,s.table.getBlockPos())||now-s.heartbeat>HEARTBEAT_TIMEOUT||aim(p,s.table.getBlockPos())==null){stop(p);continue;}
             if(s.stopped||now-s.started<=SHORT_TICKS)continue;
             var work=s.table.work;
             if(!work.active()){

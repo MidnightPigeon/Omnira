@@ -65,6 +65,24 @@ public final class CompositeSpellGameTests {
         var p=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"composite-test"));
         p.setPos(h.absoluteVec(new Vec3(5,3,5)));p.setYRot(0);return p;
     }
+    @GameTest(template="spell_arena") public static void descendingBlade(GameTestHelper h){
+        var p=player(h);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getAbilities().flying=true;
+        p.setPos(p.position().add(0,12,0));
+        h.getLevel().addNewPlayer(p);
+        try{
+            for(int pitch:new int[]{90,72}){
+                p.setXRot(pitch);
+                CompositeSpellMotion.cast(p,new SpellPattern(ElementType.SPACE,null),payload(""),1,new SpellCasting.Modifiers(1,1));
+                var shot=h.getLevel().getEntitiesOfClass(SpellEntity.class,p.getBoundingBox().inflate(6),e->e.ownedBy(p)).getFirst();
+                for(int i=0;i<12;i++)shot.tick();
+                shot.discard();
+                h.assertTrue(p.getHealth()==p.getMaxHealth(),"Blade hit caster at "+pitch);
+            }
+        }finally{h.getLevel().removePlayerImmediately(p,Entity.RemovalReason.DISCARDED);}
+        h.succeed();
+    }
     private static SpellPayload payload(String keyword){return new SpellPayload(10,0,List.of(),keyword.isEmpty()?List.of():List.of(keyword));}
     @GameTest(template="spell_arena")
     public static void reverseFlowAndEnhancement(GameTestHelper h){

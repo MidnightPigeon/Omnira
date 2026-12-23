@@ -30,7 +30,7 @@ import java.util.*;
 @EventBusSubscriber(modid="omnira")
 public final class RecallTravel {
     public static final int DURATION=60;
-    private record Channel(UUID target,ServerLevel source,Vec3 origin,Entity root,InteractionHand hand,ItemStack stack,long started) {}
+    private record Channel(UUID target,ServerLevel source,java.util.function.Supplier<Vec3> origin,Entity root,InteractionHand hand,ItemStack stack,long started) {}
     private static final Map<UUID,Channel> CHANNELS=new HashMap<>();
     public static void message(ServerPlayer player,String key) {player.displayClientMessage(Component.translatable("message.omnira.recall."+key),true);}
     public static void cancel(ServerPlayer player,String reason) {
@@ -49,15 +49,16 @@ public final class RecallTravel {
         double cost=ManaCosts.cost(player,crystal.baseCost(!entry.dimension().equals(player.level().dimension().location())));
         if(!player.getData(ModAttachments.MANA).canSpend(cost)) {message(player,"mana");return false;}
         var root=player.getRootVehicle();
-        CHANNELS.put(player.getUUID(),new Channel(target,player.serverLevel(),root.position(),root,hand,player.getItemInHand(hand),player.level().getGameTime()));
+        CHANNELS.put(player.getUUID(),new Channel(target,player.serverLevel(),TravelFrame.anchor(root),root,hand,player.getItemInHand(hand),player.level().getGameTime()));
         player.setData(ModAttachments.RECALL_TICKS,DURATION);
         return true;
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {if(event.getEntity() instanceof ServerPlayer player) advance(player);}
     public static void advance(ServerPlayer player) {
         var channel=CHANNELS.get(player.getUUID());if(channel==null) return;
-        if(!player.isAlive() || player.isSpectator() || player.getRootVehicle()!=channel.root() || player.isSleeping() || player.serverLevel()!=channel.source()
-                || channel.root().position().distanceToSqr(channel.origin())>0.0001 || player.getItemInHand(channel.hand())!=channel.stack()) {
+        var anchor=channel.origin().get();
+        if(anchor==null || !player.isAlive() || player.isSpectator() || player.getRootVehicle()!=channel.root() || player.isSleeping() || player.serverLevel()!=channel.source()
+                || channel.root().position().distanceToSqr(anchor)>0.0001 || player.getItemInHand(channel.hand())!=channel.stack()) {
             cancel(player,"interrupted");return;
         }
         long elapsed=player.level().getGameTime()-channel.started();
@@ -71,12 +72,14 @@ public final class RecallTravel {
         if(entry==null) {message(player,"missing");return;}
         ServerLevel destination=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,entry.dimension()));
         if(destination==null) {message(player,"missing");return;}
-        destination.getChunkAt(entry.pos());
+        boolean plot=TravelFrame.plot(destination,entry.pos());
+        if(plot&&TravelFrame.world(destination,entry.pos().getCenter())==null){message(player,"blocked");return;}
+        if(!plot)destination.getChunkAt(entry.pos());
         boolean deathMark=com.mcmagic.omnira.spacetime.AmberDirectory.get(destination).owns(player.getUUID(),entry.id());
         if(!deathMark && (!(destination.getBlockEntity(entry.pos()) instanceof WaymarkBlockEntity mark) || !mark.id().equals(entry.id())
                 || !destination.getBlockState(entry.pos().above()).is(ModBlocks.WAYMARK.get())
                 || destination.getBlockState(entry.pos().above()).getValue(WaymarkBlock.HALF)!=DoubleBlockHalf.UPPER)) {
-            directory.remove(entry.id());message(player,"missing");return;
+            if(!plot)directory.remove(entry.id());message(player,"missing");return;
         }
         Vec3 landing=findLanding(destination,player,entry.pos());
         if(landing==null) {message(player,"blocked");return;}
@@ -109,26 +112,40 @@ public final class RecallTravel {
             if(!success) {var current=player.getData(ModAttachments.MANA);player.setData(ModAttachments.MANA,current.withCurrent(current.current()+cost));}
         }
         if(!success) {message(player,"blocked");return;}
+        TravelFrame.detach(player.getRootVehicle());
         player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;
         destination.playSound(null,player.blockPosition(),SoundEvents.ENDERMAN_TELEPORT,SoundSource.PLAYERS,.7F,1.3F);
         destination.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,landing.x,landing.y+1,landing.z,12,.3,.5,.3,.02);
     }
     public static Vec3 findLanding(ServerLevel level,ServerPlayer player,BlockPos base) {
+        return findLanding(level,player,base,1);
+    }
+    public static Vec3 findLanding(ServerLevel level,ServerPlayer player,BlockPos base,int minRadius) {
         var root=player.getRootVehicle();
         double lowest=root.getY();
         for(var passenger:root.getIndirectPassengers())lowest=Math.min(lowest,passenger.getBoundingBox().minY);
         double lift=root.getY()-lowest;
-        for(int radius=1;radius<=(root==player?3:6);radius++) for(int dy:new int[]{0,1,-1,2,-2})
+        boolean ship=TravelFrame.plot(level,base);
+        Vec3 fallback=null,deckFallback=null;
+        for(int dy:new int[]{0,-1,1,-2,2,-3,3}) for(int radius=minRadius;radius<=6;radius++)
             for(int x=-radius;x<=radius;x++) for(int z=-radius;z<=radius;z++) {
                 if(Math.max(Math.abs(x),Math.abs(z))!=radius) continue;
                 var feet=base.offset(x,dy,z);var floor=feet.below();
                 if(feet.getY()<level.getMinBuildHeight()+1 || feet.getY()+2>=level.getMaxBuildHeight()) continue;
-                level.getChunkAt(feet);
+                if(ship&&!com.mcmagic.omnira.compat.SableCompass.samePlot(level,base,feet))continue;
+                if(!level.hasChunkAt(feet)&&!ship)level.getChunkAt(feet);
                 var support=level.getBlockState(floor);
-                if(!support.isFaceSturdy(level,floor,Direction.UP) || dangerous(support) || !level.getFluidState(floor).isEmpty()) continue;
+                if(dangerous(support)||level.getFluidState(floor).is(net.minecraft.tags.FluidTags.LAVA))continue;
+                var shape=support.getCollisionShape(level,floor);
+                if(shape.isEmpty())continue;
+                double top=shape.max(Direction.Axis.Y,.5,.5);
+                if(!(top>0&&top<=1.5))continue;
                 if(dangerous(level.getBlockState(feet)) || dangerous(level.getBlockState(feet.above()))
                         || !level.getFluidState(feet).isEmpty() || !level.getFluidState(feet.above()).isEmpty()) continue;
-                var point=Vec3.atBottomCenterOf(feet).add(0,lift,0);
+                var local=Vec3.atBottomCenterOf(floor).add(0,top,0);
+                var point=TravelFrame.world(level,local);
+                if(point==null)continue;
+                point=point.add(0,lift+(ship?.0625:0),0);
                 var box=root.getDimensions(root==player?net.minecraft.world.entity.Pose.STANDING:root.getPose()).makeBoundingBox(point);
                 for(var passenger:root.getIndirectPassengers())box=box.minmax(passenger.getBoundingBox().move(point.subtract(root.position())));
                 level.getChunkAt(BlockPos.containing(box.minX,box.minY,box.minZ));
@@ -137,11 +154,32 @@ public final class RecallTravel {
                 boolean hazard=false;
                 for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ)))
                     if(dangerous(level.getBlockState(at)) || !level.getFluidState(at).isEmpty()){hazard=true;break;}
-                if(hazard)continue;
-                if(level.getWorldBorder().isWithinBounds(box) && level.noCollision(box)
-                        && level.getEntities(root,box,e->e.isAlive() && !e.isSpectator() && e.getRootVehicle()!=root).isEmpty()) return point;
+                if(!level.getWorldBorder().isWithinBounds(box))continue;
+                if(hazard&&!ship)continue;
+                // The same deck can intersect its projected world box due to pitch or interpolation.
+                // Test the deck in its own frame and the terrain independently of physics entities.
+                var body=box.deflate(1e-6);
+                if(ship){
+                    var deckBox=body.move(local.add(0,lift,0).subtract(point));
+                    if(!clearBlocks(level,deckBox))continue;
+                    if(hazard||!clearBlocks(level,body)){
+                        if(deckFallback==null)deckFallback=point;
+                        continue;
+                    }
+                }else if(!level.noCollision(body))continue;
+                if(level.getEntities(root,body,e->e.isAlive()&&!e.isSpectator()&&e.getRootVehicle()!=root
+                        &&e instanceof net.minecraft.world.entity.LivingEntity).isEmpty()) return point;
+                if(fallback==null)fallback=point;
             }
-        return null;
+        return fallback!=null?fallback:deckFallback;
+    }
+    private static boolean clearBlocks(ServerLevel level,net.minecraft.world.phys.AABB box){
+        for(var at:BlockPos.betweenClosed(BlockPos.containing(box.minX,box.minY,box.minZ),BlockPos.containing(box.maxX,box.maxY,box.maxZ))){
+            var state=level.getBlockState(at);
+            if(dangerous(state)||!state.getFluidState().isEmpty())return false;
+            if(state.getCollisionShape(level,at).toAabbs().stream().anyMatch(shape->shape.move(at).intersects(box)))return false;
+        }
+        return true;
     }
     private static boolean dangerous(net.minecraft.world.level.block.state.BlockState state) {
         return state.is(BlockTags.FIRE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS) || state.is(Blocks.POWDER_SNOW)

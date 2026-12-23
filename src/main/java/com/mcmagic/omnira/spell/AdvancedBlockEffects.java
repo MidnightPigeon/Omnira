@@ -46,8 +46,8 @@ final class AdvancedBlockEffects {
                 var drops=Block.getDrops(state,level,pos,be,player,tool);
                 if(drops.isEmpty()){
                     var intact=new ItemStack(state.getBlock());
-                    if(be instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity)
-                        be.saveToItem(intact,level.registryAccess());
+                    if(be instanceof net.minecraft.world.level.block.entity.SpawnerBlockEntity spawner)
+                        IntactSpawner.capture(level,spawner,intact);
                     drops=List.of(intact);
                 }
                 if(!level.removeBlock(pos,false))return false;

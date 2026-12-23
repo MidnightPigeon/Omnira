@@ -14,7 +14,7 @@ import net.neoforged.neoforge.items.wrapper.InvWrapper;
 /** Discover changed/loaded storage once; only aggregate containers remain tracked. */
 @EventBusSubscriber(modid="omnira")
 public final class AggregateStorage {
-    private static final java.util.Set<BlockEntity> PENDING=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final com.mcmagic.omnira.storage.StorageTickQueue PENDING=new com.mcmagic.omnira.storage.StorageTickQueue(10);
     private AggregateStorage(){}
     public static void changed(BlockEntity block){
         com.mcmagic.omnira.reversal.WetlandRepair.changed(block);
@@ -70,9 +70,9 @@ public final class AggregateStorage {
         return (pass==null || pass.first(storage)) && handler(storage,now,immune);
     }
     @SubscribeEvent public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event){
-        long now=event.getServer().overworld().getGameTime();if(now%10!=0)return;
-        for(var block:java.util.List.copyOf(PENDING)){
-            PENDING.remove(block);var level=block.getLevel();
+        long now=event.getServer().overworld().getGameTime();
+        for(var block:PENDING.due(now,false)){
+            var level=block.getLevel();
             if(block.isRemoved() || level==null || !level.hasChunkAt(block.getBlockPos())
                     || com.mcmagic.omnira.storage.PassiveStorageInspection.unopened(block))continue;
             boolean immune=block instanceof com.mcmagic.omnira.block.entity.CrystalBallBlockEntity ball && ball.stabilized();
@@ -82,6 +82,7 @@ public final class AggregateStorage {
             for(var side:net.minecraft.core.Direction.values())active|=handlerOnce(pass,level.getCapability(Capabilities.ItemHandler.BLOCK,block.getBlockPos(),side),now,immune);
             if(active){PENDING.add(block);AggregateParticles.emit((net.minecraft.server.level.ServerLevel)level,net.minecraft.world.phys.Vec3.atCenterOf(block.getBlockPos()),true);}
         }
+        if(now%10!=0)return;
         for(var player:event.getServer().getPlayerList().getPlayers()){
             for(int i=0;i<player.getInventory().getContainerSize();i++)if(UnstableAggregateItem.isAggregate(player.getInventory().getItem(i))){
                 AggregateParticles.emit(player.serverLevel(),player.position().add(0,.8,0),false);break;

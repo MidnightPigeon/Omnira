@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** A held gesture lends natural recovery to the native network, never stored mana. */
 @EventBusSubscriber(modid="omnira")
 public final class PulseChanneling {
-    public static final int CHARGE_TICKS=100,HEARTBEAT_TICKS=5,HEARTBEAT_TIMEOUT=15,SHORT_CLICK_TICKS=6;
+    public static final int CHARGE_TICKS=100,HEARTBEAT_TICKS=5,HEARTBEAT_TIMEOUT=30,SHORT_CLICK_TICKS=6;
     static final int FIRST_SOURCE_OUTPUT=1_000_000;
     private record TargetKey(ServerLevel level,BlockPos root){}
     static final class Session {

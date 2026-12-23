@@ -35,7 +35,7 @@ public final class StaffAssemblyRecipes {
     public static List<ItemStack> parts(StaffPart.Role role) {
         var result=new ArrayList<ItemStack>();
         for(var item:BuiltInRegistries.ITEM) {
-            var stack=item.getDefaultInstance();if(StaffPart.is(stack,role)) result.add(stack);
+            var stack=item.getDefaultInstance();if(StaffPart.is(stack,role)&&!com.mcmagic.omnira.registry.ModCreativeModeTabs.unavailable(item)) result.add(stack);
         }
         return List.copyOf(result);
     }

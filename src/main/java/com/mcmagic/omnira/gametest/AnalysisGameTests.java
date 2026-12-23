@@ -65,7 +65,7 @@ public final class AnalysisGameTests {
     @GameTest(template="spell_arena", timeoutTicks=240)
     public static void fourRecipesAndMana(GameTestHelper h) {
         var s = station(h);
-        Item[] inputs = {Items.DIRT,Items.LAVA_BUCKET,Items.COD,Items.FEATHER};
+        Item[] inputs = {Items.DIRT,Items.LAVA_BUCKET,Items.KELP,Items.FEATHER};
         Item[] outputs = {ModItems.EARTH_MICROCORE.get(),ModItems.FIRE_MICROCORE.get(),ModItems.WATER_MICROCORE.get(),ModItems.AIR_MICROCORE.get()};
         for(int index=0;index<4;index++) {
             final int i=index;
@@ -107,7 +107,7 @@ public final class AnalysisGameTests {
     @GameTest(template="spell_arena")
     public static void tagsPersistenceAndFacing(GameTestHelper h) {
         var s = station(h);
-        for(Item input : new Item[]{Items.COARSE_DIRT,Items.ROOTED_DIRT,Items.SALMON,Items.PUFFERFISH}) {
+        for(Item input : new Item[]{Items.COARSE_DIRT,Items.ROOTED_DIRT}) {
             s.table.setItem(0,new ItemStack(input,64));
             h.assertTrue(s.menu.recipe()!=null,"Tag member missing: "+input);
         }

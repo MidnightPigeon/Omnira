@@ -14,6 +14,7 @@ public final class BottleEvents {
         if(!event.getLevel().isClientSide) event.getItemStack().getItem().use(event.getLevel(),event.getEntity(),event.getHand());
     }
     @SubscribeEvent public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
+        if(!event.getEntity().isShiftKeyDown()&&event.getLevel().getBlockState(event.getPos()).getBlock() instanceof com.mcmagic.omnira.block.CrystalPedestalBlock)return;
         if(!(event.getItemStack().getItem() instanceof PocketBottleItem) || (!PocketBottleItem.filled(event.getItemStack()) && !event.getEntity().isShiftKeyDown())) return;
         event.setCanceled(true);event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if(!event.getLevel().isClientSide) event.getItemStack().getItem().use(event.getLevel(),event.getEntity(),event.getHand());

@@ -18,8 +18,8 @@ public final class AnalysisCrystalGameTests {
     @GameTest(template="spell_arena")
     public static void conversionsAndDurability(GameTestHelper h) {
         String[] elements={"earth","water","air","fire"};
-        Item[] inputs={Items.COARSE_DIRT,Items.SALMON,Items.FEATHER,Items.CHARCOAL};
-        Item[] outputs={Items.DIRT,Items.COD,Items.FEATHER,Items.COAL};
+        Item[] inputs={Items.COARSE_DIRT,Items.KELP,Items.FEATHER,Items.CHARCOAL};
+        Item[] outputs={Items.DIRT,Items.KELP,Items.FEATHER,Items.COAL};
         Item[] cores={ModItems.EARTH_MICROCORE.get(),ModItems.WATER_MICROCORE.get(),ModItems.AIR_MICROCORE.get(),ModItems.FIRE_MICROCORE.get()};
         for(int e=0;e<4;e++) {
             var slots=NonNullList.withSize(9,ItemStack.EMPTY);

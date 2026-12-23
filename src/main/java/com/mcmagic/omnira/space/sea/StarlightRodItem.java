@@ -25,6 +25,10 @@ public final class StarlightRodItem extends FishingRodItem {
     @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
         boolean casting = player.fishing == null;
+        var rod=player.getItemInHand(hand);
+        if(!casting && (level.isClientSide ? com.mcmagic.omnira.compat.TideFishing.interact()
+                : ((StarlightFloat)player.fishing).omnira$beginGame(rod)))
+            return net.minecraft.world.InteractionResultHolder.success(rod);
         var result = super.use(level, player, hand);
         if (casting && !level.isClientSide && player.fishing != null) ((StarlightFloat)player.fishing).omnira$castWith(player.getItemInHand(hand));
         return result;

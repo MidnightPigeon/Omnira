@@ -83,6 +83,10 @@ public final class SpacetimePortGameTests {
         for(int tick=1;tick<=200;tick++)h.runAfterDelay(tick,()->table.tickPower(true,16));
         h.runAfterDelay(202,()->{h.assertTrue(table.finished()&&table.getItem(6).is(ModItems.SPACETIME_PORT.get())&&table.getItem(6).getCount()==2,"Assembly lost second port");h.succeed();});
     }
+    @GameTest(template="spell_arena",timeoutTicks=80) public static void removeWorkingSupport(GameTestHelper h){
+        if(!net.neoforged.fml.ModList.get().isLoaded("create")){h.succeed();return;}
+        SpacetimePortCompatibilityChecks.removeLoad(h);
+    }
     @GameTest(template="spell_arena",timeoutTicks=80) public static void shaftsChangeAxisAndRejectNonShaftFaces(GameTestHelper h){
         if(!net.neoforged.fml.ModList.get().isLoaded("create")){h.succeed();return;}
         SpacetimePortCompatibilityChecks.verify(h);

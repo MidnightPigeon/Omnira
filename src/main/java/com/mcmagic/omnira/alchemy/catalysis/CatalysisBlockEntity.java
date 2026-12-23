@@ -78,16 +78,25 @@ public final class CatalysisBlockEntity extends BlockEntity implements MenuProvi
     }
     public CatalysisBlockEntity(BlockPos pos,BlockState state){super(CatalysisContent.ENTITY.get(),pos,state);}
     public int stage(){return stage;}
+    private boolean outputAvailable(){
+        var stack=items.getStackInSlot(2);
+        if(stack.isEmpty())return true;
+        if(stack.getCount()>=Math.min(stack.getMaxStackSize(),items.getSlotLimit(2)))return false;
+        if(!harvest.isEmpty())return ItemStack.isSameItemSameComponents(stack,harvest.getFirst());
+        var recipe=plan();
+        if(recipe==null||recipe.product().isEmpty())return true;
+        return ItemStack.isSameItemSameComponents(stack,recipe.product());
+    }
     public boolean catalyzing(){
         return complete()&&tank.getFluidAmount()>=STEP_FLUID&&overflow.isEmpty()
-                &&items.getStackInSlot(2).isEmpty()&&plan()!=null&&recipeAllowed;
+                &&outputAvailable()&&plan()!=null&&recipeAllowed;
     }
     public boolean naturallyGrowing(){
-        return complete()&&tank.isEmpty()&&overflow.isEmpty()&&items.getStackInSlot(2).isEmpty()
+        return complete()&&tank.isEmpty()&&overflow.isEmpty()&&outputAvailable()
                 &&recipeAllowed&&naturalMode;
     }
     public float visualStage(double time){
-        if(!recipeAllowed||naturalMode||tank.getFluidAmount()<STEP_FLUID||!items.getStackInSlot(2).isEmpty()||plan()==null)return stage;
+        if(!recipeAllowed||naturalMode||tank.getFluidAmount()<STEP_FLUID||!outputAvailable()||plan()==null)return stage;
         double extrapolated=level!=null&&level.isClientSide?Math.clamp(time-visualUpdatedAt,0,20):0;
         return 1+(stageCount-1)*Math.min(catalysisSteps+(float)Math.clamp((elapsed+extrapolated)/STEP_TICKS,0,1),CYCLE_STEPS-1)/(CYCLE_STEPS-1);
     }
@@ -143,7 +152,7 @@ public final class CatalysisBlockEntity extends BlockEntity implements MenuProvi
         if(recipeAllowed!=allow){recipeAllowed=allow;setChanged();}return allow;
     }
     public void naturalTick(net.minecraft.util.RandomSource random){
-        if(!(level instanceof ServerLevel server)||!complete()||!tank.isEmpty()||!overflow.isEmpty()||!items.getStackInSlot(2).isEmpty())return;
+        if(!(level instanceof ServerLevel server)||!complete()||!tank.isEmpty()||!overflow.isEmpty()||!outputAvailable())return;
         var plan=preparePlan();var rule=naturalRule();if(plan==null||rule==null||!allowed(plan))return;
         if(rule.kind()==CatalysisNaturalGrowth.Kind.VINE&&stage>=26)return;
         if(!rule.advance(server,worldPosition.above(),items.getStackInSlot(0),random))return;
@@ -163,7 +172,7 @@ public final class CatalysisBlockEntity extends BlockEntity implements MenuProvi
             flushHarvest();return;
         }
         var plan=preparePlan();if(plan==null||!allowed(plan)||tank.isEmpty())return;
-        if(tank.getFluidAmount()<STEP_FLUID||!items.getStackInSlot(2).isEmpty())return;
+        if(tank.getFluidAmount()<STEP_FLUID||!outputAvailable())return;
         if(++elapsed<STEP_TICKS){if(elapsed%20==0)setChanged();return;}
         elapsed=STEP_TICKS;
         boolean mature=catalysisSteps+1>=CYCLE_STEPS;

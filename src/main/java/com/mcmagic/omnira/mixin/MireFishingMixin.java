@@ -112,11 +112,38 @@ abstract class MireFishingMixin implements StarlightFloat {
         hook.getEntityData().set(omnira$phase,(byte)(nibble>0?3:timeUntilHooked>0?2:1));
     }
 
+    @Unique private int omnira$gameUntil;
+    @Override public boolean omnira$beginGame(ItemStack rod){
+        var hook=(FishingHook)(Object)this;
+        if(omnira$gameUntil!=0)return true;
+        if(!omnira$isStarlight()||rod!=omnira$castingRod||hook.getHookedIn()!=null||nibble<=0
+                ||!(hook.getPlayerOwner() instanceof net.minecraft.server.level.ServerPlayer owner))return false;
+        if(!com.mcmagic.omnira.compat.TideFishing.start(owner))return false;
+        omnira$gameUntil=hook.tickCount+600;
+        return true;
+    }
+    @Override public void omnira$finishGame(byte code){
+        if(omnira$gameUntil==0)return;
+        omnira$gameUntil=0;
+        var hook=(FishingHook)(Object)this;var owner=hook.getPlayerOwner();
+        if(hook.isRemoved()||owner==null||owner.fishing!=hook)return;
+        if((code==2||code==3)&&owner.isAlive()&&hook.getHookedIn()==null&&nibble>0
+                &&(owner.getMainHandItem()==omnira$castingRod||owner.getOffhandItem()==omnira$castingRod)){
+            hook.retrieve(omnira$castingRod);
+            owner.level().playSound(null,owner.blockPosition(),net.minecraft.sounds.SoundEvents.FISHING_BOBBER_RETRIEVE,
+                    net.minecraft.sounds.SoundSource.NEUTRAL,1f,1f);
+        }else hook.discard();
+    }
+    @Inject(method="catchingFish",at=@At("HEAD"),cancellable=true)
+    private void omnira$holdBite(BlockPos pos,CallbackInfo ci){
+        if(omnira$gameUntil!=0)ci.cancel();
+    }
     @Unique private int omnira$biteAge;
 
     @Inject(method="tick",at=@At("TAIL"))
     private void omnira$showFishingPhase(CallbackInfo ci){
         var hook=(FishingHook)(Object)this;
+        if(omnira$gameUntil!=0&&hook.tickCount>=omnira$gameUntil)omnira$finishGame((byte)0);
         if(hook.level().isClientSide && !hook.isRemoved()){
             int phase=omnira$fishingPhase();
             omnira$biteAge=phase==3?omnira$biteAge+1:0;

@@ -76,6 +76,16 @@ public final class CrystalBallGameTests {
         player.closeContainer();
         h.succeed();
     }
+    @GameTest(template="spell_arena")
+    public static void shiftPrefersExisting(GameTestHelper h){
+        var ball=ball(h);var p=h.makeMockPlayer(GameType.SURVIVAL);
+        ball.setItem(4,new ItemStack(Items.DIAMOND,7));
+        p.getInventory().setItem(0,new ItemStack(Items.DIAMOND,5));
+        var menu=new CrystalBallMenu(1,p.getInventory(),ball);
+        menu.clicked(menu.slots.size()-9,0,net.minecraft.world.inventory.ClickType.QUICK_MOVE,p);
+        h.assertTrue(ball.getItem(4).getCount()==12&&ball.getItem(0).isEmpty()&&p.getInventory().getItem(0).isEmpty(),"Shift ignored matching slot");
+        h.succeed();
+    }
     static CrystalBallMenu openOrb(GameTestHelper h,CrystalBallBlockEntity ball,net.minecraft.server.level.ServerPlayer player){
         var pos=ball.getBlockPos();player.moveTo(pos.getCenter().add(2,0,0));
         var hit=new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.EAST,pos,false);

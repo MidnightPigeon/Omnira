@@ -46,7 +46,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> FOLD_GATE_FRAME=foldGate("fold_gate_frame",0);
     public static final DeferredBlock<Block> STABLE_FOLD_GATE=foldGate("stable_fold_gate",10);
     public static final DeferredBlock<Block> UNSTABLE_FOLD_GATE=foldGate("unstable_fold_gate",10);
-    private static DeferredBlock<Block> foldGate(String id,int light){return BLOCKS.register(id,()->new com.mcmagic.omnira.space.FoldGateBlock(
+    private static DeferredBlock<Block> foldGate(String id,int light){return BLOCKS.register(id,()->com.mcmagic.omnira.space.FoldGateBlock.createForWorld(
             BlockBehaviour.Properties.of().strength(3.5F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s->light).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));}
     public static final DeferredBlock<Block> SPACE_WARP_POINT=BLOCKS.register("space_warp_point",()->new com.mcmagic.omnira.space.SpaceWarpBlock(
             BlockBehaviour.Properties.of().strength(-1,3600000).noCollission().noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(s->8)));
@@ -101,7 +101,7 @@ public final class ModBlocks {
             new com.mcmagic.omnira.block.CrystalBallBlock(BlockBehaviour.Properties.of().strength(2.5F).requiresCorrectToolForDrops()
                     .sound(SoundType.AMETHYST).lightLevel(s->12).noOcclusion().isSuffocating((s,l,p)->false).isViewBlocking((s,l,p)->false)));
     public static final DeferredBlock<Block> WAYMARK=BLOCKS.register("spacetime_waymark",()->
-            new com.mcmagic.omnira.block.WaymarkBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
+            com.mcmagic.omnira.block.WaymarkBlock.createForWorld(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
     public static final DeferredBlock<Block> ADVANCED_RITUAL_ENERGY_CORE=BLOCKS.register("advanced_ritual_energy_core",()->
             new com.mcmagic.omnira.block.RitualEnergyCoreBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
     public static final DeferredBlock<Block> RITUAL_ENERGY_CORE=BLOCKS.register("ritual_energy_core",()->
@@ -115,10 +115,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> PERMANENT_REINFORCED_VOID_CRYSTAL=BLOCKS.register("permanent_reinforced_void_crystal",()->
             new com.mcmagic.omnira.block.PermanentVoidCrystalBlock(BlockBehaviour.Properties.of().strength(5,1200).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
     public static final DeferredBlock<Block> CRYSTAL_CASING=BLOCKS.register("crystal_casing",()->
-            new com.mcmagic.omnira.block.CrystalCasingBlock(BlockBehaviour.Properties.of().strength(1.5F).requiresCorrectToolForDrops().sound(SoundType.GLASS).lightLevel(s->10)
+            com.mcmagic.omnira.block.CrystalCasingBlock.create(BlockBehaviour.Properties.of().strength(1.5F).requiresCorrectToolForDrops().sound(SoundType.GLASS).lightLevel(s->10)
                     .noOcclusion().isRedstoneConductor((state,level,pos)->false).isSuffocating((state,level,pos)->false).isViewBlocking((state,level,pos)->false)));
     public static final DeferredBlock<Block> INFUSED_CRYSTAL_CASING=BLOCKS.register("infused_crystal_casing",()->
-            new com.mcmagic.omnira.block.CrystalCasingBlock(BlockBehaviour.Properties.ofFullCopy(CRYSTAL_CASING.get())));
+            com.mcmagic.omnira.block.CrystalCasingBlock.create(BlockBehaviour.Properties.ofFullCopy(CRYSTAL_CASING.get())));
 
     public static final DeferredBlock<Block> MANA_ENGINE=BLOCKS.register("mana_engine",()->{
         var properties=BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(state->10).noOcclusion();

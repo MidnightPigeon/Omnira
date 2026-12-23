@@ -36,6 +36,31 @@ public final class SpawnerBottleGameTests {
         player.setPos(h.absoluteVec(new Vec3(1,3,1)));var bottle=new ItemStack(ModItems.POCKET_MAGIC_BOTTLE.get());player.setItemInHand(InteractionHand.MAIN_HAND,bottle);
         return new Setup(player,bottle,pos,be.saveWithFullMetadata(level.registryAccess()));
     }
+    @GameTest(template="spell_arena")
+    public static void intactSurvivalPlacement(GameTestHelper h){
+        var s=setup(h);var l=h.getLevel();
+        var effect=com.mcmagic.omnira.spell.SpellEffect.utility(com.mcmagic.omnira.spell.AdvancedElement.INTACT_HARVEST.id,0,0,0);
+        com.mcmagic.omnira.spell.UtilitySpellEffects.applyBlock(effect,s.player,s.source,Direction.UP,s.source.above());
+        var drops=l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new AABB(s.source).inflate(1),e->e.getItem().is(Blocks.SPAWNER.asItem()));
+        h.assertTrue(drops.size()==1,"Missing intact spawner");
+        var item=drops.getFirst().getItem().copy();drops.getFirst().discard();
+        s.player.setItemInHand(InteractionHand.MAIN_HAND,item);
+        var floor=s.source.below();l.setBlockAndUpdate(floor,Blocks.STONE.defaultBlockState());
+        s.player.gameMode.useItemOn(s.player,l,item,InteractionHand.MAIN_HAND,new BlockHitResult(floor.getCenter(),Direction.UP,floor,false));
+        h.assertTrue(l.getBlockEntity(s.source) instanceof SpawnerBlockEntity,"Spawner not placed");
+        var data=l.getBlockEntity(s.source).saveWithFullMetadata(l.registryAccess());
+        for(String key:List.of("SpawnData","SpawnPotentials","SpawnCount","Delay"))h.assertTrue(Objects.equals(data.get(key),s.expected.get(key)),"Lost "+key);
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
+    public static void filledBottlePedestal(GameTestHelper h){
+        var s=setup(h);capture(h,s);var l=h.getLevel();
+        l.setBlockAndUpdate(s.source,ModBlocks.CRYSTAL_PEDESTAL.get().defaultBlockState());
+        s.player.gameMode.useItemOn(s.player,l,s.bottle,InteractionHand.MAIN_HAND,new BlockHitResult(s.source.getCenter(),Direction.UP,s.source,false));
+        var pedestal=(com.mcmagic.omnira.block.entity.CrystalPedestalBlockEntity)l.getBlockEntity(s.source);
+        h.assertTrue(PocketBottleItem.filled(pedestal.getItem(0))&&s.player.getMainHandItem().isEmpty(),"Filled bottle did not reach pedestal");
+        h.succeed();
+    }
     private static void capture(GameTestHelper h,Setup s){
         var context=new UseOnContext(s.player,InteractionHand.MAIN_HAND,new BlockHitResult(Vec3.atCenterOf(s.source),Direction.UP,s.source,false));
         h.assertTrue(s.bottle.useOn(context).consumesAction()&&PocketBottleItem.filled(s.bottle)&&h.getLevel().getBlockState(s.source).isAir(),"Right-click did not move the spawner");

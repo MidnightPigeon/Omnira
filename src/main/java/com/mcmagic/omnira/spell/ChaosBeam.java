@@ -165,7 +165,19 @@ public final class ChaosBeam {
         }
         int tier=2+channel.strength+(int)Math.floor(Math.max(0,channel.power-1)*4+1e-9);
         var tool=new ItemStack(tier==2?Items.IRON_PICKAXE:tier==3?Items.DIAMOND_PICKAXE:Items.NETHERITE_PICKAXE);
-        for(var pos:blocks)if(!destroy(p,pos,tool))failures++;
+        for(var pos:blocks){
+            var state=level.getBlockState(pos);
+            // Only actual blocks are targets. A waterlogged solid still counts.
+            if(state.isAir()||!state.getFluidState().isEmpty()&&state.getFluidState().createLegacyBlock().is(state.getBlock()))continue;
+            ItemStack effective=tool;
+            if(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL))
+                effective=new ItemStack(tier==2?Items.IRON_SHOVEL:tier==3?Items.DIAMOND_SHOVEL:Items.NETHERITE_SHOVEL);
+            else if(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE))
+                effective=new ItemStack(tier==2?Items.IRON_AXE:tier==3?Items.DIAMOND_AXE:Items.NETHERITE_AXE);
+            else if(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE))
+                effective=new ItemStack(tier==2?Items.IRON_HOE:tier==3?Items.DIAMOND_HOE:Items.NETHERITE_HOE);
+            if(!destroy(p,pos,effective))failures++;
+        }
         for(int i=0;i<failures && p.isAlive();i++)backlash(p);
     }
     private static boolean destroy(ServerPlayer p,BlockPos pos,ItemStack tool){

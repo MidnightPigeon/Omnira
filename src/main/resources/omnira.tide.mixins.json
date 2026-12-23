@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "package": "com.mcmagic.omnira.compat.tide.mixin",
+  "plugin": "com.mcmagic.omnira.compat.OptionalIntegrationMixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "TideMediumMixin",
+    "TideCatchMixin",
+    "TideCatchTypeMixin",
+    "TideResultMixin"
+  ],
+  "client": [
+    "TideFloatMixin"
+  ]
+}

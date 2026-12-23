@@ -9,7 +9,7 @@ import net.neoforged.neoforge.items.*;
 /** Track changed storage, not all blocks or every slot in the world each tick. */
 @EventBusSubscriber(modid="omnira")
 public final class WetlandRepair {
-    private static final java.util.Set<BlockEntity> TRACKED=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final com.mcmagic.omnira.storage.StorageTickQueue TRACKED=new com.mcmagic.omnira.storage.StorageTickQueue(20);
     public static void changed(BlockEntity be){if(be.getLevel()!=null&&!be.getLevel().isClientSide)TRACKED.add(be);}
     public static boolean repair(IItemHandler raw,boolean apply){
         if(raw==null)return false;var handler=com.mcmagic.omnira.item.bottle.BottleStorageHandler.unwrap(raw);boolean found=false;
@@ -25,9 +25,9 @@ public final class WetlandRepair {
         return pass.first(handler) && repair(handler,apply);
     }
     @SubscribeEvent public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event){
-        long now=event.getServer().overworld().getGameTime();if(now%20!=0)return;
-        for(var be:java.util.List.copyOf(TRACKED)){
-            TRACKED.remove(be);var l=be.getLevel();if(be.isRemoved()||l==null||!l.hasChunkAt(be.getBlockPos())
+        long now=event.getServer().overworld().getGameTime();
+        for(var be:TRACKED.due(now,now>0&&now%com.mcmagic.omnira.mire.MireCycle.PERIOD==0)){
+            var l=be.getLevel();if(be.isRemoved()||l==null||!l.hasChunkAt(be.getBlockPos())
                     ||com.mcmagic.omnira.storage.PassiveStorageInspection.unopened(be))continue;
             boolean apply=now>0&&now%com.mcmagic.omnira.mire.MireCycle.PERIOD==0&&l.getBiome(be.getBlockPos()).is(com.mcmagic.omnira.mire.MireCycle.BIOME);
             var pass=new com.mcmagic.omnira.storage.PassiveStorageInspection.Pass();

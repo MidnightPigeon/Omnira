@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.*;
 
 /** Six neighbour flags drive multipart connected faces without a CTM dependency. */
-public final class CrystalCasingBlock extends TransparentBlock {
+public class CrystalCasingBlock extends TransparentBlock {
     public CrystalCasingBlock(Properties properties) {
         super(properties);
         var state=defaultBlockState();
@@ -43,17 +43,9 @@ public final class CrystalCasingBlock extends TransparentBlock {
     @Override protected boolean skipRendering(BlockState state,BlockState adjacent,Direction side) {
         return casing(adjacent);
     }
-    @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,
-            Player player,InteractionHand hand,net.minecraft.world.phys.BlockHitResult hit){
-        var wrench=ResourceLocation.fromNamespaceAndPath("create","wrench");
-        if(!stack.is(TagKey.create(Registries.ITEM,wrench))
-                &&!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(wrench))
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if(!level.isClientSide){
-            level.setBlock(pos,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
-            if(!player.isCreative())popResource(level,pos,new ItemStack(state.getBlock()));
-        }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    public static CrystalCasingBlock create(Properties properties){
+        return net.neoforged.fml.ModList.get().isLoaded("create")
+                ?com.mcmagic.omnira.compat.create.WrenchableCasing.make(properties):new CrystalCasingBlock(properties);
     }
     @Override protected BlockState rotate(BlockState state,Rotation rotation) {
         var result=state;

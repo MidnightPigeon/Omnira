@@ -167,6 +167,8 @@ public final class CatalysisGameTests {
         be.tank.fill(new FluidStack(Fluids.WATER,1),FluidAction.EXECUTE);
         h.assertTrue(be.catalyzing(),"Valid catalytic growth does not power the core");
         be.items.setStackInSlot(2,new ItemStack(Items.WHEAT));
+        h.assertTrue(be.catalyzing(),"Matching output stopped the core");
+        be.items.setStackInSlot(2,new ItemStack(Items.WHEAT,64));
         h.assertTrue(!be.catalyzing(),"Blocked output keeps the core working");
         be.items.setStackInSlot(2,ItemStack.EMPTY);
         be.items.setStackInSlot(1,new ItemStack(Items.COBBLESTONE));
@@ -225,6 +227,21 @@ public final class CatalysisGameTests {
     private static void fill(CatalysisBlockEntity be,Item soil,Item seed,net.minecraft.world.level.material.Fluid fluid,int amount){
         be.items.setStackInSlot(0,new ItemStack(soil));be.items.setStackInSlot(1,new ItemStack(seed));be.tank.setFluid(new FluidStack(fluid,amount));
     }
+    @GameTest(template="spell_arena") public static void oreStacksUntilFull(GameTestHelper h){
+        var be=chamber(h);
+        fill(be,DreamContent.EXCITED_SPATIAL_CRYSTAL.get().asItem(),Items.IRON_INGOT,
+                com.mcmagic.omnira.space.sea.VoidSeaContent.SOURCE.get(),4000);
+        ticks(be,1600);
+        var output=be.items.getStackInSlot(2);
+        h.assertTrue(output.is(Items.IRON_ORE)&&output.getCount()==2,"Ore did not accumulate");
+        output.setCount(63);ticks(be,800);
+        h.assertTrue(be.items.getStackInSlot(2).getCount()==64,"Last ore slot blocked");
+        int fluid=be.tank.getFluidAmount();ticks(be,800);
+        h.assertTrue(be.tank.getFluidAmount()==fluid,"Full ore stack consumed fluid");
+        be.items.setStackInSlot(2,new ItemStack(Items.COAL));ticks(be,800);
+        h.assertTrue(be.tank.getFluidAmount()==fluid,"Wrong output accepted");
+        h.succeed();
+    }
     private static void ticks(CatalysisBlockEntity be,int count){for(int i=0;i<count;i++)be.tick();}
     @GameTest(template="spell_arena") public static void assemblyAndBottle(GameTestHelper h){
         var level=h.getLevel();var p=h.absolutePos(new BlockPos(4,2,4));var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -268,7 +285,9 @@ public final class CatalysisGameTests {
         ticks(be,799);h.assertTrue(be.items.getStackInSlot(2).isEmpty()&&be.tank.getFluidAmount()==3700,"Early maturity or wrong stage costs");
         ticks(be,1);h.assertTrue(be.items.getStackInSlot(2).is(Items.WHEAT)&&be.items.getStackInSlot(2).getCount()==2&&be.tank.getFluidAmount()==3600,"Wheat yield/consumption wrong");
         h.assertTrue(be.items.getStackInSlot(0).getCount()==1&&be.items.getStackInSlot(1).getCount()==1&&be.stage()==1,"Consumed substrate/seed or failed to reset");
-        ticks(be,400);h.assertTrue(be.tank.getFluidAmount()==3600,"Occupied output consumed fluid");h.succeed();
+        ticks(be,800);h.assertTrue(be.items.getStackInSlot(2).getCount()==4&&be.tank.getFluidAmount()==3200,"Second harvest failed to merge");
+        be.items.getStackInSlot(2).setCount(64);
+        ticks(be,400);h.assertTrue(be.tank.getFluidAmount()==3200,"Full output consumed fluid");h.succeed();
     }
     @GameTest(template="spell_arena") public static void shortageAndReload(GameTestHelper h){
         var be=chamber(h);fill(be,Items.DIRT,Items.WHEAT_SEEDS,Fluids.WATER,100);ticks(be,200);ticks(be,300);

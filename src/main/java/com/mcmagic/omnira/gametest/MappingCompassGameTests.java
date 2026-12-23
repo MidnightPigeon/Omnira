@@ -69,6 +69,14 @@ public final class MappingCompassGameTests {
         }finally{h.getLevel().setBlockAndUpdate(field,Blocks.AIR.defaultBlockState());}
         h.succeed();
     }
+    @GameTest(template="spell_arena",batch="moving_deck",timeoutTicks=120) public static void movingPlatform(GameTestHelper h){
+        if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
+        CompassShipChecks.platform(h,player(h));
+    }
+    @GameTest(template="spell_arena") public static void movingSpawn(GameTestHelper h){
+        if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
+        CompassShipChecks.verify(h,player(h));
+    }
     private static ServerPlayer player(GameTestHelper h){
         return new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"compass-test")){
             @Override public boolean teleportTo(ServerLevel level,double x,double y,double z,java.util.Set<net.minecraft.world.entity.RelativeMovement> flags,float yaw,float pitch){
