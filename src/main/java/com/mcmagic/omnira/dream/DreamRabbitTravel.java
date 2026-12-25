@@ -37,7 +37,7 @@ public final class DreamRabbitTravel {
     private DreamRabbitTravel(){}
     private static void message(ServerPlayer player,String key){player.displayClientMessage(Component.translatable("message.omnira.rabbit."+key),true);}
     public static boolean start(ServerPlayer player,InteractionHand hand,DreamRabbitItem item){
-        if(!item.sigil()&&com.mcmagic.omnira.space.anchor.StabilityField.contains(player)){message(player,"blocked");return false;}
+        if(!item.sigil()&&com.mcmagic.omnira.space.anchor.StabilityField.contains(player)){com.mcmagic.omnira.travel.RecallTravel.message(player,"field");return false;}
         if(!player.isAlive()||player.isSpectator()||player.isSleeping()||player.isPassenger()||CHANNELS.containsKey(player.getUUID()))return false;
         if(item.sigil()){
             if(player.getCooldowns().isOnCooldown(ModItems.ALICE_DREAM_RABBIT_SIGIL.get())){message(player,"cooldown");return false;}
@@ -59,6 +59,7 @@ public final class DreamRabbitTravel {
             cancel(player);return;
         }
         long elapsed=player.level().getGameTime()-channel.started();
+        if(channel.sigil())com.mcmagic.omnira.travel.TravelMana.drain(player,player.getData(ModAttachments.RABBIT_TICKS),(int)Math.max(0,DURATION-elapsed));
         if(elapsed<DURATION){player.setData(ModAttachments.RABBIT_TICKS,(int)(DURATION-elapsed));
             if(elapsed%5==0)player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL,player.getX(),player.getY()+1,player.getZ(),8,.4,.7,.4,.03);
             return;}
@@ -68,19 +69,21 @@ public final class DreamRabbitTravel {
         ResourceKey<Level> from=channel.source().dimension();
         ResourceKey<Level> to=from==Level.OVERWORLD?ModDimensions.DREAM_REALM:from==ModDimensions.DREAM_REALM?ModDimensions.SPACETIME_CORRIDOR:Level.OVERWORLD;
         ServerLevel destination=player.server.getLevel(to);
-        if(destination==null){message(player,"blocked");return;}
+        if(destination==null){com.mcmagic.omnira.travel.RecallTravel.message(player,"dimension");return;}
         Vec3 landing=findLanding(destination,player,to);
-        if(landing==null || !channel.sigil()&&com.mcmagic.omnira.space.anchor.StabilityField.blocks(player,destination,landing) || !player.canChangeDimensions(channel.source(),destination)
-                || !net.neoforged.neoforge.common.CommonHooks.onTravelToDimension(player,to)){
-            message(player,"blocked");return;
+        if(landing==null){com.mcmagic.omnira.travel.RecallTravel.message(player,"landing");return;}
+        if(!channel.sigil()&&com.mcmagic.omnira.space.anchor.StabilityField.blocks(player,destination,landing)){
+            com.mcmagic.omnira.travel.RecallTravel.message(player,"field");return;
         }
-        var mana=player.getData(ModAttachments.MANA).withMaximum(player.getAttributeValue(ModAttributes.MAX_MANA));
-        if(channel.sigil() && mana.current()<mana.maximum()/2){com.mcmagic.omnira.combat.OmniraDamage.overdraw(player);return;}
+        if(!player.canChangeDimensions(channel.source(),destination)){com.mcmagic.omnira.travel.RecallTravel.message(player,"dimension_denied");return;}
+        if(!net.neoforged.neoforge.common.CommonHooks.onTravelToDimension(player,to)){
+            com.mcmagic.omnira.travel.RecallTravel.message(player,"cancelled");return;
+        }
         if(!com.mcmagic.omnira.space.anchor.StabilityField.toolTravel(player,channel.sigil(),()->player.teleportTo(destination,landing.x,landing.y,landing.z,Set.of(),player.getYRot(),player.getXRot()))
-                ||player.serverLevel()!=destination){message(player,"blocked");return;}
+                ||player.serverLevel()!=destination){com.mcmagic.omnira.travel.RecallTravel.message(player,"rejected");return;}
+        com.mcmagic.omnira.travel.TravelFrame.detach(player.getRootVehicle());
         player.setDeltaMovement(Vec3.ZERO);player.fallDistance=0;
         if(channel.sigil()){
-            player.setData(ModAttachments.MANA,mana.withCurrent(0));
             player.getCooldowns().addCooldown(ModItems.ALICE_DREAM_RABBIT_SIGIL.get(),COOLDOWN);
         }else channel.stack().shrink(1);
         destination.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL,landing.x,landing.y+1,landing.z,32,.6,1,.6,.08);

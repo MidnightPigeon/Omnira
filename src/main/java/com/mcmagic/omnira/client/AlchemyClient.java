@@ -37,9 +37,9 @@ public final class AlchemyClient {
         event.register(EnhancedAlchemyCoreRenderer.TIME);event.register(EnhancedAlchemyCoreRenderer.SPACE);
     }
     @SubscribeEvent public static void blocks(EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(AlchemyMaterials.CORE_ENTITY.get(),context->
-                (block,partial,pose,buffers,light,overlay)->EnhancedAlchemyCoreRenderer.render(pose,buffers,light,overlay,block.getLevel().getGameTime()+partial));
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.ROUGH_ALCHEMY_CAULDRON.get(),context->
+        com.mcmagic.omnira.client.StructureRendering.register(event,AlchemyMaterials.CORE_ENTITY.get(),context->
+                (block,partial,pose,buffers,light,overlay)->EnhancedAlchemyCoreRenderer.render(pose,buffers,light,overlay,block.getLevel().getGameTime()+partial,!StructureRendering.reduced(block)));
+        com.mcmagic.omnira.client.StructureRendering.register(event,ModBlockEntityTypes.ROUGH_ALCHEMY_CAULDRON.get(),context->
                 (block,partial,pose,buffers,light,overlay)->vessel(block,partial,pose,buffers,light,overlay));
     }
     private static void vessel(RoughAlchemyCauldronBlockEntity block,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){

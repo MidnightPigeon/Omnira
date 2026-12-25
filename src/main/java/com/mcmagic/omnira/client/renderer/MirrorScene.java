@@ -54,11 +54,15 @@ public final class MirrorScene {
     }
     static ResourceLocation texture(DreamMirror mirror,float partial,MultiBufferSource source) {
         var mc=Minecraft.getInstance();
+        // Map icons and previews can render live entities with no world sky pipeline.
+        // Reject them before allocating a view or flushing the caller's buffers.
+        if(!WorldGlassBuffers.collecting() || mc.level==null || mirror.level()!=mc.level
+                || source!=mc.renderBuffers().bufferSource() || !mc.gameRenderer.getMainCamera().isInitialized())return null;
         Vec3 eye=mc.gameRenderer.getMainCamera().getPosition(),center=mirror.getPosition(partial).add(0,.9,0),
                 n=Vec3.directionFromRotation(0,net.minecraft.util.Mth.rotLerp(partial,mirror.yRotO,mirror.getYRot()));
         double distance=eye.subtract(center).dot(n);
         int range=DreamMirror.OFFERING_REFLECTION_RANGE;
-        if(rendering || distance<.1 || eye.distanceToSqr(center)>range*range) return null;
+        if(distance<.1 || eye.distanceToSqr(center)>range*range) return null;
         if(world!=mc.level) {clear();world=mc.level;}
         View view=VIEWS.get(mirror.getUUID());
         long now=net.minecraft.Util.getMillis();

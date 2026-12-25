@@ -28,7 +28,10 @@ public final class MachineRangePreview {
         if(state.getBlock() instanceof WonderlandPokerStandBlock){
             if(state.getValue(WonderlandPokerStandBlock.HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)pos=pos.below();
             if(level.getBlockEntity(pos) instanceof com.mcmagic.omnira.time.WonderlandPokerStandBlockEntity
-                    &&level.getBlockState(pos.above()).getBlock()==state.getBlock())return new Range(pos.immutable(),8,true);
+                    &&level.getBlockState(pos.above()).getBlock()==state.getBlock()){
+                var real=com.mcmagic.omnira.travel.TravelFrame.world(level,pos.getCenter());
+                return real==null?null:new Range(BlockPos.containing(real),8,true);
+            }
             return null;
         }
         if(state.is(AnchorContent.ACTIVE.get()))return new Range(pos.immutable(),StabilityField.RADIUS,false);

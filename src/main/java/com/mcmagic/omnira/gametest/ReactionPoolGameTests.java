@@ -360,7 +360,7 @@ public final class ReactionPoolGameTests {
             h.assertTrue(amount<=410&&pool.energyInput.receiveEnergy(Integer.MAX_VALUE,false)==0,"Pool input burst exceeded shared rate limit");
             h.assertTrue(pool.electricalEfficiency()<=8&&pool.efficiency()<=8&&pool.energyInput.getEnergyStored()==0,"Electrical rate exceeded cap or became stored fuel");
         });
-        h.runAfterDelay(41,()->{h.assertTrue(received[0]==16384&&pool.efficiency()==8,"Two-second idle FE draw or eightfold efficiency is not exact");});
+        h.runAfterDelay(41,()->{h.assertTrue(received[0]==2048&&pool.efficiency()==1,"Two-second idle FE draw or fixed efficiency is not exact");});
         h.runAfterDelay(42,()->{ReactionPoolBlockEntity.tick(h.getLevel(),pool.getBlockPos(),pool.getBlockState(),pool);h.assertTrue(!pool.powered(),"Pool ran after continuous FE stopped");h.succeed();});
     }
     @GameTest(template="spell_arena",timeoutTicks=120) public static void kineticPowerAndHigherSourceSelection(GameTestHelper h){

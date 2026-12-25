@@ -23,6 +23,28 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class RecallGameTests {
     @GameTest(template="spell_arena")
+    public static void loadingWaitResumesOnceAndCancelsOnMovement(GameTestHelper h){
+        var p=player(h,ModItems.RECALL_CRYSTAL.get());
+        var stack=p.getMainHandItem();
+        var ready=new java.util.concurrent.atomic.AtomicBoolean();
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        com.mcmagic.omnira.travel.TravelWait.begin(p,stack,()->!ready.get(),calls::incrementAndGet);
+        h.runAfterDelay(6,()->{
+            h.assertTrue(calls.get()==0,"Travel resumed before loading");
+            ready.set(true);
+        });
+        // Fake players do not receive normal world player ticks.
+        h.onEachTick(()->com.mcmagic.omnira.travel.TravelWait.tick(p));
+        h.runAfterDelay(16,()->{
+            h.assertTrue(calls.get()==1&&!com.mcmagic.omnira.travel.TravelWait.active(p),"Pending travel did not resume exactly once");
+            com.mcmagic.omnira.travel.TravelWait.begin(p,stack,()->false,calls::incrementAndGet);
+            p.setPos(p.position().add(1,0,0));
+            com.mcmagic.omnira.travel.TravelWait.tick(p);
+            h.assertTrue(!com.mcmagic.omnira.travel.TravelWait.active(p)&&calls.get()==1,"Movement did not cancel travel");
+            h.succeed();
+        });
+    }
+    @GameTest(template="spell_arena")
     public static void placeOpenAndEditBookmark(GameTestHelper h) {
         var mark=mark(h);
         var first=player(h,Items.STICK);
@@ -129,15 +151,29 @@ public final class RecallGameTests {
         h.assertTrue(RecallTravel.start(player,InteractionHand.MAIN_HAND,mark.id()),"Valid recall refused");
         h.runAfterDelay(59,()->{
             RecallTravel.advance(player);
-            h.assertTrue(player.position().equals(origin) && player.getData(ModAttachments.MANA).current()==500,"Teleported or charged too early");
+            h.assertTrue(player.position().equals(origin) && Math.abs(player.getData(ModAttachments.MANA).current()-(500-100*59/60.0))<1e-6,"Incorrect partial charge");
         });
         h.runAfterDelay(61,()->{
             RecallTravel.advance(player);
             h.assertTrue(player.position().distanceToSqr(mark.getBlockPos().getCenter())<30,"Did not arrive near waymark");
-            h.assertTrue(player.getData(ModAttachments.MANA).current()==400,"Same dimension cost incorrect");
+            h.assertTrue(Math.abs(player.getData(ModAttachments.MANA).current()-400)<1e-6,"Same dimension cost incorrect");
             h.assertTrue(player.getMainHandItem().is(ModItems.RECALL_CRYSTAL.get()),"Reusable crystal consumed");
             RecallTravel.advance(player);
-            h.assertTrue(player.getData(ModAttachments.MANA).current()==400,"Charged twice");h.succeed();
+            h.assertTrue(Math.abs(player.getData(ModAttachments.MANA).current()-400)<1e-6,"Charged twice");h.succeed();
+        });
+    }
+    @GameTest(template="spell_arena")
+    public static void partialRecallCharge(GameTestHelper h){
+        var mark=mark(h);var player=player(h,ModItems.RECALL_CRYSTAL.get());
+        mark.discover(player);
+        h.assertTrue(RecallTravel.start(player,InteractionHand.MAIN_HAND,mark.id()),"Recall rejected");
+        h.runAfterDelay(30,()->{
+            RecallTravel.advance(player);
+            RecallTravel.advance(player);
+            player.setPos(player.position().add(1,0,0));
+            RecallTravel.advance(player);
+            h.assertTrue(player.getData(ModAttachments.RECALL_TICKS)==0&&Math.abs(player.getData(ModAttachments.MANA).current()-450)<1e-6,"Partial charge refunded or duplicated");
+            h.succeed();
         });
     }
     @GameTest(template="spell_arena")

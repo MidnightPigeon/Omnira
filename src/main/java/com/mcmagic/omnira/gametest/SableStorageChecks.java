@@ -33,7 +33,7 @@ final class SableStorageChecks {
         h.runAfterDelay(25,()->{
             try(retained){
                 var actual=(ResonanceCoreBlockEntity)level.getBlockEntity(base.above().offset(delta));actual.refresh();
-                h.assertTrue(actual.terminal==null,"Moved node retained external terminal binding");
+                h.assertTrue(a.terminal!=null&&a.terminal.equals(actual.terminal),"Moved node lost terminal binding");
                 if(together){
                     var target=(ResonanceCoreBlockEntity)level.getBlockEntity(base.east(6).above().offset(delta));target.refresh();
                     h.assertTrue(target.getBlockPos().equals(actual.peer)&&actual.getBlockPos().equals(target.peer),"Whole-structure node link lost");
@@ -41,7 +41,7 @@ final class SableStorageChecks {
                     NodeTransport.tick(actual);
                     h.assertTrue(((net.minecraft.world.Container)level.getBlockEntity(target.getBlockPos().below())).getItem(0).is(Items.DIAMOND),"Moved nodes did not transfer items");
                 }else{
-                    b.refresh();h.assertTrue(actual.peer==null&&b.peer==null,"Partial movement retained a cross-structure link");
+                    b.refresh();h.assertTrue(b.getBlockPos().equals(actual.peer)&&actual.getBlockPos().equals(b.peer),"Moved tuning endpoint lost stationary peer");
                 }
             }h.succeed();
         });

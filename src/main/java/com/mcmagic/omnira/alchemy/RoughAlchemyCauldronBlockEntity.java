@@ -91,7 +91,7 @@ public final class RoughAlchemyCauldronBlockEntity extends BlockEntity {
     public static void tick(net.minecraft.world.level.Level level,BlockPos pos,BlockState state,RoughAlchemyCauldronBlockEntity vessel){
         if(!vessel.reaction())return;
         if(level.isClientSide){
-            if(vessel.working()&&level.random.nextInt(4)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+            if(vessel.working()&&!com.mcmagic.omnira.travel.TravelFrame.plot(level,vessel.getBlockPos())&&level.random.nextInt(4)==0)level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
                     pos.getX()+.3+level.random.nextDouble()*.4,pos.getY()+.9,pos.getZ()+.3+level.random.nextDouble()*.4,0,.025,0);
             return;
         }

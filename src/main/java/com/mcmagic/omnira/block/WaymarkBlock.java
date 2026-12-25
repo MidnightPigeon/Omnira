@@ -67,8 +67,10 @@ public class WaymarkBlock extends BaseEntityBlock {
         return super.playerWillDestroy(level,pos,state,player);
     }
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
-        if(!state.is(next.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof WaymarkBlockEntity mark)
+        if(!state.is(next.getBlock()) && level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof WaymarkBlockEntity mark){
             WaymarkDirectory.get(server).remove(mark.id());
+            com.mcmagic.omnira.travel.TravelFrame.trackMark(server,mark.id(),null);
+        }
         super.onRemove(state,level,pos,next,moving);
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {

@@ -87,7 +87,7 @@ public final class SundialClient {
         },SundialContent.ITEM.get());
     }
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(SundialContent.ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<SundialBlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(event,SundialContent.ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<SundialBlockEntity>(){
             @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(SundialBlockEntity machine){
                 return new net.minecraft.world.phys.AABB(machine.getBlockPos()).inflate(.4);
             }

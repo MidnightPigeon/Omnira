@@ -183,6 +183,9 @@ tasks.named('jar').configure {
     exclude('**/.gitkeep')
     exclude('com/mcmagic/omnira/gametest/**')
     exclude('com/mcmagic/omnira/**/*GameTests*.class')
+    // Package-local GameTest fixtures need access to their feature internals.
+    exclude('com/mcmagic/omnira/runes/RuneTests*.class')
+    exclude('com/mcmagic/omnira/compat/kitchen/Kitchen*Checks*.class')
     exclude('com/mcmagic/omnira/client/renderer/CruiseOrbRenderer$GeometryVerification*')
     exclude('com/mcmagic/omnira/client/ArmorPreview*')
     exclude('com/mcmagic/omnira/client/SpacetimeSkyPreview*')

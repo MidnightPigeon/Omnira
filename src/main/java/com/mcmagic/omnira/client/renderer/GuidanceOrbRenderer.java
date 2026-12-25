@@ -14,13 +14,16 @@ public final class GuidanceOrbRenderer implements BlockEntityRenderer<GuidanceOr
     private static final int[] COLORS={0x080808,0x454545,0x858585,0xC4C4C4,0xFFFFFF};
     public GuidanceOrbRenderer(BlockEntityRendererProvider.Context c){}
     public static void drawOrb(int stage,PoseStack pose,MultiBufferSource buffers,double time,int light,int overlay){
+        drawOrb(stage,pose,buffers,time,light,overlay,true);
+    }
+    private static void drawOrb(int stage,PoseStack pose,MultiBufferSource buffers,double time,int light,int overlay,boolean detail){
         var mc=Minecraft.getInstance();var out=buffers.getBuffer(CrystalGlassLayer.ATLAS);
         var model=mc.getModelManager().getModel(CrystalBallRenderer.model("guidance_base"));
         int color=COLORS[Math.clamp(stage,0,4)];
         StaticModelQuads.drawTinted(model,pose,out,light,overlay,color,true);
-        if(stage<5)StellarVisuals.baseStars(pose,buffers,time,true);
+        if(detail&&stage<5)StellarVisuals.baseStars(pose,buffers,time,true);
         pose.pushPose();pose.translate(0,.125+Math.sin(time*.035)*.018,0);
-        if(stage==5)understanding(pose,buffers,time);else StellarVisuals.cluster(pose,buffers,time,true);
+        if(detail){if(stage==5)understanding(pose,buffers,time);else StellarVisuals.cluster(pose,buffers,time,true);}
         StaticModelQuads.draw(mc.getModelManager().getModel(CrystalBallRenderer.model("shell")),pose,
                 buffers.getBuffer(CrystalGlassLayer.ATLAS),light,overlay);pose.popPose();
     }
@@ -34,9 +37,10 @@ public final class GuidanceOrbRenderer implements BlockEntityRenderer<GuidanceOr
     }
     @Override public void render(GuidanceOrbEntity orb,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         double time=orb.getLevel()==null?0:orb.getLevel().getGameTime()+partial;
-        drawOrb(orb.stage(),pose,buffers,time,light,overlay);
+        boolean detail=!com.mcmagic.omnira.client.StructureRendering.reduced(orb);
+        drawOrb(orb.stage(),pose,buffers,time,light,overlay,detail);
         var projections=orb.projections();
-        for(int i=0;i<projections.length;i++){
+        if(detail)for(int i=0;i<projections.length;i++){
             pose.pushPose();pose.translate(.5+(i-(projections.length-1)*.5)*.32,.64+Math.sin(time*.035)*.018,.5);
             pose.mulPose(Axis.YP.rotationDegrees((float)time*.7F));pose.scale(.24F,.24F,.24F);
             Minecraft.getInstance().getItemRenderer().renderStatic(GuidanceOrbEntity.projection(projections[i]),ItemDisplayContext.FIXED,

@@ -30,7 +30,7 @@ public final class VoidSeaClient {
     }
     @SubscribeEvent public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event){event.register(com.mcmagic.omnira.client.renderer.StarJellyfishItemRenderer.MODEL);event.register(com.mcmagic.omnira.client.renderer.StarlightRenderer.MODEL);event.register(com.mcmagic.omnira.client.renderer.StarlightRenderer.DUST);event.register(com.mcmagic.omnira.client.renderer.StardustItemRenderer.MODEL);event.register(com.mcmagic.omnira.client.renderer.StardustItemRenderer.MOTE);}
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(com.mcmagic.omnira.space.sea.StarlightContent.ENTITY.get(),com.mcmagic.omnira.client.renderer.StarlightRenderer::new);
+        com.mcmagic.omnira.client.StructureRendering.register(event,com.mcmagic.omnira.space.sea.StarlightContent.ENTITY.get(),com.mcmagic.omnira.client.renderer.StarlightRenderer::new);
         event.registerEntityRenderer(VoidSeaContent.JELLYFISH.get(),c->new StarSeaCreatureRenderer<>(c,true));
         event.registerEntityRenderer(VoidSeaContent.MANTA.get(),c->new StarSeaCreatureRenderer<>(c,false));
     }

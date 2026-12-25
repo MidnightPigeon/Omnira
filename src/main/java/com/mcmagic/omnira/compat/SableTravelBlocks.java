@@ -16,6 +16,28 @@ public final class SableTravelBlocks {
     public static WaymarkBlock makeWaymarkBlock(BlockBehaviour.Properties p){return new Mark(p);}
     public static FoldGateBlock makeFoldGateBlock(BlockBehaviour.Properties p){return new Gate(p);}
 
+    public static com.mcmagic.omnira.block.ResonanceCoreBlock node(BlockBehaviour.Properties p){return new Node(p);}
+    private static final class Node extends com.mcmagic.omnira.block.ResonanceCoreBlock implements BlockSubLevelAssemblyListener {
+        Node(Properties p){super(p);}
+        @Override public void beforeMove(ServerLevel from,ServerLevel to,BlockState state,BlockPos old,BlockPos dest){
+            if(from.getBlockEntity(old) instanceof com.mcmagic.omnira.block.entity.ResonanceCoreBlockEntity core){
+                com.mcmagic.omnira.storage.TuningOutputs.get(from).release(core);
+                core.movingWithStructure=true;
+            }
+        }
+        @Override public void afterMove(ServerLevel from,ServerLevel to,BlockState state,BlockPos old,BlockPos dest){
+            if(!(to.getBlockEntity(dest) instanceof com.mcmagic.omnira.block.entity.ResonanceCoreBlockEntity core))return;
+            var links=com.mcmagic.omnira.item.ResonanceLinks.get(to);
+            links.moved(core.identity,dest);
+            SableCompass.trackMark(to,core.identity,dest);
+            core.followPeer();
+            if(core.peer!=null&&to.hasChunkAt(core.peer)
+                    &&to.getBlockEntity(core.peer) instanceof com.mcmagic.omnira.block.entity.ResonanceCoreBlockEntity other
+                    &&other.identity.equals(core.peerIdentity)&&core.identity.equals(other.peerIdentity))other.followPeer();
+            core.setChanged();
+        }
+    }
+
     private static final class Mark extends WaymarkBlock implements BlockSubLevelAssemblyListener {
         Mark(Properties p){super(p);}
         @Override public void afterMove(ServerLevel from,ServerLevel to,BlockState state,BlockPos old,BlockPos dest){
@@ -26,7 +48,11 @@ public final class SableTravelBlocks {
     private static final class Gate extends FoldGateBlock implements BlockSubLevelAssemblyListener {
         Gate(Properties p){super(p);}
         @Override public void afterMove(ServerLevel from,ServerLevel to,BlockState state,BlockPos old,BlockPos dest){
-            if(!(to.getBlockEntity(dest) instanceof FoldGateBlockEntity gate)||gate.peer==null)return;
+            if(!(to.getBlockEntity(dest) instanceof FoldGateBlockEntity gate))return;
+            com.mcmagic.omnira.item.ResonanceLinks.get(to).moved(gate.identity,dest);
+            SableCompass.trackMark(to,gate.identity,dest);
+            if(gate.peer==null)return;
+            gate.followPeer();
             var other=FoldGateBlockEntity.resolve(to.getServer(),gate.peer);
             if(other!=null&&other.identity.equals(gate.peerIdentity)&&gate.identity.equals(other.peerIdentity)
                     &&GlobalPos.of(from.dimension(),old).equals(other.peer)){

@@ -21,7 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 public final class SpacetimePortClient {
     public static ModelResourceLocation model(String id){return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("omnira","block/spacetime_port_"+id));}
     @SubscribeEvent public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e){for(String id:new String[]{"body","white","black"})e.register(model(id));}
-    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(ModBlockEntityTypes.SPACETIME_PORT.get(),c->new Renderer());}
+    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){com.mcmagic.omnira.client.StructureRendering.register(e,ModBlockEntityTypes.SPACETIME_PORT.get(),c->new Renderer());}
     @SubscribeEvent public static void items(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e){
         e.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions(){
             private BlockEntityWithoutLevelRenderer renderer;
@@ -49,7 +49,7 @@ public final class SpacetimePortClient {
             pose.pushPose();pose.translate(.5,.5,.5);pose.mulPose(p.face().getRotation());pose.translate(-.5,-.5,-.5);
             draw("body",pose,buffers,light,overlay);
             if(p.peer!=null||p.selectedUntil>e.getLevel().getGameTime()){
-                double time=e.getLevel().getGameTime()+partial;
+                double time=StructureRendering.reduced(e)?0:e.getLevel().getGameTime()+partial;
                 pose.translate(.5,5.0/16+Math.sin(time*.08)*.02,.5);
                 pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float)(time*1.2%360)));
                 pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(12));

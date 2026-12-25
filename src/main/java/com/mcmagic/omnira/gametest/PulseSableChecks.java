@@ -27,7 +27,7 @@ final class PulseSableChecks {
         h.runAfterDelay(10,()->{
             try(retained){
                 var at=base.east(2).offset(delta);var be=level.getBlockEntity(at);h.assertTrue(be instanceof AssemblyAccess,"Physical table disappeared");
-                var power=PulseNetworks.power(be.getLevel(),at);h.assertTrue(power.running()&&Math.abs(power.allocated()-2048)<.001,"Native pulse failed after physical assembly: "+power);
+                var power=PulseNetworks.power(be.getLevel(),at);h.assertTrue(power.running()&&Math.abs(power.allocated()-256)<.001,"Native pulse failed after physical assembly: "+power);
                 h.assertTrue(ship.getSelfMassTracker().getMass()==0,"Pulse relay gained physical mass");
                 h.assertTrue((PulseOrbEntity.from(level.getBlockEntity(base.east().offset(delta)))).upgrade.getStackInSlot(0).is(ModItems.BASIC_STACKING_UPGRADE.get()),"Physical assembly lost relay upgrade");
                 ((AssemblyAccess)be).assembly().tickPower(false);h.assertTrue(((AssemblyAccess)be).assembly().pulsePowered(),"Physical work host did not consume pulses");

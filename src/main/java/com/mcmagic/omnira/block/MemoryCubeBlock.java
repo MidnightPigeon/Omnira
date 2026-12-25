@@ -39,6 +39,7 @@ public final class MemoryCubeBlock extends BaseEntityBlock {
     }
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){return SHAPE;}
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,RandomSource random){
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(level,pos))return;
         if(random.nextInt(2)!=0)return;
         double angle=random.nextDouble()*Math.PI*2;
         double radius=.28+random.nextDouble()*.13;

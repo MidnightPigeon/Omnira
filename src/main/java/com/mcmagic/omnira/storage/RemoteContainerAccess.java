@@ -23,7 +23,8 @@ public final class RemoteContainerAccess implements AutoCloseable {
     private static final Map<ServerPlayer,RemoteContainerAccess> ACTIVE=new IdentityHashMap<>();
     private static final Map<ServerPlayer,BlockPos> CLOSED_MACHINE = new WeakHashMap<>();
     private static final TicketType<UUID> TICKET=TicketType.create("omnira_native_menu",UUID::compareTo);
-    private final UUID ticket=UUID.randomUUID(),identity,terminalId;
+    private final UUID identity,terminalId;
+    private final com.mcmagic.omnira.travel.RemoteChunkLease lease=new com.mcmagic.omnira.travel.RemoteChunkLease(TICKET);
     private final ResonanceCoreBlockEntity core;
     private final BlockEntity target;
     private final BlockEntity support;
@@ -41,7 +42,7 @@ public final class RemoteContainerAccess implements AutoCloseable {
         menuPosition=core.menuPosition();
         support=core.getLevel().getBlockEntity(core.getBlockPos().below());
         level=(ServerLevel)core.getLevel();identity=core.identity;terminalId=ResonanceTerminalItem.data(terminal).getUUID("Terminal");
-        level.getChunkSource().addRegionTicket(TICKET,new ChunkPos(core.getBlockPos()),2,ticket);
+        lease.follow(level,core.getBlockPos());
     }
     // A block-specific provider may deliberately return null (blocked chests, incomplete structures).
     // Only use the block entity directly when the block inherits the default no-menu implementation.
@@ -141,6 +142,7 @@ public final class RemoteContainerAccess implements AutoCloseable {
     }
 
     public boolean valid(){
+        if(closed||core.isRemoved()||!lease.follow(level,core.getBlockPos()))return false;
         if(closed||!player.isAlive()||player.isSpectator()||player.getInventory().getItem(slot)!=terminal||!ResonanceTerminalItem.isTerminal(terminal)
                 ||core.isRemoved()||target.isRemoved()||level.getBlockEntity(core.getBlockPos())!=core||level.getBlockEntity(target.getBlockPos())!=target
                 ||level.getBlockEntity(core.getBlockPos().below())!=support||!menuPosition.equals(core.menuPosition())
@@ -193,5 +195,5 @@ public final class RemoteContainerAccess implements AutoCloseable {
         if(event.getEntity() instanceof ServerPlayer server)CLOSED_MACHINE.remove(server);
     }
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event){if(!(event.getEntity() instanceof ServerPlayer server))return;var a=ACTIVE.get(server);if(a!=null)a.close();}
-    @Override public void close(){if(closed)return;closed=true;ACTIVE.remove(player,this);level.getChunkSource().removeRegionTicket(TICKET,new ChunkPos(core.getBlockPos()),2,ticket);}
+    @Override public void close(){if(closed)return;closed=true;ACTIVE.remove(player,this);lease.close();}
 }

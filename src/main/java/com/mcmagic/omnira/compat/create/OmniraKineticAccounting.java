@@ -11,9 +11,6 @@ import net.minecraft.core.Direction;
 
 /** Optional Create accounting; never discard a reservation for an unverified topology. */
 public final class OmniraKineticAccounting {
-    public static float scaledImpact(KineticBlockEntity machine,float base){
-        return CrystalShaftInput.sufficient(machine.getTheoreticalSpeed())?base/CrystalShaftInput.MIN_RPM:0;
-    }
     public static float refreshDynamicImpact(KineticBlockEntity machine,float coefficient,float previousRpm){
         refreshImpact(machine,coefficient);float rpm=machine.getTheoreticalSpeed();
         if(machine.hasNetwork()&&Float.compare(previousRpm,rpm)!=0)machine.getOrCreateNetwork().updateNetwork();
@@ -33,14 +30,25 @@ public final class OmniraKineticAccounting {
         if(machine.getLevel().getGameTime()%20==0)repairClosedNetwork(net);
     }
 
+    private record Check(long tick,int members,int sources,int size,float stress,float capacity){}
+    private static final java.util.Map<KineticNetwork,Check> REPAIRS=new java.util.WeakHashMap<>();
     public static void repairClosedNetwork(KineticNetwork net){
         if(net.members.isEmpty()||net.members.size()>64)return;
+        var level=net.members.keySet().iterator().next().getLevel();
+        if(level==null||level.isClientSide)return;
+        long now=level.getGameTime();
+        // Reloaded stress can change even when membership and the game tick are unchanged.
+        float actualStress=net.calculateStress(),actualCapacity=net.calculateCapacity();
+        var previous=REPAIRS.get(net);
+        if(previous!=null&&previous.tick==now&&previous.members==net.members.size()&&previous.sources==net.sources.size()&&previous.size==net.getSize()
+                &&previous.stress==actualStress&&previous.capacity==actualCapacity)return;
+        REPAIRS.put(net,new Check(now,net.members.size(),net.sources.size(),net.getSize(),actualStress,actualCapacity));
         double stress=0,capacity=0;
         // First check the cheap aggregate; most networks need no topology walk.
         for(var member:net.members.keySet())stress+=net.getActualStressOf(member);
         for(var source:net.sources.keySet())capacity+=net.getActualCapacityOf(source);
-        if(net.getSize()==net.members.size()&&Math.abs(net.calculateStress()-stress)<.001
-                &&Math.abs(net.calculateCapacity()-capacity)<.001)return;
+        if(net.getSize()==net.members.size()&&Math.abs(actualStress-stress)<.001
+                &&Math.abs(actualCapacity-capacity)<.001)return;
         if(closedLoadedNetwork(net)){
             net.initFromTE(0,0,0);
             net.updateNetwork();

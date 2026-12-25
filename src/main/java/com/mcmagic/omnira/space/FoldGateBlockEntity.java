@@ -34,8 +34,29 @@ public final class FoldGateBlockEntity extends BlockEntity {
         a.peer=GlobalPos.of(b.level.dimension(),b.worldPosition);b.peer=GlobalPos.of(a.level.dimension(),a.worldPosition);
         a.peerIdentity=b.identity;b.peerIdentity=a.identity;a.white=true;b.white=false;a.sync();b.sync();return true;
     }
+    @Override public void onLoad(){
+        super.onLoad();
+        if(level instanceof ServerLevel server&&FoldGateBlock.stable(getBlockState())){
+            if(com.mcmagic.omnira.travel.TravelFrame.plot(server,worldPosition))
+                com.mcmagic.omnira.travel.TravelFrame.trackMark(server,identity,worldPosition);
+            followPeer();
+        }
+    }
+    public void followPeer(){
+        if(!(level instanceof ServerLevel server)||peer==null||peerIdentity==null)return;
+        var pos=com.mcmagic.omnira.item.ResonanceLinks.get(server).current(peerIdentity,peer.pos());
+        if(!pos.equals(peer.pos())){peer=GlobalPos.of(peer.dimension(),pos);sync();}
+    }
+    public void preparePeer(boolean finish){
+        followPeer();
+        if(!(level instanceof ServerLevel server)||peer==null||peerIdentity==null)return;
+        var target=server.getServer().getLevel(peer.dimension());
+        if(target!=null&&com.mcmagic.omnira.travel.TravelFrame.plot(target,peer.pos()))
+            com.mcmagic.omnira.travel.TravelFrame.prepare(target,peerIdentity,finish);
+    }
     public void unlink(){
         if(!(level instanceof ServerLevel l)||peer==null)return;
+        followPeer();
         var old=peer;var id=peerIdentity;peer=null;peerIdentity=null;sync();
         var other=resolve(l.getServer(),old);
         if(other!=null&&other.identity.equals(id)&&identity.equals(other.peerIdentity)){
@@ -66,6 +87,7 @@ public final class FoldGateBlockEntity extends BlockEntity {
             var root=e.getRootVehicle();
             if(!seen.add(root.getUUID())||!com.mcmagic.omnira.world.dimension.DreamTransitRules.allowed(root)||GameTimeCooldown.active(root, "OmniraFoldGateCooldown", l.getServer().overworld().getGameTime(), 60))continue;
             int ticks=touching.merge(root.getUUID(),1,Integer::sum);
+            if(stable&&ticks==1)preparePeer(false);
             if(ticks>=20){touching.remove(root.getUUID());FoldGateTransit.transfer(this,root,stable);}
         }
         touching.keySet().retainAll(seen);

@@ -11,7 +11,7 @@ import vectorwing.farmersdelight.common.registry.ModBlockEntityTypes;
 
 public final class CulinaryOrbRenderer implements BlockEntityRenderer<CookingPotBlockEntity> {
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.COOKING_POT.get(), context -> new CulinaryOrbRenderer());
+        com.mcmagic.omnira.client.StructureRendering.register(event,ModBlockEntityTypes.COOKING_POT.get(), context -> new CulinaryOrbRenderer());
     }
 
     @Override public void render(CookingPotBlockEntity pot, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -30,7 +30,7 @@ public final class CulinaryOrbRenderer implements BlockEntityRenderer<CookingPot
         }
         StaticModelQuads.draw(ladle, pose, buffers.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet()), light, overlay);
         pose.popPose();
-        for (int slot = 0; slot < CookingPotBlockEntity.MEAL_DISPLAY_SLOT; slot++) {
+        if (!com.mcmagic.omnira.client.StructureRendering.reduced(pot)) for (int slot = 0; slot < CookingPotBlockEntity.MEAL_DISPLAY_SLOT; slot++) {
             var stack = pot.getInventory().getStackInSlot(slot);
             if (!stack.isEmpty()) CrystalBallRenderer.floatingItem(stack, slot, pot.getLevel(), time, pose, buffers, overlay);
         }

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "omnira:crystallized_philosophers_stone" },
+    { "item": "omnira:analysis_crystal" }
+  ],
+  "result": { "id": "omnira:analysis_crystal", "count": 1 }
+}

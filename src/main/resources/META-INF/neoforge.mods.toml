@@ -24,7 +24,7 @@ config="omnira.simulated.mixins.json"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="MC_Magic"
+authors="midnight_pigeon"
 description='''
 A work-in-progress magic mod for Minecraft 1.21.1.
 '''

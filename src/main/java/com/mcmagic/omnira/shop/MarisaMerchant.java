@@ -32,7 +32,7 @@ public final class MarisaMerchant implements Merchant {
     @Override public Player getTradingPlayer(){
         return !closed&&!orb.isRemoved()&&owner.isAlive()
                 &&level.getBlockEntity(orb.getBlockPos())==orb&&stock.day()==MarisaTradeLedger.day(level)
-                &&(remoteAccess!=null?remoteAccess.valid():owner.level()==level&&owner.distanceToSqr(orb.getBlockPos().getCenter())<=64)?owner:null;
+                &&(remoteAccess!=null?remoteAccess.valid():owner.level()==level&&com.mcmagic.omnira.travel.TravelFrame.near(owner,orb.getBlockPos()))?owner:null;
     }
     @Override public void setTradingPlayer(Player player){if(player==null){closed=true;release();orb.forget(this);}}
     @Override public MerchantOffers getOffers(){return stock.offers();}

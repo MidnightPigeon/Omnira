@@ -190,7 +190,7 @@ public final class CatalysisBlockEntity extends BlockEntity implements MenuProvi
                 com.mcmagic.omnira.progression.BranchProgress.machine(this,"from_nothing");
             overflow.addAll(harvest);harvest.clear();stage=1;catalysisSteps=0;naturalCycle=false;flushHarvest();}
         else stage=1+catalysisSteps*(plan.stages()-1)/(CYCLE_STEPS-1);
-        server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5,worldPosition.getY()+1.5,worldPosition.getZ()+.5,6,.25,.45,.25,.01);
+        if(!com.mcmagic.omnira.travel.TravelFrame.plot(server,getBlockPos()))server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,worldPosition.getX()+.5,worldPosition.getY()+1.5,worldPosition.getZ()+.5,6,.25,.45,.25,.01);
         setChanged();
     }
     public void worldRotation(){

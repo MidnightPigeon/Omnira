@@ -11,12 +11,12 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_machine_power")
 @PrefixGameTestTemplate(false)
 public final class AssemblyEnergyGameTests {
-    @GameTest(template="spell_arena") public static void kineticRateAcceleratesAssemblyWithoutPowerAfterStop(GameTestHelper h){
+    @GameTest(template="spell_arena") public static void kineticRateDoesNotAccelerateAssembly(GameTestHelper h){
         var placed=table(h);var table=new ArcaneAssemblyTableBlockEntity(placed.getBlockPos(),placed.getBlockState());table.setLevel(h.getLevel());
         table.setItem(3,new ItemStack(ModItems.WOODEN_STAFF_SHAFT.get()));table.setItem(6,new ItemStack(ModItems.IRON_REINFORCEMENT.get()));table.setItem(0,new ItemStack(ModItems.SPIRITUAL_CRYSTAL_TIP.get()));
-        for(int i=0;i<4;i++)table.tickPower(true,32);
-        h.assertTrue(table.progress()==0,"32 RPM assembly struck before five ticks");
-        table.tickPower(true,32);h.assertTrue(table.progress()>0,"32 RPM assembly did not strike after five ticks");int before=table.progress();
+        for(int i=0;i<9;i++)table.tickPower(true,32);
+        h.assertTrue(table.progress()==0,"32 RPM assembly struck before ten ticks");
+        table.tickPower(true,32);h.assertTrue(table.progress()>0,"32 RPM assembly did not strike after ten ticks");int before=table.progress();
         for(int i=0;i<10;i++)table.tickPower(false,0);
         h.assertTrue(table.progress()==before&&!table.powered(),"Stopped mechanical input continued assembly");h.succeed();
     }
@@ -45,7 +45,7 @@ public final class AssemblyEnergyGameTests {
         var back=host.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).getOpposite();
         for(var face:Direction.values())h.assertTrue((h.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK,host.getBlockPos(),face)!=null)==(face==back),"FE exposed on wrong face");
         int accepted=table.energyInput.receiveEnergy(Integer.MAX_VALUE,true);
-        h.assertTrue(accepted>=102&&accepted<=103&&table.energyInput.getEnergyStored()==0,"Simulation or input rate failed");
+        h.assertTrue(accepted>=12&&accepted<=13&&table.energyInput.getEnergyStored()==0,"Simulation or input rate failed");
         var stored=table.getUpdateTag(h.getLevel().registryAccess());stored.putInt("AssemblyEnergy",256);
         table.loadWithComponents(stored,h.getLevel().registryAccess());
         table.setItem(3,new ItemStack(ModItems.WOODEN_STAFF_SHAFT.get()));
@@ -57,7 +57,7 @@ public final class AssemblyEnergyGameTests {
             h.assertTrue(table.energyInput.receiveEnergy(256,false)==0,"Repeated calls bypassed tick budget");
         });
         h.runAfterDelay(41,()->{
-            table.tickPower(false);h.assertTrue(table.electricalPowered()&&!table.mechanicalPowered()&&table.progress()>0&&received[0]==4096&&table.energyInput.getEnergyStored()==0,"Continuous FE work, idle draw or exact rate failed");
+            table.tickPower(false);h.assertTrue(table.electricalPowered()&&!table.mechanicalPowered()&&table.progress()>0&&received[0]==512&&table.energyInput.getEnergyStored()==0,"Continuous FE work, idle draw or exact rate failed");
         });
         h.runAfterDelay(42,()->{table.tickPower(false);h.assertTrue(!table.powered(),"Stopped input left assembly running");h.succeed();});
     }

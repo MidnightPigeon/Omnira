@@ -14,6 +14,7 @@ public final class AdvancedCondensationTableBlock extends SimpleCondensationTabl
     @Override protected MapCodec<? extends CrystalProcessingTableBlock> codec() {return CODEC;}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) {return new com.mcmagic.omnira.block.entity.AdvancedCondensationTableBlockEntity(pos,state);}
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,RandomSource random) {
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(level,pos))return;
         if(random.nextInt(3)!=0)return;
         for(int ring=0;ring<3;ring++) {
             double a=level.getGameTime()*.045*(ring%2==0?1:-1)+ring*2.1;

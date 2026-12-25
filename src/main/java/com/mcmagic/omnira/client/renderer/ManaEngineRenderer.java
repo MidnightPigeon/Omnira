@@ -23,6 +23,7 @@ public final class ManaEngineRenderer implements BlockEntityRenderer<BlockEntity
                 buffers.getBuffer(CrystalGlassLayer.ATLAS),light,overlay);
     }
     private static void item(ItemStack stack,PoseStack pose,MultiBufferSource buffers,int light,int overlay,BlockEntity entity) {
+        if(com.mcmagic.omnira.client.StructureRendering.reduced(entity))return;
         pose.pushPose();pose.mulPose(Axis.XP.rotationDegrees(90));pose.scale(.22F,.22F,.22F);
         Minecraft.getInstance().getItemRenderer().renderStatic(stack,ItemDisplayContext.FIXED,light,overlay,pose,CrystalGlassLayer.contents(buffers),entity.getLevel(),0);
         pose.popPose();
@@ -54,7 +55,7 @@ public final class ManaEngineRenderer implements BlockEntityRenderer<BlockEntity
         pose.popPose();
         pose.translate(0,14.9/16,0);item(engine.inventory.getItem(0),pose,buffers,light,overlay,entity);
         pose.popPose();
-        if(entity.getLevel()!=null&&engine.running()&&engine.outputMode!=com.mcmagic.omnira.pulse.PulseOutput.ROTATION)
+        if(!com.mcmagic.omnira.client.StructureRendering.reduced(entity)&&entity.getLevel()!=null&&engine.running()&&engine.outputMode!=com.mcmagic.omnira.pulse.PulseOutput.ROTATION)
             com.mcmagic.omnira.client.PulseClient.shaft(pose,buffers,facing,entity.getLevel().getGameTime()+partialTick,true,engine.outputMode);
     }
 }

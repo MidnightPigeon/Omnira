@@ -22,6 +22,7 @@ public final class Omnira {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Omnira(IEventBus modEventBus, ModContainer modContainer) {
+        if(net.neoforged.fml.ModList.get().isLoaded("sable"))com.mcmagic.omnira.compat.SablePoker.bootstrap();
         net.neoforged.neoforge.common.NeoForgeMod.enableMilkFluid();
         modEventBus.addListener(this::commonSetup);
         if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight"))

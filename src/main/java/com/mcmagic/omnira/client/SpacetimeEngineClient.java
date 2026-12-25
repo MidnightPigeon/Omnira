@@ -23,7 +23,7 @@ public final class SpacetimeEngineClient {
     private static final MachineRotation ROTOR=new MachineRotation(0,0);
     private static final int[] ARRAY_FACES=SpacetimeEngineGeometry.ARRAY.stream().mapToInt(SpacetimeEngineClient::visibleArrayFaces).toArray();
     @SubscribeEvent public static void screens(RegisterMenuScreensEvent e){e.register(SpacetimeEngineContent.MENU.get(),com.mcmagic.omnira.client.screen.SpacetimeEngineScreen::new);}
-    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(SpacetimeEngineContent.CONTROLLER.get(),context->new BlockEntityRenderer<SpacetimeEngineController>(){
+    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){com.mcmagic.omnira.client.StructureRendering.register(e,SpacetimeEngineContent.CONTROLLER.get(),context->new BlockEntityRenderer<SpacetimeEngineController>(){
         @Override public void render(SpacetimeEngineController be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
             if(be.getBlockState().getValue(SpacetimeEngineBlock.PART)!=9||be.getLevel()==null)return;
             pose.pushPose();pose.translate(0,-1,0);draw(be,be.getLevel().getGameTime()+partial,pose,buffers,light,overlay);pose.popPose();
@@ -31,6 +31,7 @@ public final class SpacetimeEngineClient {
         @Override public AABB getRenderBoundingBox(SpacetimeEngineController be){return new AABB(be.getBlockPos()).inflate(1.1,0,1.1).expandTowards(0,-1,0);}
     });}
     public static void draw(SpacetimeEngineController be,double ticks,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        boolean detail=!StructureRendering.reduced(be);
         boolean active=be!=null&&be.enabled()&&be.complete()&&!com.mcmagic.omnira.time.StilledTime.stopped(be.getLevel(),be.getBlockPos());
         for(var b:SpacetimeEngineGeometry.BASE)box(b,pose,buffers,light,overlay,63);
         // Square axles meet neighbouring shaft centres at Y=8, exactly at the outer faces.
@@ -67,7 +68,7 @@ public final class SpacetimeEngineClient {
             double angle=i*Math.PI/3,x=Math.cos(angle)*SpacetimeEngineGeometry.ARRAY_RADIUS/16,z=Math.sin(angle)*SpacetimeEngineGeometry.ARRAY_RADIUS/16;
             pose.pushPose();pose.translate(x,0,z);
             box(SpacetimeEngineGeometry.NODE,pose,buffers,light,overlay,63);
-            if(i%2==0&&be!=null)renderItem(be.grids.getStackInSlot(i/2),0,.17+Math.sin(ticks*.04+i)*.015,0,.32F,90,pose,buffers,light,overlay);
+            if(detail&&i%2==0&&be!=null)renderItem(be.grids.getStackInSlot(i/2),0,.17+Math.sin(ticks*.04+i)*.015,0,.32F,90,pose,buffers,light,overlay);
             else box(new SpacetimeEngineGeometry.Box(-.5,0,-.5,.5,1,.5,SpacetimeEngineGeometry.GREEN,true),pose,buffers,light,overlay,63);
             pose.popPose();
         }

@@ -3,7 +3,7 @@
   "item": "omnira:light_condensate_bricks",
   "title": "Light Condensate Bricks",
   "text": [
-    "Craft at a crafting table. Retains light level 7 and 2 kpg of lift."
+    "Retains light level 7 and 2 kpg of lift."
   ],
   "recipes": true
 }

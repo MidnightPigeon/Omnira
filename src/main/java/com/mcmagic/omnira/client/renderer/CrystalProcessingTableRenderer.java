@@ -69,13 +69,13 @@ public final class CrystalProcessingTableRenderer implements BlockEntityRenderer
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - table.getBlockState().getValue(CrystalProcessingTableBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        if(table instanceof com.mcmagic.omnira.block.entity.SimpleCondensationTableBlockEntity condensation){
+        if(!com.mcmagic.omnira.client.StructureRendering.reduced(table)&&table instanceof com.mcmagic.omnira.block.entity.SimpleCondensationTableBlockEntity condensation){
             if(condensation.condensing())CondensationWorkVisuals.render(time-condensation.condensationStarted(),Double.POSITIVE_INFINITY,pose,buffers);
             if(condensation.condensationTailVisible(time))CondensationWorkVisuals.render(time-condensation.condensationTailStarted(),
                     condensation.condensationTailStopped()-condensation.condensationTailStarted(),pose,buffers);
         }
         if(table instanceof com.mcmagic.omnira.block.entity.AdvancedCondensationTableBlockEntity advanced) {
-            AdvancedCondensationVisuals.render(time,advanced.condensing(),pose,buffers,overlay);
+            AdvancedCondensationVisuals.render(time,advanced.condensing()&&!com.mcmagic.omnira.client.StructureRendering.reduced(table),pose,buffers,overlay);
         }
         if(table instanceof com.mcmagic.omnira.block.entity.ArcaneAssemblyTableBlockEntity assembly) {
             var motion=AssemblyHammerMotion.at(strikeAge);

@@ -66,8 +66,8 @@ public final class PulseChannelingTests {
             close(h,PulseNetworks.input((PulseWireEntity)h.getBlockEntity(AT)),512);
             close(h,PulseNetworks.loss(h.getBlockEntity(AT)),0);close(h,PulseNetworks.loss(h.getBlockEntity(AT.south())),25.6);
             var power=PulseNetworks.power(h.getLevel(),h.absolutePos(AT.south(3)));
-            h.assertTrue(power.connected()&&power.running(),"Temporary source did not run the machine");close(h,power.allocated(),486.4);
-            close(h,PulseNetworks.occupied(orb(h,AT.south(2))),486.4);close(h,PulseNetworks.available(orb(h,AT.south(2))),0);
+            h.assertTrue(power.connected()&&power.running(),"Temporary source did not run the machine");close(h,power.allocated(),256);
+            close(h,PulseNetworks.occupied(orb(h,AT.south(2))),256);close(h,PulseNetworks.available(orb(h,AT.south(2))),230.4);
             stop(p);h.assertTrue(!PulseNetworks.power(h.getLevel(),h.absolutePos(AT.south(3))).running(),"Removed source still drives machine");h.succeed();
         });
     }

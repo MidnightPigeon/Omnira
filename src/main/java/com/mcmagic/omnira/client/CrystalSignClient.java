@@ -39,7 +39,7 @@ public final class CrystalSignClient {
         }catch(java.io.IOException ex){throw new IllegalStateException("Cannot read crystal sign geometry",ex);}
     }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.CRYSTAL_SIGN.get(),context->new BlockEntityRenderer<CrystalSignEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(event,ModBlockEntityTypes.CRYSTAL_SIGN.get(),context->new BlockEntityRenderer<CrystalSignEntity>(){
             public void render(CrystalSignEntity sign,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                 var state=sign.getBlockState();boolean hanging=CrystalSigns.hanging(state.getBlock()),wall=state.getBlock() instanceof WallSignBlock;
                 pose.pushPose();pose.translate(.5,wall?.55:hanging?.35:.8,.5);

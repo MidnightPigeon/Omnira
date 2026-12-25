@@ -87,7 +87,7 @@ public final class RuneClient {
         }
     }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(RuneOrbs.ENTITY.get(),ctx->(orb,partial,pose,buffers,light,overlay)->
+        com.mcmagic.omnira.client.StructureRendering.register(event,RuneOrbs.ENTITY.get(),ctx->(orb,partial,pose,buffers,light,overlay)->
             draw(orb,false,orb.light,pose,buffers,light,overlay,partial));
     }
     @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent event){
@@ -129,7 +129,7 @@ public final class RuneClient {
         pose.translate(.5,.5,.5);
         if(orb!=null)pose.mulPose(Axis.YP.rotation((float)((t*.022)%(Math.PI*2))));
         RuneCluster.draw(pose,buffers,portable?.40f:.30f,active>0?COLORS[active-1]:0,active>0);
-        if(orb!=null)for(int i=0;i<7;i++)if(orb.count(i)>0){
+        if(orb!=null&&!com.mcmagic.omnira.client.StructureRendering.reduced(orb))for(int i=0;i<7;i++)if(orb.count(i)>0){
             pose.pushPose();
             double angle=t*.018+i*Math.PI*2/7;
             pose.translate(.208*Math.cos(angle),.208*Math.sin(angle),0);

@@ -44,7 +44,7 @@ public final class PulseInputFaceTests {
         var pos=new BlockPos(5,3,5);var anvil=work(h,pos,5,Direction.NORTH);
         engine(h,pos.north(),Direction.SOUTH,false);engine(h,pos.south(),Direction.NORTH,false);anvil.tickDirect();
         int both=(1<<Direction.NORTH.ordinal())|(1<<Direction.SOUTH.ordinal());
-        h.assertTrue(anvil.inputFaces==both,"Two live inputs did not show both ends");
+        h.assertTrue((anvil.inputFaces&both)!=0&&(anvil.inputFaces&~both)==0,"No active inlet for fixed demand");
         h.setBlock(pos.north(),Blocks.AIR);
         h.runAfterDelay(22,()->{anvil.tickDirect();h.assertTrue(anvil.inputFaces==1<<Direction.SOUTH.ordinal(),"Disconnected anvil inlet stayed lit");h.succeed();});
     }

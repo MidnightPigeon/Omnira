@@ -3,7 +3,7 @@
   "item": "omnira:light_source_bricks",
   "title": "Light Source Bricks",
   "text": [
-    "Craft at a crafting table. Retains light level 10 and 5 kpg of lift."
+    "Retains light level 10 and 5 kpg of lift."
   ],
   "recipes": true
 }

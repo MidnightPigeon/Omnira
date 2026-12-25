@@ -93,6 +93,77 @@ final class CompassShipChecks {
             });
         });
     }
+    static void unloaded(GameTestHelper h,ServerPlayer player){
+        var l=h.getLevel();
+        // Headless physics may not generate terrain collision at the remote test origin.
+        // Leave room for free fall through the whole channel and check the live pose.
+        var center=h.absolutePos(new BlockPos(6,5,6)).above(120);
+        var parts=new java.util.HashSet<BlockPos>();
+        for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
+            var p=center.offset(x,0,z);
+            parts.add(p);l.setBlock(p,Blocks.STONE.defaultBlockState(),2);
+        }
+        var gathered=SubLevelAssemblyHelper.gatherConnectedBlocks(center,l,64,(a,b,c,d,e)->parts.contains(c));
+        var ship=SubLevelAssemblyHelper.assembleBlocks(l,center,gathered.blocks(),gathered.boundingBox());
+        var local=ship.getPlot().getCenterBlock().above();
+        var state=ModBlocks.WAYMARK.get().defaultBlockState();
+        l.setBlock(local,state,2);
+        l.setBlock(local.above(),state.setValue(com.mcmagic.omnira.block.WaymarkBlock.HALF,DoubleBlockHalf.UPPER),2);
+        var mark=(com.mcmagic.omnira.block.entity.WaymarkBlockEntity)l.getBlockEntity(local);
+        mark.placedByPlayer();mark.discover(player);
+        var id=mark.id();
+        var container=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(l);
+        var map=container.getHoldingChunkMap();
+        player.setPos(center.east(5).above().getCenter());
+        player.setRespawnPosition(l.dimension(),local.east(),0,true,false);
+        var compass=new ItemStack(LabyrinthContent.COMPASS.get());
+        h.assertTrue(MappingCompassItem.bind(player,compass),"Bind failed");
+        player.setData(com.mcmagic.omnira.registry.ModAttachments.MANA,new com.mcmagic.omnira.mana.ManaState(500,500));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(com.mcmagic.omnira.registry.ModItems.RECALL_CRYSTAL.get()));
+        map.moveToUnloaded(ship,new net.minecraft.world.level.ChunkPos(center));
+        h.assertTrue(ship.isRemoved(),"Structure did not unload");
+        player.setPos(center.east(100000).above().getCenter());
+        var midpoint=center.east(50000);
+        h.assertTrue(!l.hasChunkAt(midpoint),"Remote test midpoint already loaded");
+        long warmStart=System.nanoTime();
+        h.assertTrue(RecallTravel.start(player,net.minecraft.world.InteractionHand.MAIN_HAND,id),"Recall rejected");
+        long warmNanos=System.nanoTime()-warmStart;
+        h.runAfterDelay(3,()->{
+            var live=container.getSubLevel(ship.getUniqueId());
+            h.assertTrue(live!=null&&!live.isRemoved(),"Recall did not reload deck");
+            var pos=local.west();
+            var stand=ModBlocks.WONDERLAND_POKER_STAND.get().defaultBlockState();
+            l.setBlock(pos,stand,2);
+            l.setBlock(pos.above(),stand.setValue(com.mcmagic.omnira.time.WonderlandPokerStandBlock.HALF,DoubleBlockHalf.UPPER),2);
+            var be=(com.mcmagic.omnira.time.WonderlandPokerStandBlockEntity)l.getBlockEntity(pos);
+            be.tick();
+            h.assertTrue(!l.getForcedChunks().contains(new net.minecraft.world.level.ChunkPos(pos).toLong())&&container.collectForceLoadedSubLevels().contains(live),"Wrong stand lease");
+            l.removeBlock(pos,false);
+            h.assertTrue(!container.collectForceLoadedSubLevels().contains(live),"Stand ticket leaked");
+            var deck=(dev.ryanhcode.sable.sublevel.ServerSubLevel)live;
+            map.moveToUnloaded(deck,new net.minecraft.world.level.ChunkPos(center));
+            com.mcmagic.omnira.compat.SableCompass.resolve(l,com.mcmagic.omnira.compat.SableCompass.tracker(player),player,true);
+        });
+        h.runAfterDelay(8,()->{
+            var target=MappingCompassItem.destination(player,compass);
+            h.assertTrue(target!=null&&target.pos().distanceToSqr(center.above().getCenter())<16,"Compass did not reload deck");
+            player.setRespawnPosition(l.dimension(),null,0,false,false);
+            var live=(dev.ryanhcode.sable.sublevel.ServerSubLevel)container.getSubLevel(ship.getUniqueId());
+            var retained=new SableTestBody(live);
+            h.runAfterDelay(54,()->{
+                long before=System.nanoTime();
+                RecallTravel.advance(player);
+                long arrivalNanos=System.nanoTime()-before;
+                h.assertTrue(!l.hasChunkAt(midpoint),"Recall loaded intermediate terrain");
+                com.mojang.logging.LogUtils.getLogger().info("100k deck recall, warmup {} us, landing {} us",warmNanos/1000,arrivalNanos/1000);
+                var goal=TravelFrame.world(l,local.getCenter());
+                h.assertTrue(goal!=null&&player.position().distanceToSqr(goal)<12,"Recall missed reloaded deck: goal="+goal+" player="+player.position()
+                        +" entry="+WaymarkDirectory.get(l).get(id)+" known="+WaymarkDirectory.get(l).knows(player.getUUID(),id)
+                        +" landing="+RecallTravel.findLanding(l,player,local)+" state="+l.getBlockState(local));
+                retained.close();h.succeed();
+            });
+        });
+    }
     static void verify(GameTestHelper h,ServerPlayer player){
         var l=h.getLevel();var origin=h.absolutePos(new BlockPos(5,5,5));
         l.setBlockAndUpdate(origin,Blocks.STONE.defaultBlockState());

@@ -40,7 +40,7 @@ public final class CatalysisClient {
         }catch(java.io.IOException e){throw new IllegalStateException("Missing catalysis geometry",e);}
     }
     @SubscribeEvent public static void screens(RegisterMenuScreensEvent e){e.register(CatalysisContent.MENU.get(),com.mcmagic.omnira.client.screen.CatalysisScreen::new);}
-    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(CatalysisContent.ENTITY.get(),context->new BlockEntityRenderer<CatalysisBlockEntity>(){
+    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){com.mcmagic.omnira.client.StructureRendering.register(e,CatalysisContent.ENTITY.get(),context->new BlockEntityRenderer<CatalysisBlockEntity>(){
         public void render(CatalysisBlockEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
             if(be.getBlockState().getValue(CatalysisBlock.PART)!=0||be.getLevel()==null)return;
             pose.pushPose();pose.translate(.5,0,.5);pose.mulPose(Axis.YP.rotationDegrees(180-be.getBlockState().getValue(CatalysisBlock.FACING).toYRot()));pose.translate(-.5,0,-.5);

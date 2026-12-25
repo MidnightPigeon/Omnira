@@ -6,7 +6,8 @@
   "mixins": [
     "AbyssSableGravityMixin",
     "ForgeSableAssemblyMixin",
-    "ZeroMassSableMixin"
+    "ZeroMassSableMixin",
+    "ZeroMassSaveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

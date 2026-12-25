@@ -4,8 +4,8 @@
   "item": "omnira:crystallized_philosophers_stone",
   "recipes": true,
   "text": [
-    "A deeper understanding of the world lets you assemble this pinnacle of alchemy from Analysis Crystals.",
-    "Use the stone in place of an Analysis Crystal to convert materials into microcores and back, or to extract Dissociation Thread at the Analysis Artisan Table. It never wears out.",
+    "Craft a Crystallized Philosopher's Stone with an Analysis Crystal to replace the crystal with a fresh one. The stone stays in its slot.",
+    "The stone also replaces an Analysis Crystal in microcore conversions and can yield Dissociation Thread at the Analysis Artisan Table.",
     "Use the stone on a stone block to turn it into a Block of Raw Gold."
   ],
   "links": [

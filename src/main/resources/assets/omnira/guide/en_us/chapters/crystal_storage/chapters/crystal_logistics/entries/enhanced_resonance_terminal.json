@@ -4,8 +4,7 @@
   "title": "Enhanced Resonance Terminal",
   "recipes": true,
   "text": [
-    "Condense a Resonance Terminal at an Advanced Condensation Table to increase its link capacity. Existing links and ownership are retained.",
-    "Destroyed nodes automatically free their link positions."
+    "Upgrade a Resonance Terminal at an Advanced Condensation Table to hold six links. Existing links and ownership carry over."
   ],
   "links": [
     {

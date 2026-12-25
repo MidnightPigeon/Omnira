@@ -3,7 +3,7 @@
   "item": "omnira:resonance_terminal",
   "title": "Resonance Terminal",
   "text": [
-    "Obtained through the Resonance Ritual, a terminal binds nodes placed above containers. Select a link to open the container's own interface. Removed nodes are unbound automatically.",
+    "Sneak-use the terminal on a node to bind or unbind it. It holds four links. Use the terminal to open a linked container’s own interface. Only the owner can access it across dimensions. Removing a node frees its slot.",
     "A successful opening costs half your maximum mana, unaffected by reductions. Transfers cost nothing extra. Containers without an interface, such as Create basins, support tuned transfers but cannot be bound to a terminal.",
     "A terminal cannot bind the same complete container twice. If two bound resonant orbs successfully join one network, only the earlier link remains. Splitting the network does not restore it; bind again. Separate terminals may access the same container."
   ],

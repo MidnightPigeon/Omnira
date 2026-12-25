@@ -13,7 +13,8 @@ import java.util.UUID;
 /** Owns the remote chunk lease after the terminal menu has been replaced by trading. */
 public final class MarisaRemoteAccess implements AutoCloseable {
     private static final TicketType<UUID> TICKET=TicketType.create("omnira_marisa_remote",UUID::compareTo);
-    private final UUID ticket=UUID.randomUUID(),identity,terminalId;
+    private final UUID identity,terminalId;
+    private final com.mcmagic.omnira.travel.RemoteChunkLease lease=new com.mcmagic.omnira.travel.RemoteChunkLease(TICKET);
     private final ResonanceCoreBlockEntity core;
     private final ServerLevel level;
     private final Player player;
@@ -24,9 +25,10 @@ public final class MarisaRemoteAccess implements AutoCloseable {
         this.core=core;this.player=player;this.terminal=terminal;this.source=source;
         level=(ServerLevel)core.getLevel();identity=core.identity;
         terminalId=ResonanceTerminalItem.data(terminal).getUUID("Terminal");
-        level.getChunkSource().addRegionTicket(TICKET,new ChunkPos(core.getBlockPos()),2,ticket);
+        lease.follow(level,core.getBlockPos());
     }
     public boolean valid(){
+        if(closed||core.isRemoved()||!lease.follow(level,core.getBlockPos()))return false;
         if(closed||!player.isAlive()||player.isSpectator()||player.getInventory().getItem(source)!=terminal
                 ||!ResonanceTerminalItem.isTerminal(terminal)||core.isRemoved()
                 ||level.getBlockEntity(core.getBlockPos())!=core||!identity.equals(core.identity)
@@ -44,6 +46,6 @@ public final class MarisaRemoteAccess implements AutoCloseable {
     }
     @Override public void close(){
         if(closed)return;closed=true;
-        level.getChunkSource().removeRegionTicket(TICKET,new ChunkPos(core.getBlockPos()),2,ticket);
+        lease.close();
     }
 }

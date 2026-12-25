@@ -33,15 +33,29 @@ public final class FoldGateTransit {
         }
         return null;
     }
+    private static boolean notifyRiders(Entity root,String reason){
+        root.getSelfAndPassengers().forEach(member->{
+            if(member instanceof ServerPlayer player)com.mcmagic.omnira.travel.RecallTravel.message(player,reason);
+        });
+        return false;
+    }
     public static boolean transfer(FoldGateBlockEntity gate,Entity root,boolean stable){
         if(!(gate.getLevel() instanceof ServerLevel source))return false;
         ServerLevel destination;Vec3 arrival=null;float yaw=root.getYRot();
         if(stable){
             if(gate.peer==null)return false;
+            gate.preparePeer(true);
             var other=FoldGateBlockEntity.resolve(source.getServer(),gate.peer);
-            if(other==null)return false;
+            if(other==null){
+                var level=source.getServer().getLevel(gate.peer.dimension());
+                if(level==null)return notifyRiders(root,"dimension");
+                if(gate.peerIdentity!=null&&com.mcmagic.omnira.travel.TravelFrame.loading(level,gate.peerIdentity))
+                    return notifyRiders(root,"gate_loading");
+                return notifyRiders(root,"gate");
+            }
+            other.followPeer();
             if(!FoldGateBlock.stable(other.getBlockState())||!other.identity.equals(gate.peerIdentity)||!gate.identity.equals(other.peerIdentity)
-                    ||other.peer==null||!other.peer.equals(GlobalPos.of(source.dimension(),gate.getBlockPos()))){gate.unlink();return false;}
+                    ||other.peer==null||!other.peer.equals(GlobalPos.of(source.dimension(),gate.getBlockPos()))){gate.unlink();return notifyRiders(root,"gate");}
             destination=(ServerLevel)other.getLevel();var direction=other.getBlockState().getValue(FoldGateBlock.FACING);
             for(var side:new Direction[]{direction,direction.getOpposite()}){
                 arrival=landing(destination,root,other.getBlockPos().relative(side,2),1,2);if(arrival!=null)break;
@@ -60,17 +74,19 @@ public final class FoldGateTransit {
                 var origin=new BlockPos(x,Math.clamp(net.minecraft.util.Mth.floor(center.y),destination.getMinBuildHeight()+1,destination.getMaxBuildHeight()-3),z);
                 arrival=landing(destination,root,origin,0,destination.getHeight());
             }
-            if(arrival==null)return false;
+            if(arrival==null)return notifyRiders(root,"exit");
             for(var member:root.getSelfAndPassengers().toList())if(member instanceof ServerPlayer p&&!p.isCreative()&&!p.isSpectator()){
                 float damage=unstableDamage(p.getMaxHealth(),source.random.nextDouble());
                 com.mcmagic.omnira.combat.OmniraDamage.trueDamage(p,damage,p.damageSources().genericKill());
                 if(!p.isAlive())return false;
             }
         }
-        if(arrival==null)return false;
+        if(arrival==null)return notifyRiders(root,"exit");
         long now=source.getServer().overworld().getGameTime();
         root.getSelfAndPassengers().forEach(e->GameTimeCooldown.start(e, "OmniraFoldGateCooldown", now, 60));
-        return com.mcmagic.omnira.space.anchor.StabilityField.portalTravel(root,new DimensionTransition(destination,arrival,Vec3.ZERO,yaw,root.getXRot(),
-                DimensionTransition.PLACE_PORTAL_TICKET.then(e->e.fallDistance=0)))!=null;
+        var arrived=com.mcmagic.omnira.space.anchor.StabilityField.portalTravel(root,new DimensionTransition(destination,arrival,Vec3.ZERO,yaw,root.getXRot(),
+                DimensionTransition.PLACE_PORTAL_TICKET.then(e->e.fallDistance=0)));
+        if(arrived==null)return notifyRiders(root,"rejected");
+        return true;
     }
 }

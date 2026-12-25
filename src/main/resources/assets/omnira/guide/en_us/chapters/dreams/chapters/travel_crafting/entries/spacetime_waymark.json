@@ -3,10 +3,9 @@
   "item": "omnira:spacetime_waymark",
   "title": "Spacetime Waymark",
   "text": [
-    "Craft at a crafting table.",
-    "Alternatively, react 4 Spiritual Crystals with 1000 mB of Dilute Spacetime to obtain one waymark. No catalyst block is required.",
+    "Besides crafting a waymark, you can make one in a reactor with four Spiritual Crystals and 1,000 mB of Dilute Spacetime. No catalyst block is required.",
     "Placing or opening a waymark adds it to your Recall Crystal. Renaming it also updates the list. Natural waymarks receive a Lost Point name using the first available number.",
-    "Waymarks need two blocks of height and a safe landing area. Destroyed waymarks can no longer be used."
+    "A waymark needs two blocks of height and room to land nearby. It moves with its structure and stops working when removed."
   ],
   "recipes": true,
   "links": [

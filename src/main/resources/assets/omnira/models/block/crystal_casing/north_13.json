@@ -20,6 +20,7 @@
       ],
       "faces": {
         "north": {
+          "cullface": "north",
           "texture": "#glass",
           "uv": [
             0,

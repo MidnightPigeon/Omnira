@@ -20,7 +20,7 @@ public final class ManaStove extends CampfireBlock implements RearPulseConsumer 
         registerDefaultState(defaultBlockState().setValue(FLAME, 0));
     }
     public int minimumPulse() { return 1; }
-    public int maximumPulse() { return 256; }
+
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(FLAME);
@@ -36,7 +36,7 @@ public final class ManaStove extends CampfireBlock implements RearPulseConsumer 
     }
     private static void cook(Level level, BlockPos pos, BlockState state, CampfireBlockEntity fire) {
         var power = PulseNetworks.power(level, pos);
-        int flame = power.running() ? Math.clamp((int)Math.ceil(power.allocated() * 5 / 256), 1, 5) : 0;
+        int flame = power.running() ? 5 : 0;
         if (flame != state.getValue(FLAME) || !state.getValue(LIT))
             level.setBlock(pos, state.setValue(FLAME, flame).setValue(LIT, true), Block.UPDATE_CLIENTS);
         if (flame > 0) {

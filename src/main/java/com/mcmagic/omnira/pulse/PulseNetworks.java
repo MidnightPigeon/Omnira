@@ -11,7 +11,7 @@ import java.util.*;
 /** Loaded-only topology cache shared by all consumers; no per-machine world scan per tick. */
 public final class PulseNetworks {
     public record Power(boolean connected,boolean running,double allocated,double occupied) {
-        public double factor(int base){return running?Math.clamp(allocated/base,1,8):0;}
+
         public String reason(){return connected&&!running?"gui.omnira.pulse.insufficient":"";}
     }
     private record Key(ServerLevel level,BlockPos pos,int output) {
@@ -36,12 +36,18 @@ public final class PulseNetworks {
     private static PulseNetworks get(ServerLevel level){return SERVERS.computeIfAbsent(level.getServer(),PulseNetworks::new);}
     public static void clear(MinecraftServer server){SERVERS.remove(server);}
     public static List<PulseOrbEntity> relays(ServerLevel level){return get(level).orbs.stream().filter(o->o.getLevel()==level&&!o.isRemoved()).toList();}
-    public static boolean covered(ServerLevel level,BlockPos source,int output,BlockPos consumer){
-        var component=get(level).components.get(new Key(level,source,output));
-        var device=PulseDevices.consumer(level,consumer);
-        return component!=null&&device!=null&&component.index.containsKey(new Key(level,device.root(),device.output()));
+    private long topologyVersion;
+    public static long topologyVersion(ServerLevel level){return get(level).topologyVersion;}
+    /** Collect paid consumers once per source network, without looking up every shaft member. */
+    public static void collectConsumers(ServerLevel level,BlockPos source,int output,Set<BlockPos> paid){
+        var c=get(level).components.get(new Key(level,source,output));
+        if(c!=null)for(var located:c.devices){
+            if(located.key.level!=level||located.device.base()<=0||located.device.sockets().isEmpty())continue;
+            paid.add(located.device.root());
+            for(var socket:located.device.sockets())paid.add(socket.pos());
+        }
     }
-    /** Quote a consumer against the same graph, reclaiming dynamic extras but never machine minima. */
+    /** Quote a consumer against the same graph, preserving fixed machine demand. */
     public static int conversion(PulseOrbEntity orb,int output,int requested){
         if(!(orb.getLevel() instanceof ServerLevel level)||requested<=0)return 0;
         var networks=get(level);var root=new Key(level,orb.getBlockPos(),0);
@@ -233,27 +239,57 @@ public final class PulseNetworks {
         var key=new Key(level,entity.getBlockPos(),0);var component=get(level).components.get(key);
         return component==null?0:component.result.loss()[component.index.get(key)];
     }
-    private void register(PulseOrbEntity orb){if(orbs.add(orb)){components.clear();frequencyDirty=true;}}
+    private final Map<Key,Set<Component>> watchers=new HashMap<>();
+    private final Map<Frequency,Set<Component>> tuned=new HashMap<>();
+    private static <T> void removeIndex(Map<T,Set<Component>> index,T key,Component component){
+        var set=index.get(key);
+        if(set!=null&&set.remove(component)&&set.isEmpty())index.remove(key);
+    }
+    private void discard(Component c){
+        if(c==null)return;
+        for(var key:c.index.keySet())components.remove(key,c);
+        for(var key:c.watched)removeIndex(watchers,key,c);
+        for(var channel:c.hubs.keySet())removeIndex(tuned,channel.frequency,c);
+        topologyVersion++;
+    }
+    private void invalidate(Set<Component> affected){
+        if(affected!=null)for(var component:List.copyOf(affected))discard(component);
+    }
+    private void cache(Component c){
+        for(var key:c.index.keySet())if(key.output>=0)discard(components.get(key));
+        for(var key:c.index.keySet())if(key.output>=0)components.put(key,c);
+        for(var key:c.watched)watchers.computeIfAbsent(key,k->new HashSet<>()).add(c);
+        for(var channel:c.hubs.keySet())tuned.computeIfAbsent(channel.frequency,k->new HashSet<>()).add(c);
+        topologyVersion++;
+    }
+    private void register(PulseOrbEntity orb){if(orbs.add(orb))refreshOrb(orb);}
+    private void refreshOrb(PulseOrbEntity orb){
+        if(orb.resonant())frequencyDirty=true;
+        changed(orb.getLevel(),orb.getBlockPos());
+        if(orb.resonant()&&orb.hasFrequency())invalidate(tuned.get(new Frequency(orb)));
+    }
     public static void changed(net.minecraft.world.level.Level level,BlockPos pos){
-        if(!(level instanceof ServerLevel server))return;var networks=SERVERS.get(server.getServer());if(networks==null)return;
-        var affected=new HashSet<Component>();
-        for(var component:new HashSet<>(networks.components.values()))if(component.watched.contains(new Key(server,pos,0)))affected.add(component);
-        networks.components.values().removeIf(affected::contains);
+        if(!(level instanceof ServerLevel server))return;
+        var networks=SERVERS.get(server.getServer());
+        if(networks!=null)networks.invalidate(networks.watchers.get(new Key(server,pos,0)));
     }
     public static void orbChanged(PulseOrbEntity orb){
-        if(orb.getLevel() instanceof ServerLevel level){var networks=get(level);networks.register(orb);networks.frequencyDirty=true;networks.components.clear();}
+        if(orb.getLevel() instanceof ServerLevel level){var networks=get(level);networks.orbs.add(orb);networks.refreshOrb(orb);}
     }
     public static void removed(PulseOrbEntity orb){
-        if(orb.getLevel() instanceof ServerLevel level){var networks=SERVERS.get(level.getServer());if(networks!=null){networks.orbs.remove(orb);networks.frequencyDirty=true;networks.components.clear();}}
+        if(orb.getLevel() instanceof ServerLevel level){
+            var networks=SERVERS.get(level.getServer());
+            if(networks!=null){networks.orbs.remove(orb);networks.refreshOrb(orb);}
+        }
     }
     private Power read(Key key,PulseDevices.Device device){
         var component=components.get(key);
         if(component==null||component.topologyChanged()){
-            if(component!=null)components.values().removeIf(component::equals);
-            component=build(key,device);for(var member:component.index.keySet())components.put(member,component);
+            discard(component);
+            component=build(key,device);cache(component);
         }
         component.solve();int index=component.index.getOrDefault(key,-1);
-        if(!component.connected){if(device.base()>0)PulseOrder.get(server).disconnected(key.persistent());return new Power(false,false,0,0);}
+        if(!component.connected){if(device.maximum()>device.base())PulseOrder.get(server).disconnected(key.persistent());return new Power(false,false,0,0);}
         double amount=index<0?0:component.result.demand()[index];
         return new Power(true,component.result.running(),amount,amount);
     }
@@ -449,7 +485,7 @@ public final class PulseNetworks {
                 var entity=key.level.hasChunkAt(key.pos)?key.level.getBlockEntity(key.pos):null;
                 if(old[1]!=entity){
                     var i=index.get(key);
-                    if(key.level.hasChunkAt(key.pos)&&i!=null&&devices.get(i).device.base()>0&&state!=old[0])PulseOrder.get(server).disconnected(key.persistent());
+                    if(key.level.hasChunkAt(key.pos)&&i!=null&&devices.get(i).device.maximum()>devices.get(i).device.base()&&state!=old[0])PulseOrder.get(server).disconnected(key.persistent());
                     return true;
                 }
                 if(old[0]!=state&&!(state!=null&&state.is(PulseContent.WIRE.get())&&old[0] instanceof net.minecraft.world.level.block.state.BlockState previous&&previous.is(PulseContent.WIRE.get())))return true;
@@ -469,10 +505,10 @@ public final class PulseNetworks {
             for(var entry:imports.entrySet())entry.getValue().settle().accept(result.used()[index.get(entry.getKey())]);
         }
         ArrayList<PulseTransport.Node> nodes(){
-            var nodes=new ArrayList<PulseTransport.Node>();var order=PulseOrder.get(server);
+            var nodes=new ArrayList<PulseTransport.Node>();
             for(int i=0;i<devices.size();i++){
                 var located=devices.get(i);var d=located.device;
-                nodes.add(new PulseTransport.Node(d.supply().getAsDouble(),d.throughput(),d.base(),d.maximum(),d.base()>0?order.order(located.key.persistent()):0,source(located.key),lossyWires.contains(located.key)));
+                nodes.add(new PulseTransport.Node(d.supply().getAsDouble(),d.throughput(),d.base(),d.maximum(),d.maximum()>d.base()?PulseOrder.get(server).order(located.key.persistent()):0,source(located.key),lossyWires.contains(located.key)));
             }
             return nodes;
         }

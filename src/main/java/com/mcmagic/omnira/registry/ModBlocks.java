@@ -11,7 +11,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
-    public static final net.minecraft.resources.ResourceLocation RESONANCE_CORE_ID=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira","resonance_core");
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Omnira.MOD_ID);
     public static final DeferredBlock<Block> RAIN_SOAKED_SUITCASE=BLOCKS.register("rain_soaked_suitcase",()->
             new com.mcmagic.omnira.fate.SuitcaseBlock(BlockBehaviour.Properties.of().strength(.5F).sound(SoundType.WOOD).noOcclusion()));
@@ -94,7 +93,7 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().strength(3).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
     public static final DeferredBlock<Block> PURE_VESSEL=BLOCKS.register("pure_vessel",()->new com.mcmagic.omnira.block.PureVesselBlock(
             BlockBehaviour.Properties.of().strength(3).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
-    public static final DeferredBlock<Block> RESONANCE_CORE=BLOCKS.register("resonance_core",()->new com.mcmagic.omnira.block.ResonanceCoreBlock(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s->12)));
+    public static final DeferredBlock<Block> RESONANCE_CORE=BLOCKS.register("resonance_core",()->com.mcmagic.omnira.block.ResonanceCoreBlock.createForWorld(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.AMETHYST).noOcclusion().lightLevel(s->12)));
     public static final DeferredBlock<Block> ADVANCED_CONDENSATION_TABLE=BLOCKS.register("advanced_condensation_table",()->
             new com.mcmagic.omnira.block.AdvancedCondensationTableBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.AMETHYST).lightLevel(s->10).noOcclusion()));
     public static final DeferredBlock<Block> CRYSTAL_BALL=BLOCKS.register("crystal_ball",()->

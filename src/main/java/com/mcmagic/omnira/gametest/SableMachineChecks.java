@@ -78,6 +78,7 @@ final class SableMachineChecks {
             h.assertTrue(SpacetimePortState.pair(a,b),"Cannot pair physics fixture ports");
             if(kind.equals("fluid_ports"))((com.mcmagic.omnira.block.entity.LiquidCrystalBallBlockEntity)level.getBlockEntity(base.east(6))).tank.setFluid(
                     new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER,1000));
+            if(kind.equals("ports"))h.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK,aPort,Direction.DOWN).extractItem(0,1,true).is(Items.DIAMOND),"Grounded port cannot preview inventory");
             if(kind.equals("one_port"))positions=new HashSet<>(Set.of(base,base.above()));
         }
         var selected=positions;
@@ -129,6 +130,35 @@ final class SableMachineChecks {
                             h.assertTrue(handler!=null&&handler.extractItem(0,1,false).is(Items.DIAMOND),"Physical port cannot access remote inventory");
                         }
                     }
+                }
+                if(ports&&!kind.equals("one_port")&&net.neoforged.fml.ModList.get().isLoaded("simulated")){
+                    var ground=base.above(2);
+                    try{
+                        Class.forName("dev.simulated_team.simulated.util.SimAssemblyHelper")
+                            .getMethod("disassembleSubLevel",net.minecraft.world.level.Level.class,
+                                dev.ryanhcode.sable.sublevel.SubLevel.class,BlockPos.class,BlockPos.class,
+                                net.minecraft.world.level.block.Rotation.class,boolean.class)
+                            .invoke(null,level,ship,base.offset(delta),ground,net.minecraft.world.level.block.Rotation.NONE,false);
+                    }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+                    h.runAfterDelay(12,()->{
+                        var a=SpacetimePortState.at(level,firstPort.above(2));
+                        var b=SpacetimePortState.at(level,secondPort.above(2));
+                        h.assertTrue(a!=null&&b!=null&&a.other()==b&&b.other()==a,"Port links lost on disassembly: "+kind);
+                        if(kind.equals("ports")){
+                            var target=(Container)level.getBlockEntity(ground.east(6));
+                            target.setItem(0,new ItemStack(Items.EMERALD,2));
+                            var view=level.getCapability(Capabilities.ItemHandler.BLOCK,a.host.getBlockPos(),Direction.DOWN);
+                            h.assertTrue(view!=null&&view.extractItem(0,1,false).is(Items.EMERALD)&&target.getItem(0).getCount()==1,"Stale item endpoint after disassembly");
+                        }else if(kind.equals("fluid_ports")){
+                            var view=level.getCapability(Capabilities.FluidHandler.BLOCK,a.host.getBlockPos(),Direction.DOWN);
+                            h.assertTrue(view!=null&&view.drain(1000,net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).getAmount()==1000,"Fluid transfer lost on disassembly");
+                        }else{
+                            var shaft=(com.simibubi.create.content.kinetics.base.KineticBlockEntity)level.getBlockEntity(ground.east(6));
+                            h.assertTrue(Math.abs(shaft.getSpeed())==16,"Shaft link lost on disassembly");
+                        }
+                        h.succeed();
+                    });
+                    return;
                 }
             }h.succeed();
         });

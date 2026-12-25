@@ -71,7 +71,10 @@ public class FoldGateBlock extends BaseEntityBlock {
     @Override public BlockEntity newBlockEntity(BlockPos p,BlockState s){return s.getValue(HALF)==DoubleBlockHalf.LOWER?new FoldGateBlockEntity(p,s):null;}
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l,BlockState s,BlockEntityType<T> t){return t==ModBlockEntityTypes.FOLD_GATE.get()?(a,b,c,e)->((FoldGateBlockEntity)e).tick():null;}
     @Override protected void onRemove(BlockState s,Level l,BlockPos p,BlockState next,boolean moving){
-        if(s.getBlock()!=next.getBlock()&&l.getBlockEntity(p) instanceof FoldGateBlockEntity gate)gate.unlink();
+        if(s.getBlock()!=next.getBlock()&&l.getBlockEntity(p) instanceof FoldGateBlockEntity gate){
+            gate.unlink();
+            if(l instanceof net.minecraft.server.level.ServerLevel server)com.mcmagic.omnira.travel.TravelFrame.forget(server,gate.identity);
+        }
         if(!l.isClientSide&&!(next.getBlock() instanceof FoldGateBlock)&&s.getValue(HALF)==DoubleBlockHalf.UPPER&&l.getBlockState(p.below()).is(this))l.destroyBlock(p.below(),!moving);
         super.onRemove(s,l,p,next,moving);
     }

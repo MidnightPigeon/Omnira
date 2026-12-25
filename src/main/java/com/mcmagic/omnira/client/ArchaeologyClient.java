@@ -82,7 +82,7 @@ public final class ArchaeologyClient {
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){
         event.registerEntityRenderer(ArchaeologyContent.BLINDFISH.get(),com.mcmagic.omnira.client.renderer.ChronalBlindfishRenderer::new);
         event.registerEntityRenderer(ArchaeologyContent.SEAT.get(),net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerBlockEntityRenderer(ArchaeologyContent.DRILL_ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<HyperDrillBlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(event,ArchaeologyContent.DRILL_ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<HyperDrillBlockEntity>(){
             @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(HyperDrillBlockEntity be){return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(2);}
             @Override public void render(HyperDrillBlockEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
             idleRig(pose,buffers,light,overlay,be.charge(),time());

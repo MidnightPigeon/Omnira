@@ -12,10 +12,13 @@ import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.*;
 
-public final class ResonanceCoreBlock extends BaseEntityBlock {
+public class ResonanceCoreBlock extends BaseEntityBlock {
     public static final IntegerProperty MODE=IntegerProperty.create("mode",0,7);
     public static final MapCodec<ResonanceCoreBlock> CODEC=simpleCodec(ResonanceCoreBlock::new);
     private static final net.minecraft.core.particles.DustParticleOptions[] MOTES=new net.minecraft.core.particles.DustParticleOptions[MODE.getPossibleValues().size()];
+    public static ResonanceCoreBlock createForWorld(Properties p){
+        return net.neoforged.fml.ModList.get().isLoaded("sable")?com.mcmagic.omnira.compat.SableTravelBlocks.node(p):new ResonanceCoreBlock(p);
+    }
     public ResonanceCoreBlock(Properties properties){super(properties);registerDefaultState(stateDefinition.any().setValue(MODE,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return CODEC;}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(MODE);}
@@ -28,6 +31,9 @@ public final class ResonanceCoreBlock extends BaseEntityBlock {
         if(!state.is(replacement.getBlock())&&level instanceof net.minecraft.server.level.ServerLevel server
                 &&level.getBlockEntity(pos) instanceof ResonanceCoreBlockEntity core&&core.terminal!=null)
             com.mcmagic.omnira.item.ResonanceLinks.get(server).destroyed(core.identity);
+        if(!state.is(replacement.getBlock())&&level instanceof net.minecraft.server.level.ServerLevel server
+                &&level.getBlockEntity(pos) instanceof ResonanceCoreBlockEntity removed)
+            com.mcmagic.omnira.travel.TravelFrame.forget(server,removed.identity);
         super.onRemove(state,level,pos,replacement,moving);
     }
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack) {
@@ -58,6 +64,7 @@ public final class ResonanceCoreBlock extends BaseEntityBlock {
         };
     }
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random) {
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(level,pos))return;
         int color=switch(state.getValue(MODE)){case 1->0xF5A4B9;case 2->0xA2EDBB;case 3->0x7BBFFF;case 4->0xFFE58A;case 5->0x16151E;case 6,7->0xACB0B5;default->0xC099F1;};
         int mode=state.getValue(MODE);var dust=MOTES[mode];
         if(dust==null)MOTES[mode]=dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f((color>>16&255)/255F,(color>>8&255)/255F,(color&255)/255F),.65F);

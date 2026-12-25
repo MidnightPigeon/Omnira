@@ -59,7 +59,7 @@ public final class TuningRodItem extends Item {
             var t=data(rod);
             if(t.hasUUID("Identity")&&t.getString("Dimension").equals(level.dimension().location().toString())){
                 var firstPos=BlockPos.of(t.getLong("Node"));
-                if(firstPos.distSqr(pos)<=32*32&&level.hasChunkAt(firstPos)&&level.getBlockEntity(firstPos) instanceof ResonanceCoreBlockEntity first
+                if(com.mcmagic.omnira.travel.TravelFrame.within(level,firstPos,pos,32)&&level.hasChunkAt(firstPos)&&level.getBlockEntity(firstPos) instanceof ResonanceCoreBlockEntity first
                     &&first.identity.equals(t.getUUID("Identity"))&&!firstPos.equals(pos)
                     &&level.mayInteract(player,firstPos)&&level.mayInteract(player,firstPos.below())){
                     if(!NodeTransport.pair(first,node)){

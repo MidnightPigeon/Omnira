@@ -41,7 +41,7 @@ public class CrystalCasingBlock extends TransparentBlock {
         return state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side),casing(neighbor));
     }
     @Override protected boolean skipRendering(BlockState state,BlockState adjacent,Direction side) {
-        return casing(adjacent);
+        return casing(adjacent)||adjacent.getBlock() instanceof com.mcmagic.omnira.block.CrystalGlassBlock;
     }
     public static CrystalCasingBlock create(Properties properties){
         return net.neoforged.fml.ModList.get().isLoaded("create")

@@ -13,7 +13,6 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 @EventBusSubscriber(modid="omnira")
 public final class PhaseNetworks {
     public static final int PERIOD=200;
-    public static final int TRANSITION_TICKS=80;
     private static final Map<ServerLevel,Visit> VISITS=new WeakHashMap<>();
     private static final Map<ServerLevel,Map<BlockPos,Component>> COMPONENTS=new WeakHashMap<>();
     private static final Map<ServerLevel,Map<Component,List<BlockPos>>> CONTROLS=new WeakHashMap<>();

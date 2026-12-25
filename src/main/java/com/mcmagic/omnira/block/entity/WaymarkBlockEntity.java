@@ -19,7 +19,10 @@ public final class WaymarkBlockEntity extends BlockEntity {
     public UUID id() {return id;}
     public String name() {return name;}
     public WaymarkDirectory.Entry entry() {return new WaymarkDirectory.Entry(id,level.dimension().location(),worldPosition,name,level instanceof ServerLevel server ? WaymarkDirectory.biomeAt(server,worldPosition) : null,lostNumber);}
-    public void register() {if(level instanceof ServerLevel server) WaymarkDirectory.get(server).put(entry());}
+    public void register() {if(level instanceof ServerLevel server) {
+        WaymarkDirectory.get(server).put(entry());
+        com.mcmagic.omnira.travel.TravelFrame.trackMark(server,id,worldPosition);
+    }}
     public void placedByPlayer() {unclaimed=false;setChanged();}
     public void discover(net.minecraft.server.level.ServerPlayer player) {
         if(level instanceof ServerLevel server) {

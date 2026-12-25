@@ -39,20 +39,20 @@ final class PulseDevices {
             var pool=ReactionPoolBlock.controller(level,pos);if(pool==null)return null;
             var root=pool.getBlockPos();var sockets=new ArrayList<Socket>();
             for(int p:new int[]{3,5})sockets.add(new Socket(root.offset(ReactionPoolBlock.offset(facing,p)),ReactionPoolBlock.outward(facing,p)));
-            return new Device(root,0,sockets,()->0,0,1024,8192);
+            return new Device(root,0,sockets,()->0,0,1024,1024);
         }
         if (state.getBlock() instanceof RearPulseConsumer inlet) {
             var face = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
-            return side == face ? new Device(pos, 0, List.of(new Socket(pos, face)), () -> 0, 0, inlet.minimumPulse(), inlet.maximumPulse()) : null;
+            return side == face ? new Device(pos, 0, List.of(new Socket(pos, face)), () -> 0, 0, inlet.minimumPulse(), inlet.minimumPulse()) : null;
         }
         if(be instanceof AssemblyAccess){
             var face=state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();if(side!=face)return null;
-            return new Device(pos,0,List.of(new Socket(pos,face)),()->0,0,256,2048);
+            return new Device(pos,0,List.of(new Socket(pos,face)),()->0,0,256,256);
         }
         if(state.getBlock() instanceof CrystalWorkstationBlock block&&block.shaft(state,side)){
             var work=CrystalWorkstations.work(be);if(work==null)return null;
             var sockets=new ArrayList<Socket>();for(var face:Direction.Plane.HORIZONTAL)if(block.shaft(state,face))sockets.add(new Socket(pos,face));
-            return new Device(pos,0,sockets,()->0,0,256,work.kind()==CrystalWorkstations.Kind.ANVIL?2048:256);
+            return new Device(pos,0,sockets,()->0,0,256,256);
         }
         var orb=PulseOrbEntity.from(be);if(orb!=null)return new Device(pos,0,Arrays.stream(Direction.values()).map(face->new Socket(pos,face)).toList(),()->0,orb.capacity(),0,0);
         return null;

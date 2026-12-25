@@ -99,7 +99,7 @@ public final class ReactionPoolBlockEntity extends BlockEntity implements MenuPr
     public final IFluidHandler fluidOutput=new FluidPort(true,true);
     public final IItemHandler itemInput=new ItemPort(false),itemOutput=new ItemPort(true);
     public final com.mcmagic.omnira.energy.ContinuousEnergyInput energyInput=new com.mcmagic.omnira.energy.ContinuousEnergyInput(
-            1024,8192,()->level==null?0:level.getGameTime(),
+            1024,1024,()->level==null?0:level.getGameTime(),
             ()->level!=null&&!level.isClientSide&&!com.mcmagic.omnira.pulse.PulseNetworks.power(level,worldPosition).connected()&&mechanicalPower()<1);
     private final com.mcmagic.omnira.energy.EnergyInputFaces energyFaces=new com.mcmagic.omnira.energy.EnergyInputFaces(energyInput,()->level==null?0:level.getGameTime());
     public IEnergyStorage energyPort(Direction face){return energyFaces.port(face);}
@@ -202,7 +202,7 @@ public final class ReactionPoolBlockEntity extends BlockEntity implements MenuPr
         boolean previousPulse=pool.pulsePowered,previousConnection=pool.pulseConnected;
         pool.pulseConnected=pulse.connected();pool.pulsePowered=pulse.connected()&&pulse.running();
         double mechanical=pool.pulseConnected?0:pool.mechanicalPower(),electric=pool.pulseConnected||mechanical>=1?0:pool.electricalEfficiency();
-        double next=pool.complete()?(pool.pulseConnected?pulse.factor(1024):Math.max(mechanical,electric)):0;
+        double next=pool.complete()?(pool.pulseConnected?(pulse.running()?1:0):Math.max(mechanical,electric)):0;
         if(next<1)next=0;
         boolean electrical=next>=1&&electric>mechanical;
         int inputFaces=pool.pulsePowered?com.mcmagic.omnira.pulse.PulseNetworks.inputFaces(level,pos):electrical?pool.energyFaces.mask():0;
@@ -277,7 +277,7 @@ public final class ReactionPoolBlockEntity extends BlockEntity implements MenuPr
         }
     }
     private double mechanicalPower(){
-        if(net.neoforged.fml.ModList.get().isLoaded("create"))return Math.min(8,com.mcmagic.omnira.compat.CreateReactionPool.power(this));
+        if(net.neoforged.fml.ModList.get().isLoaded("create"))return Math.min(1,com.mcmagic.omnira.compat.CreateReactionPool.power(this));
         return 0;
     }
     private boolean allowed(OrbUpgradeItem.Kind kind,ItemStack item,FluidStack fluid){

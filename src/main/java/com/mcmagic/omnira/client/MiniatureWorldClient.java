@@ -29,7 +29,7 @@ public final class MiniatureWorldClient {
     private static final Map<String,Map<ResourceLocation,List<Quad>>> MESHES=meshes();
     private static final Map<WorldDevelopmentRecipe.Material,List<ItemStack>> EXAMPLES=new HashMap<>();
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(MiniatureWorldContent.ENTITY.get(),context->new BlockEntityRenderer<MiniatureWorldBlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(event,MiniatureWorldContent.ENTITY.get(),context->new BlockEntityRenderer<MiniatureWorldBlockEntity>(){
             @Override public void render(MiniatureWorldBlockEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                 if(be.getLevel()!=null)draw(be,be.stage(),be.getLevel().getGameTime()+partial,pose,buffers,light,overlay);
             }

@@ -51,6 +51,7 @@ public final class CrystalBallBlock extends BaseEntityBlock {
     }
     @Override protected RenderShape getRenderShape(BlockState state) {return RenderShape.ENTITYBLOCK_ANIMATED;}
     @Override public void animateTick(BlockState state,Level level,BlockPos pos,net.minecraft.util.RandomSource random){
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(level,pos))return;
         if(!(level.getBlockEntity(pos) instanceof CrystalBallBlockEntity ball)||!ball.resonant()||ball.networkStatus==0)return;
         int color=switch(ball.networkStatus){case 1->0x80E9A3;case 2->0x69B8FF;default->0xF07285;};
         var dust=new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f((color>>16&255)/255F,(color>>8&255)/255F,(color&255)/255F),.65F);

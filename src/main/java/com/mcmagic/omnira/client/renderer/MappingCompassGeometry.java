@@ -42,13 +42,5 @@ public final class MappingCompassGeometry {
         cube(mesh,.5F,.5F,.60F,.045F,0xFFFFFF,.9F);return List.copyOf(mesh);
     }
     public static float idleAngle(double time){return (float)(Math.sin(time*.018)*18+Math.sin(time*.043)*5);}
-    public static void main(String[] args){
-        double angle=Math.toRadians(args.length==0?0:Double.parseDouble(args[0]));
-        for(var part:List.of(PLATE,NEEDLE))for(var q:part){
-            var points=q.xyz().clone();
-            if(part==NEEDLE)for(int i=0;i<points.length;i+=3){double x=points[i]-.5,y=points[i+1]-.5;points[i]=(float)(.5+x*Math.cos(angle)-y*Math.sin(angle));points[i+1]=(float)(.5+x*Math.sin(angle)+y*Math.cos(angle));}
-            System.out.println("["+q.color()+","+q.alpha()+","+Arrays.toString(points)+"]");
-        }
-    }
     private MappingCompassGeometry(){}
 }

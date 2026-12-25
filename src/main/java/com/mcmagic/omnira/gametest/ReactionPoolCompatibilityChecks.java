@@ -21,13 +21,13 @@ final class ReactionPoolCompatibilityChecks {
             motor.generatedSpeed.setValue(16);motors.add(motor);ports.add((com.mcmagic.omnira.compat.CreateReactionPool.Port)h.getLevel().getBlockEntity(port));
         }
         int[][] rpm={{16,16},{32,16},{8,32},{16,-32},{128,128},{256,256},{0,16}};
-        double[] factors={1,1.5,1,1.5,8,8,0};
+        double[] factors={1,1,1,1,1,1,0};
         for(int i=0;i<rpm.length;i++){
             final int stage=i;
             h.runAfterDelay(30*(i+1),()->{
                 double sum=0;
                 for(int side=0;side<2;side++){
-                    var port=ports.get(side);float expected=Math.abs(rpm[stage][side])>=16?Math.abs(rpm[stage][side])*32:0;
+                    var port=ports.get(side);float expected=Math.abs(rpm[stage][side])<16?0:Math.abs(rpm[stage][1-side])>=16?512:Math.min(1024,Math.abs(rpm[stage][side])*32);
                     h.assertTrue((expected==0||port.hasNetwork())&&!port.isOverStressed(),"Independent motor lost its network");
                     float actual=port.hasNetwork()?port.getOrCreateNetwork().getActualStressOf(port):0;
                     h.assertTrue(Math.abs(actual-expected)<.01,"Per-side SU mismatch at stage "+stage+"/"+side);
@@ -87,7 +87,7 @@ final class ReactionPoolCompatibilityChecks {
         }
         h.runAfterDelay(35,()->{
             for(var port:ports)h.assertTrue(port.hasNetwork()&&!port.isOverStressed()&&Math.abs(port.getSpeed())==16,"Remote engine failed");
-            h.assertTrue(Math.abs(com.mcmagic.omnira.compat.CreateReactionPool.power(pool)-1)<.01&&pool.efficiency()==2,"Per-side external load and native acceleration diverged");
+            h.assertTrue(Math.abs(com.mcmagic.omnira.compat.CreateReactionPool.power(pool)-1)<.01&&pool.efficiency()==1,"Per-side external load and native acceleration diverged");
             h.assertTrue(pool.fluids.total()<10000&&pool.items.getStackInSlot(0).getCount()<32,"Powered pool did not push both outputs into void orbs");
             var saved=ports.get(0).saveWithFullMetadata(l.registryAccess());
             var restored=new com.mcmagic.omnira.compat.CreateReactionPool.Port(ports.get(0).getBlockPos(),ports.get(0).getBlockState());
@@ -100,12 +100,12 @@ final class ReactionPoolCompatibilityChecks {
             var left=ports.get(0);var right=ports.get(1);
             h.assertTrue(!left.isOverStressed()&&!right.isOverStressed(),"Reconnect left pool overloaded");
             var net=left.getOrCreateNetwork();
-            // Each side consumes its own RPM-scaled share, even on separate remote networks.
+            // Each side consumes half of the fixed demand, even on separate remote networks.
             left.setSpeed(32);left.tick();
             h.assertTrue(net.calculateStress()<=net.calculateCapacity()&&!left.isOverStressed(),"Speed change retained old stress coefficient");
-            h.assertTrue(Math.abs(net.getActualStressOf(left)-1024)<.01&&Math.abs(right.getOrCreateNetwork().getActualStressOf(right)-512)<.01,"RPM-scaled occupancy changed the other side");
+            h.assertTrue(Math.abs(net.getActualStressOf(left)-512)<.01&&Math.abs(right.getOrCreateNetwork().getActualStressOf(right)-512)<.01,"Dual inlet exceeded fixed demand");
             left.setSpeed(64);left.tick();
-            h.assertTrue(left.isOverStressed(),"Insufficient network capacity did not overstress the faster input");
+            h.assertTrue(!left.isOverStressed()&&Math.abs(net.getActualStressOf(left)-512)<.01,"Faster input raised fixed demand");
             left.setSpeed(16);left.tick();
             // Create retains unloaded members' stress until they return. Reserve their share.
             var unloaded=(com.simibubi.create.content.kinetics.base.KineticBlockEntity)peers.get(0).host;

@@ -33,7 +33,10 @@ public final class StabilityField extends SavedData {
         return permittedTravel(root,action);
     }
     public static Entity portalTravel(Entity root,net.minecraft.world.level.portal.DimensionTransition transition){
-        return portalTravel(root,()->root.changeDimension(transition));
+        Entity arrived=portalTravel(root,()->root.changeDimension(transition));
+        if(arrived!=null && transition.speed().lengthSqr()==0)
+            com.mcmagic.omnira.travel.TravelFrame.detach(arrived);
+        return arrived;
     }
     public static <T> T portalTravel(Entity root,java.util.function.Supplier<T> action){
         return permittedTravel(root,action);

@@ -114,6 +114,13 @@ public final class CrystalBallRenderer implements BlockEntityRenderer<CrystalBal
         pose.translate(0,-.5,0);
         pose.mulPose(Axis.YP.rotationDegrees(180-ball.getBlockState().getValue(com.mcmagic.omnira.block.CrystalBallBlock.FACING).toYRot()));
         pose.translate(-.5,0,-.5);
+        if(com.mcmagic.omnira.client.StructureRendering.reduced(ball)){
+            base(ball,pose,buffers,light,overlay);
+            pose.translate(0,.125,0);
+            draw("shell",pose,buffers,light,overlay);
+            pose.popPose();
+            return;
+        }
         var viewer=Minecraft.getInstance().player;
         if(viewer!=null && viewer.containerMenu instanceof com.mcmagic.omnira.menu.CrystalBallMenu menu
                 && menu.ball.lootrPersonalView && menu.ball.getLevel()==ball.getLevel() && menu.ball.getBlockPos().equals(ball.getBlockPos()))

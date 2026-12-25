@@ -42,6 +42,7 @@ public final class WorldGlassBuffers {
 
     @SubscribeEvent public static void stage(RenderLevelStageEvent event){
         if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_SKY){
+            com.mcmagic.omnira.client.StructureRendering.beginFrame();
             CrystalInteriorMotes.beginFrame();
             // Never replay camera-relative vertices left by an aborted frame.
             if(pending)reset();

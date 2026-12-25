@@ -22,7 +22,6 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     public boolean electrical,mechanical;
     public boolean pulsePowered,pulseConnected;
     public int inputFaces;
-    private double pulseProgress;
     public String rename;
     public final java.util.Set<String> removedEnchantments=new java.util.HashSet<>();
     private ItemStack previous0=ItemStack.EMPTY,previous1=ItemStack.EMPTY;
@@ -56,7 +55,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,Direction face){return slot!=2&&canPlaceItem(slot,stack);}
     @Override public boolean canTakeItemThroughFace(int slot,ItemStack stack,Direction face){return slot==2;}
     public final com.mcmagic.omnira.energy.ContinuousEnergyInput energyInput=new com.mcmagic.omnira.energy.ContinuousEnergyInput(
-            256,kind()==CrystalWorkstations.Kind.ANVIL?2048:256,()->level==null?0:level.getGameTime(),
+            256,256,()->level==null?0:level.getGameTime(),
             ()->level!=null&&!level.isClientSide&&infused()&&kind()!=CrystalWorkstations.Kind.GRINDSTONE&&!mechanical&&!com.mcmagic.omnira.pulse.PulseNetworks.power(level,worldPosition).connected());
     private final com.mcmagic.omnira.energy.EnergyInputFaces energyFaces=new com.mcmagic.omnira.energy.EnergyInputFaces(energyInput,()->level==null?0:level.getGameTime());
     public net.neoforged.neoforge.energy.IEnergyStorage energyPort(Direction side){
@@ -68,7 +67,6 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     public void tick(boolean rotating,float speed){
         if(level==null||level.isClientSide)return;
         int oldProgress=progress,oldDuration=duration,oldBurn=burn,oldBurnTotal=burnTotal,oldEnergy=energy,oldRemainder=energyRemainder;
-        double oldFraction=pulseProgress;
         ticking=true;
         try{
             ticks++;refreshInputs();
@@ -85,8 +83,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
                     var result=recipe();duration=Math.max(0,result.levels())*400;
                     if(!result.stack().isEmpty()&&duration>0){
                         if(ticks%8==0)WorkstationEffects.processing(this);
-                        pulseProgress+=pulsePowered?pulse.factor(256):electrical?energyInput.factor():Math.min(8,Math.abs(speed)/16.0);int work=(int)Math.floor(pulseProgress+1e-7);pulseProgress-=work;
-                        progress+=work;if(progress>=duration){pulseProgress=0;finish(null,true);}
+                        if(++progress>=duration)finish(null,true);
                     }
                 }
             }else if(infused()&&ticks%100==0){
@@ -95,7 +92,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
             }
             // Live menu counters and disk saves must not wait for a world-render update.
             boolean changed=oldProgress!=progress||oldDuration!=duration||oldBurn!=burn||oldBurnTotal!=burnTotal
-                    ||oldEnergy!=energy||oldRemainder!=energyRemainder||oldFraction!=pulseProgress;
+                    ||oldEnergy!=energy||oldRemainder!=energyRemainder;
             boolean visible=before!=electrical||wasMechanical!=mechanical||oldPulse!=pulsePowered||oldConnection!=pulseConnected
                     ||oldRpm!=rpm||oldFaces!=inputFaces||(oldBurn>0)!=(burn>0)||(oldProgress>0)!=(progress>0);
             if(visible||(changed&&ticks%20==0))setChanged();
@@ -106,10 +103,12 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
         }
     }
     private void repairAnvil(){
+        var center=com.mcmagic.omnira.travel.TravelFrame.world(level,worldPosition.getCenter());
+        if(center==null)return;
         double before=repairMana;
         double remaining=Math.min(10,200-repairMana);
         for(var player:level.players()){
-            if(!player.isAlive()||player.isSpectator()||player.distanceToSqr(Vec3.atCenterOf(worldPosition))>25)continue;
+            if(!player.isAlive()||player.isSpectator()||player.distanceToSqr(center)>25)continue;
             var mana=player.getData(ModAttachments.MANA);double take=Math.min(remaining,mana.current());
             if(take<=0)continue;
             player.setData(ModAttachments.MANA,mana.spend(take));repairMana+=take;remaining-=take;WorkstationEffects.absorbing(this,player);
@@ -120,11 +119,11 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     }
     private void refreshInputs(){
         if(!ItemStack.matches(previous0,getItem(0))||!ItemStack.matches(previous1,getItem(1))){
-            if(kind()!=CrystalWorkstations.Kind.FURNACE||!ItemStack.isSameItemSameComponents(previous0,getItem(0))){progress=0;pulseProgress=0;}
+            if(kind()!=CrystalWorkstations.Kind.FURNACE||!ItemStack.isSameItemSameComponents(previous0,getItem(0))){progress=0;}
             previous0=getItem(0).copy();previous1=getItem(1).copy();cached=null;removedEnchantments.clear();
         }
     }
-    public void changedSelection(){cached=null;progress=0;pulseProgress=0;setChanged();}
+    public void changedSelection(){cached=null;progress=0;setChanged();}
     public WorkstationRecipes.Result recipe(){
         refreshInputs();
         if(cached==null)cached=WorkstationRecipes.calculate(this,net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft((ServerLevel)level));
@@ -166,7 +165,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
                 setItem(0,r.grinder().getSlot(0).getItem().copy());setItem(1,r.grinder().getSlot(1).getItem().copy());
             }
         }
-        setItem(2,r.stack().copy());progress=0;pulseProgress=0;rename=null;cached=null;removedEnchantments.clear();setChanged();
+        setItem(2,r.stack().copy());progress=0;rename=null;cached=null;removedEnchantments.clear();setChanged();
         com.mcmagic.omnira.progression.BranchProgress.processed(this);
     }
     private void smelt(){
@@ -223,7 +222,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     public void readWork(CompoundTag t,HolderLookup.Provider r){loadAdditional(t,r);}
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider r){var t=new CompoundTag();saveAdditional(t,r);return t;}
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
-        t.putBoolean("PulsePowered",pulsePowered);t.putBoolean("PulseConnected",pulseConnected);t.putDouble("PulseProgress",pulseProgress);t.putInt("InputFaces",inputFaces);
+        t.putBoolean("PulsePowered",pulsePowered);t.putBoolean("PulseConnected",pulseConnected);t.putInt("InputFaces",inputFaces);
         super.saveAdditional(t,r);t.putInt("Durability",durability);t.putDouble("RepairMana",repairMana);t.putInt("Progress",progress);t.putInt("Duration",duration);
         t.putInt("Burn",burn);t.putInt("BurnTotal",burnTotal);t.putInt("Energy",energy);t.putInt("EnergyRemainder",energyRemainder);
         t.putFloat("Rpm",rpm);t.putBoolean("Electrical",electrical);t.putBoolean("Mechanical",mechanical);t.putFloat("Experience",experience);if(rename!=null)t.putString("Rename",rename);
@@ -231,7 +230,7 @@ public final class CrystalWorkstationEntity extends CrystalProcessingTableBlockE
     }
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         energyInput.reset();
-        pulsePowered=t.getBoolean("PulsePowered");pulseConnected=t.getBoolean("PulseConnected");pulseProgress=Math.clamp(t.getDouble("PulseProgress"),0,.999999);inputFaces=t.getInt("InputFaces")&63;
+        pulsePowered=t.getBoolean("PulsePowered");pulseConnected=t.getBoolean("PulseConnected");inputFaces=t.getInt("InputFaces")&63;
         super.loadAdditional(t,r);durability=t.contains("Durability")?Math.clamp(t.getInt("Durability"),0,16):16;repairMana=Math.clamp(t.getDouble("RepairMana"),0,199.999);
         progress=Math.max(0,t.getInt("Progress"));duration=Math.max(0,t.getInt("Duration"));burn=Math.max(0,t.getInt("Burn"));burnTotal=Math.max(0,t.getInt("BurnTotal"));
         energy=Math.clamp(t.getInt("Energy"),0,5120);energyRemainder=Math.clamp(t.getInt("EnergyRemainder"),0,19);rpm=t.getFloat("Rpm");electrical=t.getBoolean("Electrical");mechanical=t.getBoolean("Mechanical");

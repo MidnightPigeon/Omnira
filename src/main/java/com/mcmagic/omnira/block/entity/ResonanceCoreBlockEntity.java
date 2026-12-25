@@ -18,6 +18,18 @@ public final class ResonanceCoreBlockEntity extends BlockEntity {
     public void retainDelivery(net.neoforged.neoforge.fluids.FluidStack fluid){pendingDelivery=fluid;setChanged();}
     public long selectedUntil;
     private boolean relocated;
+    public boolean movingWithStructure;
+    public void followPeer(){
+        if(peer==null||!(level instanceof net.minecraft.server.level.ServerLevel server))return;
+        var current=com.mcmagic.omnira.item.ResonanceLinks.get(server).current(peerIdentity,peer);
+        if(!current.equals(peer)){peer=current;setChanged();}
+    }
+    @Override public void onLoad(){
+        super.onLoad();
+        if(level instanceof net.minecraft.server.level.ServerLevel server&&com.mcmagic.omnira.travel.TravelFrame.plot(server,worldPosition))
+            com.mcmagic.omnira.travel.TravelFrame.trackMark(server,identity,worldPosition);
+        followPeer();
+    }
     public ResonanceCoreBlockEntity(BlockPos pos,BlockState state){super(ModBlockEntityTypes.RESONANCE_CORE.get(),pos,state);}
     public IItemHandler items() {
         if(level==null || !level.hasChunkAt(worldPosition.below()) || com.mcmagic.omnira.compat.LootrOrbs.blocksAutomation(level.getBlockEntity(worldPosition.below())))return null;
@@ -109,6 +121,7 @@ public final class ResonanceCoreBlockEntity extends BlockEntity {
                 &&com.mcmagic.omnira.item.ResonanceLinks.get(server).consumeRemovedBinding(identity,terminal)){
             terminal=null;setChanged();
         }
+        followPeer();
         if(peer!=null&&(relocated||level.hasChunkAt(peer))&&(!level.hasChunkAt(peer)||!(level.getBlockEntity(peer) instanceof ResonanceCoreBlockEntity other)
                 ||!peerIdentity.equals(other.identity)||!identity.equals(other.peerIdentity)||!worldPosition.equals(other.peer))){
             peer=null;peerIdentity=null;setChanged();
@@ -120,6 +133,7 @@ public final class ResonanceCoreBlockEntity extends BlockEntity {
     }
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries) {
         super.saveAdditional(tag,registries);tag.putUUID("Identity",identity);tag.putLong("NodeAnchor",worldPosition.asLong());
+        if(movingWithStructure)tag.putBoolean("SableMove",true);
         com.mcmagic.omnira.storage.FluidDelivery.write(tag,registries,pendingDelivery);
         if(owner!=null)tag.putUUID("Owner",owner);if(terminal!=null)tag.putUUID("Terminal",terminal);
         if(peer!=null&&peerIdentity!=null){tag.putLong("Peer",peer.asLong());tag.putUUID("PeerIdentity",peerIdentity);tag.putBoolean("Output",output);}
@@ -131,7 +145,7 @@ public final class ResonanceCoreBlockEntity extends BlockEntity {
         owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;terminal=tag.hasUUID("Terminal")?tag.getUUID("Terminal"):null;
         peer=tag.hasUUID("PeerIdentity")?BlockPos.of(tag.getLong("Peer")):null;
         peerIdentity=tag.hasUUID("PeerIdentity")?tag.getUUID("PeerIdentity"):null;output=tag.getBoolean("Output");
-        relocated=tag.contains("NodeAnchor")&&!worldPosition.equals(BlockPos.of(tag.getLong("NodeAnchor")));
+        relocated=!tag.getBoolean("SableMove")&&tag.contains("NodeAnchor")&&!worldPosition.equals(BlockPos.of(tag.getLong("NodeAnchor")));
         if(relocated){
             if(peer!=null)peer=peer.offset(worldPosition.subtract(BlockPos.of(tag.getLong("NodeAnchor"))));
             terminal=null;selectedUntil=0;

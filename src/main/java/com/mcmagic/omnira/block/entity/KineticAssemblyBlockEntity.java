@@ -23,7 +23,7 @@ public final class KineticAssemblyBlockEntity extends KineticBlockEntity impleme
         work.setLevel(level);
     }
     @Override public float calculateStressApplied() {
-        return lastStressApplied=com.mcmagic.omnira.compat.create.OmniraKineticAccounting.scaledImpact(this,256);
+        return lastStressApplied=com.mcmagic.omnira.compat.create.OmniraKineticAccounting.fixedImpact(this,256);
     }
     @Override public void tick() {
         super.tick();

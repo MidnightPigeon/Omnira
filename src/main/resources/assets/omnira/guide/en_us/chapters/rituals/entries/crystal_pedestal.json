@@ -3,8 +3,7 @@
   "item": "omnira:crystal_pedestal",
   "title": "Crystal Pedestal",
   "text": [
-    "Use with an item to display it; use with an empty hand to retrieve it. Pedestals also hold offerings for rituals.",
-    "Craft at a crafting table."
+    "Use with an item to display it; use with an empty hand to retrieve it. Pedestals also hold offerings for rituals."
   ],
   "recipes": true
 }

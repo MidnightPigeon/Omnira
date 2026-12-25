@@ -20,8 +20,8 @@ public final class ArcaneAssemblyTableBlockEntity extends CrystalProcessingTable
     private boolean mechanicalPowered;
     private boolean electricalPowered;
     private boolean pulsePowered,pulseConnected;
-    private double pulseFactor=1,pulseCharge;
-    private double mechanicalFactor=1;
+    private double pulseCharge;
+
     public boolean pulsePowered(){return pulsePowered;}
     public boolean pulseInsufficient(){return pulseConnected&&!pulsePowered;}
     private int energy,energyRemainder;
@@ -29,7 +29,7 @@ public final class ArcaneAssemblyTableBlockEntity extends CrystalProcessingTable
     public boolean electricalPowered() {return electricalPowered;}
     public boolean powered() {return pulsePowered||mechanicalPowered||electricalPowered;}
     public final com.mcmagic.omnira.energy.ContinuousEnergyInput energyInput=new com.mcmagic.omnira.energy.ContinuousEnergyInput(
-            FE_PER_SECOND,2048,()->level==null?0:level.getGameTime(),
+            FE_PER_SECOND,FE_PER_SECOND,()->level==null?0:level.getGameTime(),
             ()->level!=null&&!level.isClientSide&&!mechanicalPowered&&!com.mcmagic.omnira.pulse.PulseNetworks.power(level,worldPosition).connected());
     public static net.neoforged.neoforge.energy.IEnergyStorage energyPort(net.minecraft.world.level.block.entity.BlockEntity entity,Direction side) {
         if(!(entity instanceof AssemblyAccess access))return null;
@@ -44,14 +44,14 @@ public final class ArcaneAssemblyTableBlockEntity extends CrystalProcessingTable
         if(strike.advance(level)){super.setChanged();if(host!=null)host.setChanged();}
         var pulse=com.mcmagic.omnira.pulse.PulseNetworks.power(level,worldPosition);
         boolean previousPulse=pulsePowered,previousConnection=pulseConnected;
-        pulseConnected=pulse.connected();pulsePowered=pulse.connected()&&pulse.running();pulseFactor=pulse.factor(256);
+        pulseConnected=pulse.connected();pulsePowered=pulse.connected()&&pulse.running();
         if(pulseConnected)mechanical=false;
-        mechanicalFactor=mechanical?Math.min(8,Math.abs(rpm)/16.0):0;
+
         boolean electric=!pulseConnected&&!mechanical&&energyInput.factor()>=1;
         boolean modeChanged=mechanicalPowered!=mechanical||electricalPowered!=electric||previousPulse!=pulsePowered||previousConnection!=pulseConnected;
         mechanicalPowered=mechanical;electricalPowered=electric;
         if(modeChanged)setChanged();
-        if(powered()){pulseCharge=Math.min(STRIKE_COOLDOWN,pulseCharge+(pulsePowered?pulseFactor:mechanical?mechanicalFactor:energyInput.factor()));if(pulseCharge>=STRIKE_COOLDOWN&&automaticStrike())pulseCharge-=STRIKE_COOLDOWN;}
+        if(powered()){pulseCharge=Math.min(STRIKE_COOLDOWN,pulseCharge+1);if(pulseCharge>=STRIKE_COOLDOWN&&automaticStrike())pulseCharge-=STRIKE_COOLDOWN;}
         else pulseCharge=0;
     }
     @Override public ArcaneAssemblyTableBlockEntity assembly() {return this;}
@@ -67,7 +67,7 @@ public final class ArcaneAssemblyTableBlockEntity extends CrystalProcessingTable
     public void writeWork(CompoundTag tag,HolderLookup.Provider registries) {saveAdditional(tag,registries);}
     public void readWork(CompoundTag tag,HolderLookup.Provider registries) {loadAdditional(tag,registries);}
     public boolean automaticStrike() {
-        if(level==null || level.isClientSide || !powered() || !pulsePowered&&!electricalPowered&&mechanicalFactor<=1&&cooldown()>0 || isEmpty()) return false;
+        if(level==null || level.isClientSide || !powered() || !pulsePowered&&!electricalPowered&&cooldown()>0 || isEmpty()) return false;
         var recipe=work();
         return recipe!=null && completeStrike(recipe);
     }
@@ -166,7 +166,7 @@ public final class ArcaneAssemblyTableBlockEntity extends CrystalProcessingTable
         level.playSound(null,worldPosition,finished?net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME:
                 net.minecraft.sounds.SoundEvents.ANVIL_USE,net.minecraft.sounds.SoundSource.BLOCKS,.45F,finished?1.2F:1.65F);
         if(level instanceof net.minecraft.server.level.ServerLevel server)
-            server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+            if(!com.mcmagic.omnira.travel.TravelFrame.plot(server,getBlockPos()))server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
                     worldPosition.getX()+.5,worldPosition.getY()+.85,worldPosition.getZ()+.5,finished?10:3,.12,.06,.12,.01);
         return true;
     }

@@ -41,7 +41,7 @@ public final class NodeTransport {
     }
     public static boolean pair(ResonanceCoreBlockEntity source,ResonanceCoreBlockEntity destination){
         if(!(source.getLevel() instanceof net.minecraft.server.level.ServerLevel level)||source.getLevel()!=destination.getLevel()
-                ||source.getBlockPos().distSqr(destination.getBlockPos())>32*32
+                ||!com.mcmagic.omnira.travel.TravelFrame.within(level,source.getBlockPos(),destination.getBlockPos(),32)
                 ||StorageContainerIdentity.sameStorage(source,destination)
                 ||!TuningOutputs.get(level).available(source))return false;
         if(com.mcmagic.omnira.compat.LootrOrbs.blocksAutomation(level.getBlockEntity(source.getBlockPos().below()))
@@ -57,11 +57,12 @@ public final class NodeTransport {
         LogisticsRates.transfer(()->run(source));
     }
     private static void run(ResonanceCoreBlockEntity source){
+        source.followPeer();
         if(source.output&&source.peer!=null&&source.getLevel() instanceof net.minecraft.server.level.ServerLevel server&&!TuningOutputs.get(server).renew(source)){unpair(source);return;}
         if(!source.output||source.peer==null||!source.getLevel().hasChunkAt(source.peer))return;
         if(!(source.getLevel().getBlockEntity(source.peer) instanceof ResonanceCoreBlockEntity target)
-            ||!source.peerIdentity.equals(target.identity)||!source.identity.equals(target.peerIdentity)
-            ||source.getBlockPos().distSqr(target.getBlockPos())>32*32){unpair(source);return;}
+            ||!source.peerIdentity.equals(target.identity)||!source.identity.equals(target.peerIdentity)){unpair(source);return;}
+        if(!com.mcmagic.omnira.travel.TravelFrame.within(source.getLevel(),source.getBlockPos(),target.getBlockPos(),32))return;
         if(StorageContainerIdentity.sameStorage(source,target)){unpair(source);return;}
         var from=items(source);var to=items(target);
         if(from!=null&&to!=null&&from!=to){

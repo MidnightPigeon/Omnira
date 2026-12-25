@@ -16,10 +16,6 @@ public final class ModDimensions {
     public static final java.util.function.Supplier<com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.biome.BiomeSource>> STRATA_BIOMES=
             BIOME_SOURCES.register("spacetime_strata",()->com.mcmagic.omnira.spacetime.StrataBiomeSource.CODEC);
     public static final ResourceKey<Level> SPACETIME_CORRIDOR=ResourceKey.create(Registries.DIMENSION,ResourceLocation.fromNamespaceAndPath(Omnira.MOD_ID,"spacetime_corridor"));
-    public static final ResourceKey<Level> MAGIC_REALM = ResourceKey.create(
-            Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Omnira.MOD_ID, "magic_realm")
-    );
 
     public static final ResourceKey<Level> DREAM_REALM=ResourceKey.create(
             Registries.DIMENSION,ResourceLocation.fromNamespaceAndPath(Omnira.MOD_ID,"dream_realm"));

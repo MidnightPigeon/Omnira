@@ -33,7 +33,6 @@ public final class CruiseOrbRenderer extends EntityRenderer<CruiseOrbEntity> {
     private static final int BLUE = 0x9DDAF4;
     // Compensate the existing pale-blue mote texel to neutral grey, without changing shared textures.
     private static final int CLEAR = 0xFFF5F2;
-    private static final int SEGMENTS = 16;
     private static final int[][] NEIGHBORS={{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
     private static final ShellMeshes SHELL_GEOMETRY = shellMeshes(25);
     private static final Mesh SPHERE = SHELL_GEOMETRY.intact();
@@ -384,11 +383,6 @@ public final class CruiseOrbRenderer extends EntityRenderer<CruiseOrbEntity> {
         Builder b = new Builder(); b.box(x0,y0,z0,x1,y1,z1,0); return b.finish();
     }
 
-    private static Vec3 polar(double latitude, double longitude) {
-        return new Vec3(Math.cos(latitude) * Math.cos(longitude), Math.sin(latitude),
-                Math.cos(latitude) * Math.sin(longitude));
-    }
-
     private static boolean[][][] sphereCells(int size) {
         float step=2F/size;boolean[][][] cells=new boolean[size][size][size];
         double inner=Math.max(0,1-2.4/size);
@@ -516,10 +510,6 @@ public final class CruiseOrbRenderer extends EntityRenderer<CruiseOrbEntity> {
         int n=cells.length;return x>=0 && y>=0 && z>=0 && x<n && y<n && z<n && cells[x][y][z];
     }
 
-    private static Vec3 circle(double angle, double radius, double y) {
-        return new Vec3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
-    }
-
     private static Mesh floor() {
         Builder b = new Builder();
         for(int x=-11;x<11;x++)for(int z=-11;z<11;z++)if(floorCell(x,z)){
@@ -575,10 +565,6 @@ public final class CruiseOrbRenderer extends EntityRenderer<CruiseOrbEntity> {
         b.box(-.14F,-.12F,-.015F,-.12F,.12F,.015F,16|32);
         b.box(.12F,-.12F,-.015F,.14F,.12F,.015F,16|32);
         return b.finish();
-    }
-
-    private static Vec3 torus(double a, double b) {
-        return circle(a, 1 + .012 * Math.cos(b), .012 * Math.sin(b));
     }
 
     private static Mesh ring() {

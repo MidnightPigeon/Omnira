@@ -39,7 +39,7 @@ public final class VoidPortalClient {
         CrystalBallRenderer.vortex(pose,buffers,time,paleBlue);pose.popPose();
     }
     @SubscribeEvent public static void renderer(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(LabyrinthContent.ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<VoidPortalEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(event,LabyrinthContent.ENTITY.get(),context->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<VoidPortalEntity>(){
             @Override public void render(VoidPortalEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){draw(pose,buffers,be.getBlockState().getValue(VoidPortalBlock.FACING),be.getLevel().getGameTime()+partial,be.getBlockState().is(LabyrinthContent.LONG_RANGE_PORTAL.get()));}
             @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(VoidPortalEntity be){return VoidPortalBlock.bounds(be.getBlockState(),be.getBlockPos());}
             @Override public boolean shouldRender(VoidPortalEntity be,net.minecraft.world.phys.Vec3 camera){return visible(be,camera);}

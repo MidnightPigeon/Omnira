@@ -3,9 +3,10 @@
   "item": "omnira:recall_crystal",
   "title": "Recall Crystal",
   "text": [
-    "Right-click to choose a personally recorded waymark and channel in place for three seconds. Moving, taking damage or switching away from the crystal interrupts travel; looking around does not. Use the button beside a destination to forget it without destroying the waymark or affecting other players. Right-click the waymark again to record it once more.",
-    "Base cost is 100 mana within a dimension or 300 across dimensions, subject to cost reductions. Only successful travel spends mana, and the crystal is reusable.",
-    "Recall while riding to bring your mount with you, retaining cargo, fluids, core and upgrades. Stop before channeling; moving the mount or dismounting interrupts recall. The waymark needs enough safe space for the whole group. Large Create contraptions and physically assembled Aeronautics structures cannot travel directly."
+    "Right-click to select a waymark and channel for 3 seconds. Moving, taking damage or switching away from the crystal interrupts the channel. Looking around is safe. Use a waymark again to restore a deleted entry.",
+    "Recall costs 100 base mana within a dimension or 300 across dimensions. Cost reductions apply. Mana drains during the channel and is not refunded on interruption.",
+    "A stationary mount travels with its passengers and cargo. Dismounting or moving the mount interrupts recall. You can travel to a waymark on a moving structure, but the structure itself stays behind.",
+    "If the structure is still loading, stand still and keep holding the item. Travel resumes automatically at no extra cost."
   ],
   "recipes": true,
   "links": [

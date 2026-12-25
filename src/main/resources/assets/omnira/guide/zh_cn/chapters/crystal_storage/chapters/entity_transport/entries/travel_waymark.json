@@ -3,7 +3,7 @@
   "item": "omnira:spacetime_waymark",
   "title": "时空道标",
   "text": [
-    "放置并右键记录位置，供归程水晶选择。"
+    "放置、打开或编辑时空道标，即可将它记入归程列表。"
   ],
   "recipes": false,
   "links": [

@@ -4,7 +4,7 @@
   "title": "Infused Crystal Anvil",
   "text": [
     "Upgrade a crystal anvil using the same advanced assembly layout. It has unlimited durability and still allows immediate forging by paying experience.",
-    "Front and rear inputs accept pulses: 256 MPU base and 20 seconds per experience level; up to 2048 MPU gives 8x efficiency. Stopping preserves progress; changing inputs or names recalculates it."
+    "Front and rear inputs accept pulses: 256 MPU and 20 seconds per experience level. Stopping preserves progress; changing inputs or names recalculates it."
   ],
   "recipes": true,
   "links": [

@@ -45,6 +45,7 @@ public final class AggregationClient {
         part("button",0,0,.055-depth,0xFFFFFF,1,pose,buffers,LightTexture.FULL_BRIGHT,overlay);pose.popPose();
     }
     public static void render(AggregationRingBlockEntity machine,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
+        boolean detail=!StructureRendering.reduced(machine);
         double t=time();boolean powered=machine!=null&&machine.powered();
         pose.pushPose();pose.translate(.5,.5,.5);
         if(machine!=null)pose.mulPose(Axis.YP.rotationDegrees(-machine.getBlockState().getValue(AggregationRingBlock.FACING).toYRot()));
@@ -61,7 +62,7 @@ public final class AggregationClient {
             part("orb",p.x,p.y,0,AggregationLayout.COLORS[8+i],.65F,pose,buffers,light,overlay);
             if(machine!=null)item(machine.getItem(8+i),p.x,p.y,0,.27F,pose,buffers,light,overlay);
         }
-        if(progress>0)for(int i=0;i<6;i++){
+        if(detail&&progress>0)for(int i=0;i<6;i++){
             var p=AggregationLayout.decoration(t,i);
             int color=AggregationLayout.COLORS[i];
             mote(p.x,p.y,p.z,color,.6F,.9F,pose,buffers,overlay);
@@ -78,7 +79,7 @@ public final class AggregationClient {
                     pose.pushPose();pose.translate(at.x,at.y,at.z);
                     pose.mulPose(Axis.YP.rotationDegrees((float)(t*.5+i*20)));
                     item(machine.getItem(i),0,0,0,.2F,pose,buffers,LightTexture.FULL_BRIGHT,overlay);pose.popPose();
-                    for(int j=1;j<=3;j++){
+                    if(detail)for(int j=1;j<=3;j++){
                         var tail=AggregationLayout.ingredient(Math.max(0,progress-j*.004),i);if(tail==null)continue;
                         mote(tail.x,tail.y,tail.z,AggregationLayout.COLORS[i],.5F-j*.045F,.85F-j*.1F,pose,buffers,overlay);
                     }
@@ -116,7 +117,7 @@ public final class AggregationClient {
         },AggregationContent.ITEM.get(),AggregationContent.CRYSTAL.get(),com.mcmagic.omnira.registry.ModItems.WORLD_ROTATION_CRYSTAL.get());
     }
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){
-        e.registerBlockEntityRenderer(AggregationContent.ENTITY.get(),c->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<AggregationRingBlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(e,AggregationContent.ENTITY.get(),c->new net.minecraft.client.renderer.blockentity.BlockEntityRenderer<AggregationRingBlockEntity>(){
             @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(AggregationRingBlockEntity b){return new net.minecraft.world.phys.AABB(b.getBlockPos()).inflate(1.5);}
             @Override public void render(AggregationRingBlockEntity b,float p,PoseStack pose,MultiBufferSource buffers,int light,int overlay){AggregationClient.render(b,pose,buffers,light,overlay);}
         });

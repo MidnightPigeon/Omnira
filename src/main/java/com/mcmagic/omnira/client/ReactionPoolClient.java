@@ -55,7 +55,7 @@ public final class ReactionPoolClient {
     }
     @SubscribeEvent public static void screens(RegisterMenuScreensEvent e){e.register(ModMenuTypes.REACTION_POOL.get(),com.mcmagic.omnira.client.screen.ReactionPoolScreen::new);}
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){
-        e.registerBlockEntityRenderer(ModBlockEntityTypes.REACTION_POOL.get(),context->new BlockEntityRenderer<BlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(e,ModBlockEntityTypes.REACTION_POOL.get(),context->new BlockEntityRenderer<BlockEntity>(){
             @Override public void render(BlockEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                 if(!(be instanceof ReactionPoolBlockEntity pool)||!pool.controller()||pool.getLevel()==null)return;
                 pose.pushPose();pose.translate(.5,0,.5);pose.mulPose(Axis.YP.rotationDegrees(-pool.getBlockState().getValue(ReactionPoolBlock.FACING).toYRot()));pose.translate(-.5,0,-.5);
@@ -110,7 +110,7 @@ public final class ReactionPoolClient {
             double y=wet?height+.13+Math.sin(time*.045+i)*.02:ReactionPoolGeometry.VESSEL_FLOOR+.115;
             item(stack,.5+(i%3-1)*.54,y,.5+(i/3-1)*.54,wet?time*.4+i*35:i*35,.23F,pool,pose,sorted,light,overlay,i);
         }
-        transferParticles(pool,time,pose,buffers);
+        if(!StructureRendering.reduced(pool))transferParticles(pool,time,pose,buffers);
         double age=time-pool.outputItemTick();var output=pool.outputItem();
         if(!output.isEmpty()&&age>0&&age<18){
             var p=TRANSFER_POINT;ReactionPoolGeometry.outputPoint(false,age/18,p);float visibility=transferVisibility(age/18);
@@ -230,7 +230,6 @@ public final class ReactionPoolClient {
     private static final int[][] FACES={{0,3,2,1},{4,5,6,7},{0,4,7,3},{1,2,6,5},{3,7,6,2},{0,1,5,4}};
     private static float[][] points(double x,double y,double z,double xx,double yy,double zz){return new float[][]{{(float)x,(float)y,(float)z},{(float)xx,(float)y,(float)z},{(float)xx,(float)yy,(float)z},{(float)x,(float)yy,(float)z},{(float)x,(float)y,(float)zz},{(float)xx,(float)y,(float)zz},{(float)xx,(float)yy,(float)zz},{(float)x,(float)yy,(float)zz}};}
     private static void cube(VertexConsumer out,PoseStack pose,float x,float y,float z,float r,int color){com.mcmagic.omnira.client.renderer.StellarVisuals.cube(pose,out,x,y,z,r,color);}
-    private static void box(PoseStack pose,MultiBufferSource buffers,TextureAtlasSprite sprite,double x,double y,double z,double xx,double yy,double zz,int color,int light,int overlay){var v=points(x,y,z,xx,yy,zz);for(var f:FACES)quad(pose,buffers,sprite,v[f[0]],v[f[1]],v[f[2]],v[f[3]],color,light,overlay,16);}
     private static void quad(PoseStack pose,MultiBufferSource buffers,TextureAtlasSprite sprite,float[] a,float[] b,float[] c,float[] d,int color,int light,int overlay,int pixels){
         var normal=new org.joml.Vector3f(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
         var across=new org.joml.Vector3f(d[0]-a[0],d[1]-a[1],d[2]-a[2]);

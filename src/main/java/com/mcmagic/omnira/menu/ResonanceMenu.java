@@ -16,7 +16,8 @@ import net.minecraft.world.level.ChunkPos;
 public final class ResonanceMenu extends AbstractContainerMenu {
     public static final int UNLINK=12,OPEN_SHOP=13,OPEN_CONTAINER=13;
     private static final TicketType<java.util.UUID> TICKET=TicketType.create("omnira_resonance",java.util.UUID::compareTo);
-    private final java.util.UUID ticket=java.util.UUID.randomUUID();
+    private final com.mcmagic.omnira.travel.RemoteChunkLease lease=new com.mcmagic.omnira.travel.RemoteChunkLease(TICKET);
+    private long waitingUntil;
     private final Player owner;
     private final int source;
     private final ItemStack terminal;
@@ -46,11 +47,11 @@ public final class ResonanceMenu extends AbstractContainerMenu {
                 &&tag.hasUUID("Owner")&&tag.getUUID("Owner").equals(player.getUUID()));
     }
     private void release(){
-        if(remote!=null&&position!=null)remote.getChunkSource().removeRegionTicket(TICKET,new ChunkPos(position),2,ticket);
+        lease.close();waitingUntil=0;
         remote=null;position=null;identity=null;destination=null;kind.set(0);
     }
     private ResonanceCoreBlockEntity core(){
-        if(remote==null||position==null||!remote.hasChunkAt(position)||!stillValid(owner))return null;
+        if(remote==null||position==null||!remote.hasChunkAt(position)||!stillValid(owner)||!lease.follow(remote,position))return null;
         var tag=ResonanceTerminalItem.data(terminal);
         if(!(remote.getBlockEntity(position) instanceof ResonanceCoreBlockEntity core)||!core.identity.equals(identity)
                 ||!tag.hasUUID("Terminal")||!tag.getUUID("Terminal").equals(core.terminal)||!core.permits(owner))return null;
@@ -98,8 +99,17 @@ public final class ResonanceMenu extends AbstractContainerMenu {
         var dimension=ResourceLocation.tryParse(link.getString("Dimension"));if(dimension==null||!link.hasUUID("Identity"))return false;
         remote=player.getServer().getLevel(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,dimension));if(remote==null)return false;
         position=BlockPos.of(link.getLong("Pos"));identity=link.getUUID("Identity");
-        if(!remote.getWorldBorder().isWithinBounds(position)||remote.isOutsideBuildHeight(position)){release();return false;}
-        remote.getChunkSource().addRegionTicket(TICKET,new ChunkPos(position),2,ticket);remote.getChunk(position.getX()>>4,position.getZ()>>4);
+        position=com.mcmagic.omnira.item.ResonanceLinks.get(remote).current(identity,position);
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(remote,position)){
+            if(com.mcmagic.omnira.travel.TravelFrame.world(remote,position.getCenter())==null){
+                com.mcmagic.omnira.travel.TravelFrame.prepare(remote,identity,false);
+                waitingUntil=remote.getGameTime()+80;
+                return true;
+            }
+        }else{
+            if(remote.isOutsideBuildHeight(position)||!lease.follow(remote,position)){release();return false;}
+            remote.getChunkAt(position);
+        }
         var core=core();if(core==null||core.kind()==0){release();return false;}
         destination=remote.getBlockEntity(core.menuPosition());kind.set(viewKind(core));broadcastChanges();return true;
     }
@@ -113,7 +123,16 @@ public final class ResonanceMenu extends AbstractContainerMenu {
             var tag=ResonanceTerminalItem.data(terminal);
             for(int i=0;i<capacity();i++)statuses[i].set(tag.contains("Link"+i)?tag.getCompound("Link"+i).getInt("Kind"):0);
             if(selected()>=0&&!tag.contains("Link"+selected())){release();selected.set(-1);}
-            var core=core();if(core==null){if(remote!=null)release();}else kind.set(viewKind(core));
+            if(waitingUntil!=0&&remote!=null&&remote.getGameTime()>=waitingUntil){
+                com.mcmagic.omnira.travel.TravelFrame.prepare(remote,identity,true);
+                waitingUntil=0;
+            }
+            var core=core();
+            if(core==null){if(remote!=null&&waitingUntil==0)release();}
+            else{
+                if(waitingUntil!=0){waitingUntil=0;destination=remote.getBlockEntity(core.menuPosition());}
+                kind.set(viewKind(core));
+            }
         }
         super.broadcastChanges();
     }

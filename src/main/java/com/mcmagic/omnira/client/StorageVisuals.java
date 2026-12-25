@@ -40,7 +40,7 @@ public final class StorageVisuals {
         },CrystalStorageContent.ROD.get());
     }
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event){
-        event.registerBlockEntityRenderer(com.mcmagic.omnira.registry.ModBlockEntityTypes.RESONANCE_CORE.get(),context->new NodeRenderer());
+        com.mcmagic.omnira.client.StructureRendering.register(event,com.mcmagic.omnira.registry.ModBlockEntityTypes.RESONANCE_CORE.get(),context->new NodeRenderer());
     }
     private static void quad(com.mojang.blaze3d.vertex.VertexConsumer mesh,PoseStack pose,float[][] vertices,int color){
         for(var v:vertices)mesh.addVertex(pose.last().pose(),v[0],v[1],v[2]).setColor(color);
@@ -89,7 +89,7 @@ public final class StorageVisuals {
         @Override public void render(ResonanceCoreBlockEntity node,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
             var player=Minecraft.getInstance().player;
             boolean selected=node.selectedUntil>node.getLevel().getGameTime();
-            if((node.peer!=null||selected)&&com.mcmagic.omnira.client.renderer.WorldGlassBuffers.visible(new net.minecraft.world.phys.AABB(node.getBlockPos()).inflate(.1))){
+            if((selected||node.peer!=null&&!StructureRendering.reduced(node))&&com.mcmagic.omnira.client.renderer.WorldGlassBuffers.visible(new net.minecraft.world.phys.AABB(node.getBlockPos()).inflate(.1))){
                 var mesh=buffers.getBuffer(CrystalGlassLayer.COLOR);double time=node.getLevel().getGameTime()+partial;
                 int color=selected||node.output?0xF5FFFFFF:0xF5201729;
                 var points=ResonanceNodeMotion.ring(time);

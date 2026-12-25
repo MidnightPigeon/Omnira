@@ -28,16 +28,27 @@ public final class PulseKinetics {
             if(!(next instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity member))break;at=member;
         }
     }
-    /** Imported transit is already in the pulse graph; count only independent shaft loads here. */
+    private record Stress(long tick,long version,int members,int sources,float imported,double demand){}
+    private static final java.util.Map<com.simibubi.create.content.kinetics.KineticNetwork,Stress> STRESS=new java.util.WeakHashMap<>();
+
+    /** Shaft members already paid for through a native pulse connection count only once. */
     public static double independentStress(com.simibubi.create.content.kinetics.KineticNetwork network){
-        double stress=network.calculateStress()-PulseOrbKinetics.importedStress(network);
-        for(var member:java.util.List.copyOf(network.members.keySet())){
-            if(!(member.getLevel() instanceof net.minecraft.server.level.ServerLevel level))continue;
-            boolean paid=false;
-            for(var source:network.sources.keySet())if(nativeSource(source)&&com.mcmagic.omnira.pulse.PulseNetworks.covered(level,source.getBlockPos(),output(source),member.getBlockPos())){paid=true;break;}
-            if(paid)stress-=network.getActualStressOf(member);
-        }
-        return Math.max(0,stress);
+        float imported=PulseOrbKinetics.importedStress(network);
+        if(network.members.isEmpty()||!(network.members.keySet().iterator().next().getLevel() instanceof net.minecraft.server.level.ServerLevel level))
+            return Math.max(0,network.calculateStress()-imported);
+        long tick=level.getGameTime(),version=com.mcmagic.omnira.pulse.PulseNetworks.topologyVersion(level);
+        var old=STRESS.get(network);
+        if(old!=null&&old.tick==tick&&old.version==version&&old.members==network.members.size()
+                &&old.sources==network.sources.size()&&old.imported==imported)return old.demand;
+        double stress=network.calculateStress()-imported;
+        var paid=new java.util.HashSet<BlockPos>();
+        for(var source:network.sources.keySet())if(nativeSource(source))
+            com.mcmagic.omnira.pulse.PulseNetworks.collectConsumers(level,source.getBlockPos(),output(source),paid);
+        if(!paid.isEmpty())for(var member:network.members.keySet())
+            if(paid.contains(member.getBlockPos()))stress-=network.getActualStressOf(member);
+        double demand=Math.max(0,stress);
+        STRESS.put(network,new Stress(tick,version,network.members.size(),network.sources.size(),imported,demand));
+        return demand;
     }
     public static double externalLoad(net.minecraft.world.level.block.entity.BlockEntity source){
         if(!nativeSource(source)||!(source instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity kinetic)||!kinetic.hasNetwork())return 0;

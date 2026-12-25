@@ -31,12 +31,38 @@ public final class SpacetimePortState {
                 &&white!=other.white&&host.getBlockPos().distSqr(peer)<=32*32?other:null;
     }
     public boolean accessible(Direction side){return side==face().getOpposite()&&other()!=null;}
+    // Each physical endpoint owns only its own support face. Never cache a peer address.
+    private final java.util.Map<BlockCapability<?,Direction>,BlockCapabilityCache<?,Direction>> views=new java.util.IdentityHashMap<>();
+    private net.minecraft.world.level.block.state.BlockState cachedState;
+    private BlockEntity cachedOwner;
+    private Direction cachedFace;
+    private BlockPos cachedSupport;
+    private net.minecraft.server.level.ServerLevel cachedLevel;
+
+    @SuppressWarnings("unchecked")
+    private <T> T support(BlockCapability<T,Direction> cap){
+        var level=host.getLevel();
+        var pos=attached();
+        if(level==null||!level.hasChunkAt(pos))return null;
+        var state=level.getBlockState(pos);
+        if(state.getBlock() instanceof SpacetimePortBlock||state.isAir())return null;
+        var owner=level.getBlockEntity(pos);
+        if(com.mcmagic.omnira.compat.LootrOrbs.blocksAutomation(owner))return null;
+        var side=face();
+        if(!(level instanceof net.minecraft.server.level.ServerLevel server))return level.getCapability(cap,pos,side);
+        if(cachedState!=state||cachedOwner!=owner||cachedLevel!=server||cachedFace!=side||!pos.equals(cachedSupport)){
+            views.clear();cachedOwner=owner;cachedState=state;cachedLevel=server;cachedFace=side;cachedSupport=pos;
+        }
+        var cache=(BlockCapabilityCache<T,Direction>)views.get(cap);
+        if(cache==null){
+            cache=BlockCapabilityCache.create(cap,server,pos,side);
+            views.put(cap,cache);
+        }
+        return cache.getCapability();
+    }
     private <T> T remote(BlockCapability<T,Direction> cap){
         var other=other();if(other==null)return null;
-        var l=host.getLevel();if(!l.hasChunkAt(other.attached()))return null;var state=l.getBlockState(other.attached());
-        if(state.getBlock() instanceof SpacetimePortBlock||state.isAir())return null;
-        if(com.mcmagic.omnira.compat.LootrOrbs.blocksAutomation(l.getBlockEntity(other.attached())))return null;
-        return l.getCapability(cap,other.attached(),other.face());
+        return other.support(cap);
     }
     public static boolean pair(SpacetimePortState a,SpacetimePortState b){
         if(a==b||a.host.getLevel()==null||a.host.getLevel()!=b.host.getLevel()||a.peer!=null||b.peer!=null
@@ -54,7 +80,7 @@ public final class SpacetimePortState {
         clear();sync();if(other!=null){other.clear();other.sync();((SpacetimePortHost)other.host).attachPortKinetics();}
         if(!removing)((SpacetimePortHost)host).attachPortKinetics();
     }
-    private void clear(){peer=null;peerIdentity=null;white=false;selectedUntil=0;}
+    private void clear(){views.clear();peer=null;peerIdentity=null;white=false;selectedUntil=0;}
     public void sync(){
         host.setChanged();var l=host.getLevel();if(l==null)return;
         com.mcmagic.omnira.pulse.PulseNetworks.changed(l,host.getBlockPos());
@@ -73,6 +99,7 @@ public final class SpacetimePortState {
         if(peer!=null&&peerIdentity!=null){tag.putLong("PortPeer",peer.asLong());tag.putUUID("PortPeerIdentity",peerIdentity);}
     }
     public void read(CompoundTag tag){
+        views.clear();
         if(tag.hasUUID("PortIdentity"))identity=tag.getUUID("PortIdentity");
         white=tag.getBoolean("PortWhite");selectedUntil=tag.getLong("PortSelected");
         peer=tag.contains("PortPeer")?BlockPos.of(tag.getLong("PortPeer")):null;

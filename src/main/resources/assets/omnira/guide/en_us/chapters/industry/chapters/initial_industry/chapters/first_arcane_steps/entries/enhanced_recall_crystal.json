@@ -4,8 +4,7 @@
   "title": "Enhanced Recall Crystal",
   "text": [
     "Craft at an Arcane Assembly Bench.",
-    "Same-dimension travel is free; cross-dimensional travel costs a base 100 mana. The three-second channel still applies.",
-    "Like the Recall Crystal, it brings a stationary mount along with its contents and passengers. A safe landing space is required; large contraptions and physically assembled structures cannot travel directly."
+    "Recall is free within a dimension and costs 100 base mana across dimensions. Channeling and mount rules are the same as for the Recall Crystal."
   ],
   "recipes": true,
   "links": [

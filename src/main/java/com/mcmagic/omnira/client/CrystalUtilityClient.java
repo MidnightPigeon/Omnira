@@ -72,7 +72,7 @@ public final class CrystalUtilityClient {
         for(var id:CrystalWorkstations.IDS)for(var layer:new String[]{"glass","frame","detail","wheel","shaft","light"})e.register(model(id+"_"+layer));
     }
     @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){
-        e.registerBlockEntityRenderer(CrystalWorkstations.ENTITY.get(),context->(entity,partial,p,b,light,overlay)->{
+        com.mcmagic.omnira.client.StructureRendering.register(e,CrystalWorkstations.ENTITY.get(),context->(entity,partial,p,b,light,overlay)->{
             var work=CrystalWorkstations.work(entity);render(CrystalWorkstations.index(entity.getBlockState()),work,partial,p,b,light,overlay);
         });
     }

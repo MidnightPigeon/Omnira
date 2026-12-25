@@ -9,14 +9,11 @@ import java.util.function.Supplier;
 /** Loaded only when Sable is present; the anchor follows the structure's current pose. */
 public final class SableSwordFocus {
     private SableSwordFocus() {}
-    public static Supplier<Vec3> capture(Player player) {
-        return capture(player,true);
-    }
     public static Supplier<Vec3> recallOrigin(net.minecraft.world.entity.Entity root){
         var ship=((EntityMovementExtension)root).sable$getTrackingSubLevel();
         var container=SubLevelContainer.getContainer(root.level());
         if(ship==null&&container!=null){
-            for(var candidate:container.getAllSubLevels()){
+            for(var candidate:container.queryIntersecting(new dev.ryanhcode.sable.companion.math.BoundingBox3d(root.getBoundingBox().inflate(.25)))){
                 if(!candidate.isRemoved()&&candidate.boundingBox().toMojang().inflate(.25).intersects(root.getBoundingBox())){
                     ship=candidate;break;
                 }
@@ -33,18 +30,29 @@ public final class SableSwordFocus {
             var movement=(EntityMovementExtension)entity;
             if(movement.sable$getTrackingSubLevel()!=null)movement.sable$setTrackingSubLevel(null);
             movement.sable$setLastTrackingSubLevelID(null);
+            var contact=movement.sable$getCollisionInfo();
+            if(contact!=null){
+                contact.preTrackingSubLevel=null;
+                contact.trackingSubLevel=null;
+                contact.inheritedMotion=Vec3.ZERO;
+                contact.preDeltaMovement=Vec3.ZERO;
+                contact.motion=Vec3.ZERO;
+            }
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.fallDistance=0;
+            entity.hasImpulse=true;
+            if(entity instanceof net.minecraft.server.level.ServerPlayer player)
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.mcmagic.omnira.network.ArrivalReset());
         });
     }
-    public static Supplier<Vec3> captureTracked(net.minecraft.world.entity.Entity player){
-        return capture(player,false);
-    }
-    private static Supplier<Vec3> capture(net.minecraft.world.entity.Entity player,boolean nearby){
+    public static Supplier<Vec3> capture(Player player){
         var container=SubLevelContainer.getContainer(player.level());
         if(container==null)return null;
         var ship=((EntityMovementExtension)player).sable$getTrackingSubLevel();
-        if(ship==null&&nearby) {
-            for(var candidate:container.getAllSubLevels()) {
-                if(candidate.boundingBox().toMojang().intersects(player.getBoundingBox())) {ship=candidate;break;}
+        if(ship==null) {
+            var bounds=new dev.ryanhcode.sable.companion.math.BoundingBox3d(player.getBoundingBox());
+            for(var candidate:container.queryIntersecting(bounds)) {
+                if(!candidate.isRemoved()&&candidate.boundingBox().toMojang().intersects(player.getBoundingBox())) {ship=candidate;break;}
             }
         }
         if(ship==null)return null;

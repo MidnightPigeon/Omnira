@@ -73,6 +73,10 @@ public final class MappingCompassGameTests {
         if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
         CompassShipChecks.platform(h,player(h));
     }
+    @GameTest(template="spell_arena",batch="unloaded_deck",timeoutTicks=140) public static void unloadedDeck(GameTestHelper h){
+        if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
+        CompassShipChecks.unloaded(h,player(h));
+    }
     @GameTest(template="spell_arena") public static void movingSpawn(GameTestHelper h){
         if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
         CompassShipChecks.verify(h,player(h));
@@ -123,7 +127,8 @@ public final class MappingCompassGameTests {
         player.setData(ModAttachments.MANA,new com.mcmagic.omnira.mana.ManaState(37,200));player.setItemInHand(InteractionHand.MAIN_HAND,stack);
         var item=LabyrinthContent.COMPASS.get();item.use(h.getLevel(),player,InteractionHand.MAIN_HAND);
         h.assertTrue(player.isUsingItem()&&item.getUseDuration(stack,player)==60,"Three-second channel missing");
-        player.stopUsingItem();h.assertTrue(player.getData(ModAttachments.MANA).current()==37,"Cancelled recall spent mana");
+        for(int t=60;t>30;t--)item.onUseTick(h.getLevel(),player,stack,t);
+        player.stopUsingItem();h.assertTrue(Math.abs(player.getData(ModAttachments.MANA).current()-18.5)<1e-6,"Cancelled compass lost partial charge");
         h.assertTrue(MappingCompassItem.returnHome(player,stack)&&player.getData(ModAttachments.MANA).current()==0,"Completed recall did not empty remaining mana");
         h.assertTrue(player.getMainHandItem()==stack&&MappingCompassItem.bound(stack),"Recall consumed the compass or binding");
         h.assertTrue(MappingCompassItem.destination(player,new ItemStack(item)).newLevel()==player.server.overworld(),"Unbound compass did not use world spawn");h.succeed();

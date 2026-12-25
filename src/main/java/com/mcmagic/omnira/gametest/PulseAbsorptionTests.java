@@ -90,7 +90,7 @@ public final class PulseAbsorptionTests {
         var engine=((ManaEngineAccess)h.getBlockEntity(source)).engineState();
         h.assertTrue(PulseOutput.nativeConnection(h.getLevel(),h.absolutePos(source),Direction.SOUTH),"Native face not recognized");
         var port=engine.energyPort(Direction.SOUTH);if(port!=null)h.assertTrue(port.extractEnergy(10000,false)==0&&!port.canExtract(),"Native source also exported FE");
-        close(h,PulseNetworks.power(h.getLevel(),h.absolutePos(source.south())).allocated(),512);h.succeed();
+        close(h,PulseNetworks.power(h.getLevel(),h.absolutePos(source.south())).allocated(),256);h.succeed();
     }
     @GameTest(template="spell_arena") public static void spacetimeAbsorptionOnlyUsesItsOwnOutput(GameTestHelper h){
         var root=h.absolutePos(new BlockPos(5,3,5));

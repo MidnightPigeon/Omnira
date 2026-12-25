@@ -25,7 +25,7 @@ public final class SuitcaseClient {
     private static final ModelResourceLocation SPARK=model("suitcase_spark");
     static {for(int side=0;side<2;side++)for(int phase=0;phase<4;phase++)HALVES[side][phase]=model("suitcase_"+(side==0?"front":"back")+"_"+phase);}
     @SubscribeEvent public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional e){for(var row:HALVES)for(var m:row)e.register(m);e.register(HINGE);e.register(SPARK);}
-    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){e.registerBlockEntityRenderer(ModBlockEntityTypes.SUITCASE.get(),ctx->new Renderer());}
+    @SubscribeEvent public static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e){com.mcmagic.omnira.client.StructureRendering.register(e,ModBlockEntityTypes.SUITCASE.get(),ctx->new Renderer());}
     private static void draw(ModelResourceLocation id,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         var mc=Minecraft.getInstance();mc.getItemRenderer().renderModelLists(mc.getModelManager().getModel(id),ItemStack.EMPTY,light,overlay,pose,buffers.getBuffer(Sheets.cutoutBlockSheet()));
     }
@@ -86,7 +86,9 @@ public final class SuitcaseClient {
     private static final class Playback {Track sound;long performance=-1;}
     private static final Map<SuitcaseEntity,Playback> PLAYING=new WeakHashMap<>();
     public static void tick(SuitcaseEntity be){
-        var mc=Minecraft.getInstance();boolean audible=be.musical()&&be.track()>=0&&be.track()<com.mcmagic.omnira.music.ViolinTracks.size()&&mc.player!=null&&mc.player.distanceToSqr(be.getBlockPos().getCenter())<=32*32;
+        var mc=Minecraft.getInstance();
+        var center=com.mcmagic.omnira.travel.TravelFrame.world(be.getLevel(),be.getBlockPos().getCenter());
+        boolean audible=center!=null&&be.musical()&&be.track()>=0&&be.track()<com.mcmagic.omnira.music.ViolinTracks.size()&&mc.player!=null&&mc.player.distanceToSqr(center)<=32*32;
         if(!audible){var old=PLAYING.remove(be);if(old!=null&&old.sound!=null)old.sound.finish();return;}
         var p=PLAYING.computeIfAbsent(be,b->new Playback());
         if(p.performance==be.performance())return;
@@ -99,10 +101,19 @@ public final class SuitcaseClient {
         private final java.lang.ref.WeakReference<SuitcaseEntity> source;
         Track(SuitcaseEntity be,int track){
             super(com.mcmagic.omnira.music.ViolinTracks.sound(track),net.minecraft.sounds.SoundSource.RECORDS,net.minecraft.util.RandomSource.create());
-            world=(net.minecraft.client.multiplayer.ClientLevel)be.getLevel();pos=be.getBlockPos();source=new java.lang.ref.WeakReference<>(be);x=pos.getX()+.5;y=pos.getY()+1;z=pos.getZ()+.5;volume=1;looping=false;
+            world=(net.minecraft.client.multiplayer.ClientLevel)be.getLevel();pos=be.getBlockPos();source=new java.lang.ref.WeakReference<>(be);moveSource();volume=1;looping=false;
         }
         void finish(){stop();}
-        @Override public void tick(){var mc=Minecraft.getInstance();if(mc.level!=world||!world.hasChunkAt(pos)||!(world.getBlockEntity(pos) instanceof SuitcaseEntity be)||be!=source.get()||!be.musical()||mc.player==null||mc.player.distanceToSqr(pos.getCenter())>32*32)stop();}
+        private boolean moveSource(){
+            var point=com.mcmagic.omnira.travel.TravelFrame.world(world,pos.getCenter().add(0,.5,0));
+            if(point==null)return false;
+            x=point.x;y=point.y;z=point.z;return true;
+        }
+        @Override public void tick(){
+            var mc=Minecraft.getInstance();
+            if(mc.level!=world||!world.hasChunkAt(pos)||!(world.getBlockEntity(pos) instanceof SuitcaseEntity be)
+                    ||be!=source.get()||!be.musical()||mc.player==null||!moveSource()||mc.player.distanceToSqr(x,y-.5,z)>32*32)stop();
+        }
     }
     @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e){if(e.getLevel().isClientSide()){PLAYING.values().forEach(p->{if(p.sound!=null)p.sound.finish();});PLAYING.clear();}}
     private SuitcaseClient(){}

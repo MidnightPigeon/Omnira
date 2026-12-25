@@ -181,7 +181,7 @@ public final class CrystalUtilityGameTests {
         var work=machine(h,5);var facing=work.getBlockState().getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
         var front=work.energyPort(facing);var rear=work.energyPort(facing.getOpposite());
         int expected=front.receiveEnergy(Integer.MAX_VALUE,true);
-        h.assertTrue(expected>=102&&expected<=103&&work.energyInput.getEnergyStored()==0,"Unbounded or mutating FE simulation");
+        h.assertTrue(expected>=12&&expected<=13&&work.energyInput.getEnergyStored()==0,"Unbounded or mutating FE simulation");
         h.assertTrue(front.receiveEnergy(1,false)+rear.receiveEnergy(Integer.MAX_VALUE,false)==expected,"Two faces did not share budget");
         h.assertTrue(front.receiveEnergy(100,false)==0&&rear.receiveEnergy(100,false)==0,"Two faces bypassed limit");
         h.succeed();
@@ -208,9 +208,9 @@ public final class CrystalUtilityGameTests {
     @GameTest(template="spell_arena") public static void automaticAnvilAndPause(GameTestHelper h){
         var work=machine(h,5);var tool=new ItemStack(Items.IRON_PICKAXE);tool.setDamageValue(40);work.setItem(0,tool);work.setItem(1,new ItemStack(Items.IRON_INGOT));
         int duration=work.recipe().levels()*400;for(int i=0;i<20;i++)work.tick(true,32);
-        h.assertTrue(work.progress==40,"32 RPM did not provide double anvil progress");
+        h.assertTrue(work.progress==20,"32 RPM changed fixed anvil progress");
         for(int i=0;i<20;i++)work.tick(true,128);
-        h.assertTrue(work.progress==200,"128 RPM did not provide eightfold anvil progress");
+        h.assertTrue(work.progress==40,"128 RPM changed fixed anvil progress");
         int progress=work.progress;for(int i=0;i<20;i++)work.tick(false,0);h.assertTrue(work.progress==progress,"Power loss did not pause");
         for(int i=progress;i<duration;i++)work.tick(true,16);
         h.assertTrue(work.getItem(2).is(Items.IRON_PICKAXE)&&work.getItem(2).getDamageValue()==0&&work.durability==16,"Automatic forge timing or output incorrect");h.succeed();

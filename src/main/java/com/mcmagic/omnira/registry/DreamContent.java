@@ -81,7 +81,7 @@ public final class DreamContent {
     private static DeferredBlock<Block> bud(String name,int height,int inset,int light) {
         return block(name,()->new AmethystClusterBlock(height,inset,BlockBehaviour.Properties.ofFullCopy(Blocks.SMALL_AMETHYST_BUD).requiresCorrectToolForDrops().lightLevel(s->light)));
     }
-    private static Block glass(int light) {return new TransparentBlock(stone().noOcclusion().sound(SoundType.AMETHYST)
+    private static Block glass(int light) {return new com.mcmagic.omnira.block.CrystalGlassBlock(stone().noOcclusion().sound(SoundType.AMETHYST)
             .lightLevel(s->light).isRedstoneConductor((s,l,p)->false).isViewBlocking((s,l,p)->false).isSuffocating((s,l,p)->false));}
     private static DeferredBlock<Block> block(String name,Supplier<Block> factory) {
         var block=ModBlocks.BLOCKS.register(name,factory);

@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.state.*;
 
 /** Loaded only when Create exists; each physical port is a real stress consumer. */
 public final class CreateReactionPool {
-    public static final float STRESS_PER_RPM=32;
-    public static float inputStress(float rpm){return com.mcmagic.omnira.compat.create.CrystalShaftInput.sufficient(rpm)?STRESS_PER_RPM*Math.abs(rpm):0;}
+    private static final float TOTAL=1024;
+    public static float inputStress(float rpm){return Math.abs(rpm)>=32?TOTAL:com.mcmagic.omnira.compat.create.CrystalShaftInput.sufficient(rpm)?TOTAL/2:0;}
     public static net.minecraft.world.level.block.Block block(BlockBehaviour.Properties properties){return new PoolBlock(properties);}
     public static BlockEntity entity(BlockPos pos,BlockState state){return new Port(pos,state);}
     public static void tick(BlockEntity entity){if(entity instanceof Port port)port.tick();}
@@ -23,7 +23,7 @@ public final class CreateReactionPool {
         double total=0;var facing=pool.getBlockState().getValue(ReactionPoolBlock.FACING);
         for(int part:new int[]{3,5})if(pool.getLevel().getBlockEntity(pool.getBlockPos().offset(ReactionPoolBlock.offset(facing,part))) instanceof Port port
                 &&port.hasNetwork()&&!port.isOverStressed()&&port.isSpeedRequirementFulfilled())total+=inputStress(port.getSpeed())/1024.0;
-        return total;
+        return Math.min(1,total);
     }
     public static final class PoolBlock extends ReactionPoolBlock implements IRotate {
         public PoolBlock(Properties properties){super(properties);}
@@ -34,7 +34,7 @@ public final class CreateReactionPool {
         private float accountedRpm=Float.NaN;
         public Port(BlockPos pos,BlockState state){super(ModBlockEntityTypes.REACTION_POOL.get(),pos,state);}
         @Override public boolean isSpeedRequirementFulfilled(){return com.mcmagic.omnira.compat.create.CrystalShaftInput.sufficient(getSpeed());}
-        @Override public float calculateStressApplied(){return lastStressApplied=eligible(this)?STRESS_PER_RPM:0;}
+        @Override public float calculateStressApplied(){return lastStressApplied=com.mcmagic.omnira.compat.create.OmniraKineticAccounting.fixedImpact(this,share(this));}
         @Override public void tick(){
             super.tick();if(level==null||level.isClientSide)return;
             if(hasNetwork()){
@@ -43,9 +43,16 @@ public final class CreateReactionPool {
             }else lastStressApplied=0;
         }
     }
-    private static boolean eligible(Port port){
+    private static float share(Port port){
         var pool=ReactionPoolBlock.controller(port.getLevel(),port.getBlockPos());
-        return pool!=null&&pool.complete()&&com.mcmagic.omnira.compat.create.CrystalShaftInput.sufficient(port.getTheoreticalSpeed());
+        if(pool==null||!pool.complete())return 0;
+        float own=inputStress(port.getTheoreticalSpeed());
+        if(own==0)return 0;
+        var facing=pool.getBlockState().getValue(ReactionPoolBlock.FACING);
+        int other=port.getBlockState().getValue(ReactionPoolBlock.PART)==3?5:3;
+        var at=pool.getBlockPos().offset(ReactionPoolBlock.offset(facing,other));
+        if(pool.getLevel().getBlockEntity(at) instanceof Port peer&&inputStress(peer.getTheoreticalSpeed())>0)return TOTAL/2;
+        return own;
     }
     private CreateReactionPool(){}
 }

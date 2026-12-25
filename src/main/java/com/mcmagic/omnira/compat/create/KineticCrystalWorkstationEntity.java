@@ -15,7 +15,7 @@ public final class KineticCrystalWorkstationEntity extends KineticBlockEntity im
     @Override public float shaftSpeed(){return getSpeed();}
     @Override public boolean isSpeedRequirementFulfilled(){return CrystalShaftInput.sufficient(getSpeed());}
     @Override public void setLevel(Level l){super.setLevel(l);work.setLevel(l);}
-    @Override public float calculateStressApplied(){return lastStressApplied=work.infused()&&work.kind()==CrystalWorkstations.Kind.ANVIL?OmniraKineticAccounting.scaledImpact(this,256):OmniraKineticAccounting.fixedImpact(this,256);}
+    @Override public float calculateStressApplied(){return lastStressApplied=OmniraKineticAccounting.fixedImpact(this,256);}
     @Override public void tick(){
         super.tick();work.setBlockState(getBlockState());
         if(level==null||level.isClientSide)return;

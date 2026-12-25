@@ -14,6 +14,48 @@ public final class ToolRepairGameTests {
     private static net.neoforged.neoforge.common.util.FakePlayer player(GameTestHelper h) {
         return new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"RepairTest"));
     }
+    // Same subclass call path as Occultism's non-paste branch, without an optional dependency.
+    private static final class DelegatingRepair extends RepairItemRecipe {
+        DelegatingRepair() { super(CraftingBookCategory.MISC); }
+        @Override public net.minecraft.core.NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+            return super.getRemainingItems(input);
+        }
+    }
+    @GameTest(template="spell_arena") public static void delegatedRepairRemainders(GameTestHelper h) {
+        Recipe<CraftingInput> recipe=new DelegatingRepair();
+        for (Item item : java.util.List.of(Items.IRON_PICKAXE,ModItems.ANALYSIS_CRYSTAL.get())) {
+            var first=new ItemStack(item);
+            first.setDamageValue(5);
+            var input=CraftingInput.of(2,1,java.util.List.of(first,first.copy()));
+            h.assertTrue(recipe.matches(input,h.getLevel()),"Invalid repair inputs");
+            h.assertTrue(recipe.getRemainingItems(input).stream().allMatch(ItemStack::isEmpty),"Unexpected repair remainder");
+        }
+        h.succeed();
+    }
+    @GameTest(template="spell_arena") public static void refreshCrystalPickup(GameTestHelper h) {
+        var player=player(h);
+        for(int side : new int[]{2,3}) for(int damage : new int[]{0,3,7}) for(int corner : new int[]{0,side*side-1}) {
+            var grid=new TransientCraftingContainer(player.inventoryMenu,side,side);
+            int other=side*side-1-corner;
+            var stone=ModItems.PHILOSOPHERS_STONE.get().getDefaultInstance();
+            stone.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Kept"));
+            var crystal=ModItems.ANALYSIS_CRYSTAL.get().getDefaultInstance();
+            crystal.setDamageValue(damage);
+            grid.setItem(corner,stone.copy());
+            grid.setItem(other,crystal);
+            var input=grid.asCraftInput();
+            var recipe=h.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING,input,h.getLevel()).orElseThrow();
+            var output=new ResultContainer();
+            output.setItem(0,recipe.value().assemble(input,h.getLevel().registryAccess()));
+            var slot=new ResultSlot(player,grid,output,0,0,0);
+            var taken=slot.remove(1);
+            slot.onTake(player,taken);
+            h.assertTrue(ItemStack.matches(taken,ModItems.ANALYSIS_CRYSTAL.get().getDefaultInstance()),"Expected one fresh crystal");
+            h.assertTrue(ItemStack.matches(grid.getItem(corner),stone)&&grid.getItem(other).isEmpty(),"Incorrect catalyst remainder");
+            h.assertTrue(player.getInventory().isEmpty(),"Unexpected remainder in inventory");
+        }
+        h.succeed();
+    }
     private static GrindstoneMenu menu(GameTestHelper h,net.minecraft.world.entity.player.Player player) {
         var pos=h.absolutePos(new net.minecraft.core.BlockPos(1,2,1));
         h.getLevel().setBlockAndUpdate(pos,net.minecraft.world.level.block.Blocks.GRINDSTONE.defaultBlockState());

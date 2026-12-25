@@ -269,6 +269,13 @@ public final class ResonanceGameTests {
         h.assertTrue(slot.getItem().is(Items.EMERALD),"Revoked link still authorized beacon payment");
         s.player.closeContainer();channel.finishAndReleaseAll();h.succeed();
     }
+    @GameTest(template="spell_arena",batch="resonance_deck",timeoutTicks=120)
+    public static void linkedShip(GameTestHelper h){
+        if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
+        var s=setup(h,false);
+        s.player.closeContainer();
+        ResonanceShipChecks.run(h,s.player,s.core,s.ball);
+    }
     private record Setup(net.minecraft.server.level.ServerPlayer player,ResonanceMenu menu,CrystalBallBlockEntity ball,ResonanceCoreBlockEntity core) {}
     private static Setup setup(GameTestHelper h,boolean liquid) {
         var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"remote-container");

@@ -36,7 +36,7 @@ public final class CodexClient {
         e.register((state,level,pos,index)->CodexGeometry.color(index,time(),false),MyriadCodexContent.BLOCK.get());
     }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers e){
-        e.registerBlockEntityRenderer(MyriadCodexContent.ENTITY.get(),context->new BlockEntityRenderer<net.minecraft.world.level.block.entity.BlockEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(e,MyriadCodexContent.ENTITY.get(),context->new BlockEntityRenderer<net.minecraft.world.level.block.entity.BlockEntity>(){
             @Override public void render(net.minecraft.world.level.block.entity.BlockEntity entity,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                 var be=MyriadCodexEntity.from(entity);if(be==null)return;
                 double time=be.getLevel()==null?0:be.getLevel().getGameTime()+partial;
@@ -61,7 +61,7 @@ public final class CodexClient {
             }
             @Override public int getViewDistance(){return 96;}
         });
-        e.registerBlockEntityRenderer(MyriadCodexContent.HEART_ENTITY.get(),context->new BlockEntityRenderer<WorldHeartEntity>(){
+        com.mcmagic.omnira.client.StructureRendering.register(e,MyriadCodexContent.HEART_ENTITY.get(),context->new BlockEntityRenderer<WorldHeartEntity>(){
             @Override public void render(WorldHeartEntity be,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
                 double time=be.getLevel()==null?0:be.getLevel().getGameTime()+partial;
                 var source=CodexVisuals.origin(be.link);int fade=source==null?be.fade:source.fade;

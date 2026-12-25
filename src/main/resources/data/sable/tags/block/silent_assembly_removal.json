@@ -1,4 +1,5 @@
 {
   "replace": false,
-  "values": ["omnira:spacetime_waymark", "omnira:stable_fold_gate"]
+  "values": ["omnira:spacetime_waymark", "omnira:stable_fold_gate", "omnira:resonance_core",
+    "omnira:resonant_crystal_ball", "omnira:resonant_liquid_crystal_ball", "omnira:resonant_accumulator_orb"]
 }

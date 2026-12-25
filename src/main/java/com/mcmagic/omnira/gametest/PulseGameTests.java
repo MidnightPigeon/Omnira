@@ -31,13 +31,13 @@ public final class PulseGameTests {
             for(var source:sources)for(int i=1;i<=3;i++)source.inventory.setItem(i,new ItemStack(ModItems.ARCANE_CRYSTAL_GRID.get()));
         });
         h.runAfterDelay(20,()->{
-            var power=PulseNetworks.power(level,pool.getBlockPos());close(h,power.allocated(),8192);close(h,power.factor(1024),8);
-            for(int i=0;i<2;i++)close(h,PulseNetworks.sourceOccupied(level,positions.get(i),faces.get(i)),4096);
+            var power=PulseNetworks.power(level,pool.getBlockPos());close(h,power.allocated(),1024);
+            close(h,PulseNetworks.sourceOccupied(level,positions.get(0),faces.get(0))+PulseNetworks.sourceOccupied(level,positions.get(1),faces.get(1)),1024);
             sources.get(0).enabled=false;
         });
         h.runAfterDelay(30,()->{
-            var power=PulseNetworks.power(level,pool.getBlockPos());h.assertTrue(power.running(),"One live input failed after the other stopped");close(h,power.allocated(),4096);close(h,power.factor(1024),4);
-            close(h,PulseNetworks.sourceOccupied(level,positions.get(0),faces.get(0)),0);close(h,PulseNetworks.sourceOccupied(level,positions.get(1),faces.get(1)),4096);
+            var power=PulseNetworks.power(level,pool.getBlockPos());h.assertTrue(power.running(),"One live input failed after the other stopped");close(h,power.allocated(),1024);
+            close(h,PulseNetworks.sourceOccupied(level,positions.get(0),faces.get(0)),0);close(h,PulseNetworks.sourceOccupied(level,positions.get(1),faces.get(1)),1024);
             for(int i=1;i<=3;i++)sources.get(1).inventory.setItem(i,ItemStack.EMPTY);
         });
         h.runAfterDelay(40,()->{
@@ -46,8 +46,8 @@ public final class PulseGameTests {
             for(int i=1;i<=3;i++){sources.get(1).inventory.setItem(i,new ItemStack(ModItems.ARCANE_CRYSTAL_GRID.get()));sources.get(0).inventory.setItem(i,ItemStack.EMPTY);}sources.get(0).enabled=true;
         });
         h.runAfterDelay(50,()->{
-            close(h,PulseNetworks.power(level,pool.getBlockPos()).allocated(),4608);
-            double sum=0;for(int i=0;i<2;i++)sum+=PulseNetworks.sourceOccupied(level,positions.get(i),faces.get(i));close(h,sum,4608);
+            close(h,PulseNetworks.power(level,pool.getBlockPos()).allocated(),1024);
+            double sum=0;for(int i=0;i<2;i++)sum+=PulseNetworks.sourceOccupied(level,positions.get(i),faces.get(i));close(h,sum,1024);
             h.succeed();
         });
     }
@@ -71,9 +71,9 @@ public final class PulseGameTests {
         var a=PulseOrbEntity.from(h.getBlockEntity(new BlockPos(3,3,3)));var b=PulseOrbEntity.from(h.getBlockEntity(new BlockPos(9,3,3)));
         a.frequency(0,new ItemStack(Items.EMERALD));b.frequency(0,new ItemStack(Items.EMERALD));a.frequency(1,new ItemStack(Items.QUARTZ));b.frequency(1,new ItemStack(Items.QUARTZ));
         table(h,new BlockPos(9,3,4),Direction.SOUTH);var pos=h.absolutePos(new BlockPos(9,3,4));
-        close(h,PulseNetworks.power(h.getLevel(),pos).allocated(),512);
+        close(h,PulseNetworks.power(h.getLevel(),pos).allocated(),256);
         b.frequency(0,new ItemStack(Items.DIAMOND));h.assertTrue(!PulseNetworks.power(h.getLevel(),pos).running(),"Old frequency retained power");
-        b.frequency(0,new ItemStack(Items.EMERALD));close(h,PulseNetworks.power(h.getLevel(),pos).allocated(),512);h.succeed();
+        b.frequency(0,new ItemStack(Items.EMERALD));close(h,PulseNetworks.power(h.getLevel(),pos).allocated(),256);h.succeed();
     }
     @GameTest(template="spell_arena",timeoutTicks=140) public static void nativePulseAfterPhysicsAssembly(GameTestHelper h){
         if(net.neoforged.fml.ModList.get().isLoaded("sable")&&net.neoforged.fml.ModList.get().isLoaded("create"))PulseSableChecks.run(h);else h.succeed();
@@ -99,6 +99,22 @@ public final class PulseGameTests {
         var result=PulseAllocation.solve(List.of(source(512*.95),load(256,256,1)),List.of(new PulseAllocation.Edge(0,1,1)));
         close(h,result.generation()[0]/.95,256/.95);h.succeed();
     }
+    @GameTest(template="spell_arena") public static void unrelatedNetworksStayCached(GameTestHelper h){
+        var left=new BlockPos(3,3,3);var right=new BlockPos(10,3,3);
+        var level=h.getLevel();
+        for(var pos:List.of(left,right)){
+            engine(h,pos,Direction.SOUTH,0);
+            table(h,pos.south(),Direction.SOUTH);
+            close(h,PulseNetworks.power(level,h.absolutePos(pos.south())).allocated(),256);
+        }
+        PulseNetworks.changed(level,h.absolutePos(left));
+        long version=PulseNetworks.topologyVersion(level);
+        close(h,PulseNetworks.power(level,h.absolutePos(right.south())).allocated(),256);
+        h.assertTrue(PulseNetworks.topologyVersion(level)==version,"Unrelated network was rebuilt");
+        close(h,PulseNetworks.power(level,h.absolutePos(left.south())).allocated(),256);
+        h.assertTrue(PulseNetworks.topologyVersion(level)>version,"Edited network stayed stale");
+        h.succeed();
+    }
     private static ManaEngineState engine(GameTestHelper h,BlockPos relative,Direction face,int grids){
         h.setBlock(relative,ModBlocks.MANA_ENGINE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,face));
         var state=((ManaEngineAccess)h.getBlockEntity(relative)).engineState();state.inventory.setItem(0,new ItemStack(ModItems.TEST_SPELL_CORE.get()));
@@ -107,18 +123,18 @@ public final class PulseGameTests {
     private static void table(GameTestHelper h,BlockPos pos,Direction facing){h.setBlock(pos,ModBlocks.ARCANE_ASSEMBLY_TABLE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,facing));}
     @GameTest(template="spell_arena") public static void directNativePriorityAndFirstConnection(GameTestHelper h){
         engine(h,new BlockPos(5,3,6),Direction.NORTH,2);h.setBlock(new BlockPos(5,3,5),PulseContent.ORB.get());
-        var a=new BlockPos(4,3,5);table(h,a,Direction.WEST);var level=h.getLevel();var first=PulseNetworks.power(level,h.absolutePos(a));close(h,first.allocated(),2048);
-        var b=new BlockPos(6,3,5);table(h,b,Direction.EAST);var second=PulseNetworks.power(level,h.absolutePos(b));close(h,second.allocated(),256);close(h,PulseNetworks.power(level,h.absolutePos(a)).allocated(),1792);
-        close(h,PulseNetworks.occupied(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(5,3,5)))),2048);
-        close(h,PulseNetworks.available(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(5,3,5)))),0);
-        close(h,PulseNetworks.sourceOccupied(level,h.absolutePos(new BlockPos(5,3,6)),Direction.NORTH),2048);
+        var a=new BlockPos(4,3,5);table(h,a,Direction.WEST);var level=h.getLevel();var first=PulseNetworks.power(level,h.absolutePos(a));close(h,first.allocated(),256);
+        var b=new BlockPos(6,3,5);table(h,b,Direction.EAST);var second=PulseNetworks.power(level,h.absolutePos(b));close(h,second.allocated(),256);close(h,PulseNetworks.power(level,h.absolutePos(a)).allocated(),256);
+        close(h,PulseNetworks.occupied(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(5,3,5)))),512);
+        close(h,PulseNetworks.available(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(5,3,5)))),1536);
+        close(h,PulseNetworks.sourceOccupied(level,h.absolutePos(new BlockPos(5,3,6)),Direction.NORTH),512);
         var work=((AssemblyAccess)h.getBlockEntity(a)).assembly();work.tickPower(true);h.assertTrue(work.pulsePowered()&&!work.mechanicalPowered(),"Native pulse did not take priority over Create");h.succeed();
     }
     @GameTest(template="spell_arena") public static void parallelSourceAdjacencyExemption(GameTestHelper h){
         engine(h,new BlockPos(4,3,2),Direction.SOUTH,0);engine(h,new BlockPos(6,3,4),Direction.WEST,0);engine(h,new BlockPos(4,3,6),Direction.NORTH,0);
         for(var pos:List.of(new BlockPos(4,3,3),new BlockPos(5,3,4),new BlockPos(4,3,5),new BlockPos(4,3,4)))h.setBlock(pos,PulseContent.WIRE.get());
         table(h,new BlockPos(3,3,4),Direction.WEST);var result=PulseNetworks.power(h.getLevel(),h.absolutePos(new BlockPos(3,3,4)));
-        h.assertTrue(result.connected()&&result.running(),"Parallel wire network disconnected");close(h,result.allocated(),1536*.95);close(h,result.occupied(),1536*.95);
+        h.assertTrue(result.connected()&&result.running(),"Parallel wire network disconnected");close(h,result.allocated(),256);close(h,result.occupied(),256);
         close(h,PulseNetworks.input((PulseWireEntity)h.getBlockEntity(new BlockPos(4,3,4))),1536*.95);h.succeed();
     }
     @GameTest(template="spell_arena") public static void noExternalBypassWhenPulseInsufficient(GameTestHelper h){
@@ -171,7 +187,7 @@ public final class PulseGameTests {
             var center=new BlockPos(x,3,10);for(var face:Direction.Plane.HORIZONTAL)table(h,center.relative(face),face);
         }
         double total=0;for(int x:new int[]{3,9})for(var face:Direction.Plane.HORIZONTAL)total+=PulseNetworks.power(h.getLevel(),h.absolutePos(new BlockPos(x,3,10).relative(face))).allocated();
-        close(h,total,8192);h.succeed();
+        close(h,total,8*256);h.succeed();
     }
     @GameTest(template="spell_arena") public static void sharedSourcesCannotInventAvailablePotential(GameTestHelper h){
         for(int x:new int[]{3,7}){var source=engine(h,new BlockPos(x,3,2),Direction.SOUTH,2);source.inventory.setItem(3,new ItemStack(ModItems.OMNI_CRYSTAL_GRID.get()));}
@@ -180,7 +196,7 @@ public final class PulseGameTests {
             for(var face:Direction.Plane.HORIZONTAL)if(x==11||face!=Direction.NORTH)table(h,pos.relative(face),face);
         }
         double total=0;for(int x:new int[]{3,7,11})for(var face:Direction.Plane.HORIZONTAL)if(x==11||face!=Direction.NORTH)total+=PulseNetworks.power(h.getLevel(),h.absolutePos(new BlockPos(x,3,3).relative(face))).allocated();
-        close(h,total,8192);for(int x:new int[]{3,7,11})close(h,PulseNetworks.available(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(x,3,3)))),0);h.succeed();
+        close(h,total,10*256);for(int x:new int[]{3,7,11})close(h,PulseNetworks.available(PulseOrbEntity.from(h.getBlockEntity(new BlockPos(x,3,3)))),5632);h.succeed();
     }
     @GameTest(template="spell_arena") public static void accumulatorRecipesAndUpgradePreservation(GameTestHelper h){
         var manager=h.getLevel().getRecipeManager();var inventory=new net.minecraft.world.SimpleContainer(7);var input=new com.mcmagic.omnira.recipe.AssemblyRecipe.Input(inventory);
@@ -202,7 +218,7 @@ public final class PulseGameTests {
         level.setBlockAndUpdate(from,ModBlocks.SPACETIME_PORT.get().defaultBlockState().setValue(com.mcmagic.omnira.space.SpacetimePortBlock.FACING,Direction.EAST));
         level.setBlockAndUpdate(to,ModBlocks.SPACETIME_PORT.get().defaultBlockState().setValue(com.mcmagic.omnira.space.SpacetimePortBlock.FACING,Direction.NORTH));
         var a=com.mcmagic.omnira.space.SpacetimePortState.at(level,from);var b=com.mcmagic.omnira.space.SpacetimePortState.at(level,to);
-        h.assertTrue(com.mcmagic.omnira.space.SpacetimePortState.pair(a,b),"Native port pairing failed");close(h,PulseNetworks.power(level,h.absolutePos(new BlockPos(9,3,8))).allocated(),512);
+        h.assertTrue(com.mcmagic.omnira.space.SpacetimePortState.pair(a,b),"Native port pairing failed");close(h,PulseNetworks.power(level,h.absolutePos(new BlockPos(9,3,8))).allocated(),256);
         close(h,PulseOutput.mode(level,h.absolutePos(new BlockPos(3,3,3)),Direction.EAST),PulseOutput.PULSE);h.succeed();
     }
     @GameTest(template="spell_arena") public static void remoteWireUsesLocalPortFaceAndInvalidatesPair(GameTestHelper h){
@@ -225,7 +241,7 @@ public final class PulseGameTests {
         var a=PulseOrbEntity.from(level.getBlockEntity(aPos));var b=PulseOrbEntity.from(remote.getBlockEntity(bPos));a.frequency(0,new ItemStack(Items.CLAY_BALL));b.frequency(0,new ItemStack(Items.CLAY_BALL));a.frequency(1,new ItemStack(Items.QUARTZ));b.frequency(1,new ItemStack(Items.QUARTZ));
         var target=bPos.east();remote.setBlockAndUpdate(target,ModBlocks.ARCANE_ASSEMBLY_TABLE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.EAST));
         PulseNetworks.available(b);h.assertTrue(!PulseNetworks.power(remote,target).running(),"Unstabilized frequency crossed dimensions");
-        a.upgrade.setStackInSlot(0,new ItemStack(ModItems.SPACETIME_STABILIZATION_UPGRADE.get()));close(h,PulseNetworks.power(remote,target).allocated(),512);
+        a.upgrade.setStackInSlot(0,new ItemStack(ModItems.SPACETIME_STABILIZATION_UPGRADE.get()));close(h,PulseNetworks.power(remote,target).allocated(),256);
         h.assertTrue(b.stabilized(),"Stabilization was not shared");
         var plate=b.upgrade.extractItem(0,1,false);h.assertTrue(plate.is(ModItems.SPACETIME_STABILIZATION_UPGRADE.get())&&!a.stabilized(),"Remote removal copied the shared upgrade");
         h.assertTrue(!PulseNetworks.power(remote,target).running(),"Removing shared stabilization retained cross-dimension power");

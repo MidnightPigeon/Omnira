@@ -20,7 +20,31 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class WonderlandPokerStandBlockEntity extends BlockEntity {
     public enum Suit { HEART, SPADE, DIAMOND, CLUB }
     private int phase,progress;
-    private boolean ownsForcedChunk;
+    private boolean ownsForcedChunk,structureTicket;
+    private static final java.util.Map<ServerLevel,java.util.Map<ChunkPos,java.util.Set<WonderlandPokerStandBlockEntity>>> MOVING=new java.util.WeakHashMap<>();
+    private ChunkPos indexed;
+    private ChunkPos activeChunk(){
+        var center=com.mcmagic.omnira.travel.TravelFrame.world(level,worldPosition.getCenter());
+        return center==null?null:new ChunkPos(BlockPos.containing(center));
+    }
+    private void updateIndex(ServerLevel server,ChunkPos next){
+        if(java.util.Objects.equals(indexed,next))return;
+        var map=MOVING.computeIfAbsent(server,k->new java.util.HashMap<>());
+        if(indexed!=null){
+            var group=map.get(indexed);
+            if(group!=null&&group.remove(this)&&group.isEmpty())map.remove(indexed);
+        }
+        indexed=next;
+        if(next!=null)map.computeIfAbsent(next,k->new java.util.HashSet<>()).add(this);
+    }
+    @Override public void setRemoved(){
+        if(level instanceof ServerLevel server)updateIndex(server,null);
+        super.setRemoved();
+    }
+    @Override public void onChunkUnloaded(){
+        if(level instanceof ServerLevel server)updateIndex(server,null);
+        super.onChunkUnloaded();
+    }
     public WonderlandPokerStandBlockEntity(BlockPos pos,BlockState state){super(ModBlockEntityTypes.WONDERLAND_POKER_STAND.get(),pos,state);}
     public Suit suit(){
         int index=phase;
@@ -36,12 +60,25 @@ public final class WonderlandPokerStandBlockEntity extends BlockEntity {
     private void ensureForcedChunk(){
         if(!(level instanceof ServerLevel server)||!valid())return;
         var chunk=new ChunkPos(worldPosition);
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(server,worldPosition)){
+            if(ownsForcedChunk){
+                if(server.getForcedChunks().contains(chunk.toLong()))server.setChunkForced(chunk.x,chunk.z,false);
+                ownsForcedChunk=false;setChanged();
+            }
+            if(!structureTicket)structureTicket=com.mcmagic.omnira.compat.SablePoker.ticket(server,worldPosition,true);
+            return;
+        }
         if(!server.getForcedChunks().contains(chunk.toLong())){
             server.setChunkForced(chunk.x,chunk.z,true);ownsForcedChunk=true;setChanged();
         }
     }
     public void releaseForcedChunk(){
-        if(!(level instanceof ServerLevel server)||!ownsForcedChunk)return;
+        if(!(level instanceof ServerLevel server))return;
+        if(com.mcmagic.omnira.travel.TravelFrame.plot(server,worldPosition)){
+            structureTicket=com.mcmagic.omnira.compat.SablePoker.ticket(server,worldPosition,false);
+            return;
+        }
+        if(!ownsForcedChunk)return;
         var chunk=new ChunkPos(worldPosition);
         var loaded=server.getChunkSource().getChunk(chunk.x,chunk.z,ChunkStatus.FULL,false);
         if(loaded instanceof LevelChunk full)for(var entry:full.getBlockEntities().entrySet()){
@@ -62,14 +99,15 @@ public final class WonderlandPokerStandBlockEntity extends BlockEntity {
     }
     public void tick(){
         if(!(level instanceof ServerLevel server)||!valid())return;
-        if(server.getGameTime()%100==0)ensureForcedChunk();
+        if(server.getGameTime()%100==0||(!structureTicket&&com.mcmagic.omnira.travel.TravelFrame.plot(server,worldPosition)))ensureForcedChunk();
+        if(structureTicket)updateIndex(server,activeChunk());
         if(!server.getBiome(worldPosition).is(RecurrenceGarden.BIOME)&&!StilledTime.stopped(server,worldPosition)){
             progress+=FleetingTime.accelerated(server,worldPosition)?2:1;
             if(progress>=RecurrenceGarden.PERIOD){progress-=RecurrenceGarden.PERIOD;advancePhase(server);}
         }
         var shown=suit();
         if(server.getGameTime()%600==0)for(var player:server.players()){
-            if(!new ChunkPos(player.blockPosition()).equals(new ChunkPos(worldPosition))||!player.isAlive()||player.isSpectator())continue;
+            if(!new ChunkPos(player.blockPosition()).equals(activeChunk())||!player.isAlive()||player.isSpectator())continue;
             switch(shown){
                 case HEART->{player.addEffect(new MobEffectInstance(MobEffects.HEAL,1,1));player.addEffect(new MobEffectInstance(MobEffects.SATURATION,1,0));}
                 case SPADE->{player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED,1200,1));player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,1200,1));}
@@ -81,7 +119,7 @@ public final class WonderlandPokerStandBlockEntity extends BlockEntity {
     }
     private void reward(ServerLevel server){
         for(var player:server.players()){
-            if(!player.isAlive()||player.isSpectator()||!new ChunkPos(player.blockPosition()).equals(new ChunkPos(worldPosition)))continue;
+            if(!player.isAlive()||player.isSpectator()||!new ChunkPos(player.blockPosition()).equals(activeChunk()))continue;
             var cube=clubReward(server.random);
             if(!player.getInventory().add(cube))player.drop(cube,false);
         }
@@ -91,7 +129,13 @@ public final class WonderlandPokerStandBlockEntity extends BlockEntity {
     }
     public static int clubBonus(net.minecraft.world.entity.Entity entity){
         if(entity==null||!(entity.level() instanceof ServerLevel server))return 0;
-        var pos=entity.blockPosition();var chunk=server.getChunkSource().getChunk(pos.getX()>>4,pos.getZ()>>4,ChunkStatus.FULL,false);
+        var pos=entity.blockPosition();
+        var map=MOVING.get(server);
+        if(map!=null){
+            var group=map.get(new ChunkPos(pos));
+            if(group!=null)for(var stand:group)if(!stand.isRemoved()&&stand.valid()&&stand.suit()==Suit.CLUB)return 1;
+        }
+        var chunk=server.getChunkSource().getChunk(pos.getX()>>4,pos.getZ()>>4,ChunkStatus.FULL,false);
         if(!(chunk instanceof LevelChunk full))return 0;
         for(var blockEntity:full.getBlockEntities().values())if(blockEntity instanceof WonderlandPokerStandBlockEntity stand
                 &&stand.valid()&&stand.suit()==Suit.CLUB)return 1;

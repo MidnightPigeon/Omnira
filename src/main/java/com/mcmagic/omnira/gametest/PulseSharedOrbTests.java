@@ -49,9 +49,9 @@ public final class PulseSharedOrbTests {
         source(h,3);var a=orb(h,3);var b=orb(h,4);tune(a,Items.BRICK);tune(b,Items.BRICK);
         same(h,PulseNetworks.available(a),8192);same(h,PulseNetworks.available(b),8192);
         var pos=new BlockPos(4,3,5);h.setBlock(pos,ModBlocks.ARCANE_ASSEMBLY_TABLE.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,Direction.SOUTH));
-        same(h,PulseNetworks.power(h.getLevel(),h.absolutePos(pos)).allocated(),2048);
-        same(h,PulseNetworks.occupied(a),2048);same(h,PulseNetworks.occupied(b),2048);
-        same(h,PulseNetworks.available(a),6144);same(h,PulseNetworks.available(b),6144);h.succeed();
+        same(h,PulseNetworks.power(h.getLevel(),h.absolutePos(pos)).allocated(),256);
+        same(h,PulseNetworks.occupied(a),256);same(h,PulseNetworks.occupied(b),256);
+        same(h,PulseNetworks.available(a),7936);same(h,PulseNetworks.available(b),7936);h.succeed();
     }
     @GameTest(template="spell_arena") public static void strongestUpgradeSharedAndExcessReturned(GameTestHelper h){
         var a=orb(h,3);var b=orb(h,9);a.upgrade.setStackInSlot(0,new ItemStack(ModItems.BASIC_STACKING_UPGRADE.get()));b.upgrade.setStackInSlot(0,new ItemStack(ModItems.INFUSED_STACKING_UPGRADE.get()));
