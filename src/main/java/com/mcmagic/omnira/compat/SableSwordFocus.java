@@ -45,6 +45,24 @@ public final class SableSwordFocus {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.mcmagic.omnira.network.ArrivalReset());
         });
     }
+    // Transport the previous position by the change of pose, never by the absolute plot offset.
+    public static java.util.function.Predicate<net.minecraft.world.entity.Entity> flight(Player player){
+        var ship=((EntityMovementExtension)player).sable$getTrackingSubLevel();
+        if(ship==null)return null;
+        var previous=new dev.ryanhcode.sable.companion.math.Pose3d(ship.logicalPose());
+        return projectile->{
+            if(ship.isRemoved())return false;
+            var local=previous.transformPositionInverse(projectile.position());
+            var bounds=ship.getPlot().getBoundingBox();
+            if(local.x<bounds.minX()-1 || local.x>bounds.maxX()+2 || local.z<bounds.minZ()-1
+                    || local.z>bounds.maxZ()+2 || local.y<bounds.minY()-1 || local.y>bounds.maxY()+4)return false;
+            var pose=ship.logicalPose();
+            projectile.setPos(pose.transformPosition(local));
+            projectile.setDeltaMovement(pose.transformNormal(previous.transformNormalInverse(projectile.getDeltaMovement())));
+            previous.set(pose);
+            return true;
+        };
+    }
     public static Supplier<Vec3> capture(Player player){
         var container=SubLevelContainer.getContainer(player.level());
         if(container==null)return null;

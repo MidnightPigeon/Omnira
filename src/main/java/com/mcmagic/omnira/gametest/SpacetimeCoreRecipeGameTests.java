@@ -23,16 +23,28 @@ public final class SpacetimeCoreRecipeGameTests {
     public static void coreAssembly(GameTestHelper h){
         var recipe=(AdvancedForgeRecipe)recipe(h,"advanced_assembly_table/spacetime_spell_core");
         var inventory=new SimpleContainer(9);
-        for(int i=0;i<6;i++)inventory.setItem(i,item(i%2==0?"time_warp_point":"spatial_crystal_shard",1));
+        for(int i=0;i<6;i++)inventory.setItem(i,item(i%2==0?"time_warp_point":"space_warp_point",1));
         inventory.setItem(6,item("time_microcore",1));inventory.setItem(7,item("light_dark_spell_core",1));inventory.setItem(8,item("space_microcore",1));
         var input=new AdvancedForgeRecipe.Input(inventory);
         h.assertTrue(recipe.matches(input,h.getLevel()),"Shapeless inner materials rejected");
         var result=recipe.assemble(input,h.getLevel().registryAccess());
         h.assertTrue(result.is(item("spacetime_spell_core",1).getItem())&&result.getCount()==1,"Wrong core output");
+        for(int i=1;i<6;i+=2)inventory.setItem(i,item("spatial_crystal_shard",1));
+        h.assertTrue(!recipe.matches(input,h.getLevel()),"Old shard recipe still accepted");
+        for(int i=1;i<6;i+=2)inventory.setItem(i,item("space_warp_point",1));
         inventory.setItem(7,item("dream_spell_core",1));
         h.assertTrue(!recipe.matches(input,h.getLevel()),"Dream core accepted");
         inventory.setItem(7,item("light_dark_spell_core",1));inventory.setItem(0,ItemStack.EMPTY);
         h.assertTrue(!recipe.matches(input,h.getLevel()),"Missing warp point accepted");h.succeed();
+    }
+    @GameTest(template="spell_arena") public static void condenseSpatialBlock(GameTestHelper h){
+        var recipe=(com.mcmagic.omnira.recipe.CondensationRecipe)recipe(h,"condensation/space_warp_point");
+        var input=new SingleRecipeInput(item("spatial_crystal_block",1));
+        h.assertTrue(recipe.advanced()&&recipe.manaCost()==300&&recipe.matches(input,h.getLevel()),"Spatial condensation cost or input mismatch");
+        h.assertTrue(!recipe.matches(new SingleRecipeInput(item("spatial_crystal_shard",8)),h.getLevel()),"Legacy shard input accepted");
+        var result=recipe.assemble(input,h.getLevel().registryAccess());
+        h.assertTrue(ItemStack.matches(result,item("space_warp_point",1)),"Wrong spatial condensation output");
+        h.succeed();
     }
     @GameTest(template="spell_arena") public static void forgeConsumesAnalysisCrystals(GameTestHelper h){
         var recipe=(AdvancedForgeRecipe)recipe(h,"advanced_assembly_table/crystallized_philosophers_stone");

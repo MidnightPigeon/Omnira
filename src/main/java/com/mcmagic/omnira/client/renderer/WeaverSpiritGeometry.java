@@ -99,6 +99,13 @@ public final class WeaverSpiritGeometry {
                 {15,-9,-5,3,2,10},{15,-3,-5,3,2,10},{15,6,-5,3,2,10},{15,12,-5,3,2,10},
                 {8,15,-4,6,3,2},{8,15,2,6,3,2},{8,-19,-4,6,3,2},{8,-19,2,6,3,2},{13,11,-3,3,4,6},{13,-15,-3,3,4,6},
                 {3,10,-9,2,5,7},{3,-15,3,2,5,7}})fill(pixels,0,0,b);
+        // Recessed crystal markers follow the outer ribs, clear of the two rotating gear faces.
+        for(int z:new int[]{-7,5}){
+            for(int y:new int[]{-11,1,13}){
+                fill(pixels,0,6,new int[]{17,y-1,z,1,4,2});
+                fill(pixels,2,0,new int[]{18,y,z,1,2,2});
+            }
+        }
         // Continuous shafts terminate behind the exposed gear faces, never in front of the teeth.
         for(int[] b:new int[][]{{3,-6,-1,18,2,2},{3,9,-1,18,2,2},
                 {7,-7,-18,2,2,19},{7,4,0,2,2,18},

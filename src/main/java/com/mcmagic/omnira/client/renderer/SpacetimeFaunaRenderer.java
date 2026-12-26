@@ -108,13 +108,24 @@ public final class SpacetimeFaunaRenderer<T extends PathfinderMob> extends MobRe
                     leg.y-=(float)Math.max(0,Math.sin(phase))*stride*.8F;
                 }
             }else if(entity instanceof RiftMantis mantis){
-                for(int i=0;i<4;i++)parts.get("leg"+i).xRot+=(float)Math.cos(walk*.8+i*Math.PI)*amount*.3F;
-                float raise=mantis.windup()>0?.7F:0;parts.get("scythe_left").xRot-=raise;parts.get("scythe_right").xRot-=raise;
+                for(int i=0;i<4;i++){
+                    double phase=walk*.8+(i==0||i==3?0:Math.PI);
+                    parts.get("leg"+i).xRot+=(float)Math.cos(phase)*amount*.3F;
+                    parts.get("shin"+i).xRot+=(float)Math.max(0,Math.sin(phase))*amount*.24F;
+                }
+                float windup=20-mantis.windup()+Math.clamp(age-entity.tickCount,0F,1F);
+                float raise=mantis.windup()>0?.7F*Math.clamp(windup/5F,0F,1F):0;
+                parts.get("scythe_left").xRot-=raise;
+                parts.get("scythe_right").xRot-=raise;
                 parts.get("scythe_left").yRot-=raise*.42F; parts.get("scythe_right").yRot+=raise*.42F;
                 parts.get("head").yRot=yaw*.01F;
             }else if(entity instanceof RiftMoth moth){
                 float flap=(float)Math.sin(age*.65F)*.55F;parts.get("wing_left").zRot+=flap;parts.get("wing_right").zRot-=flap;
                 parts.get("body").y+=(float)Math.sin(age*.13)*.35F;
+                parts.get("body").xRot+=(float)Math.sin(age*.32F-.6F)*.09F;
+                float sway=(float)Math.sin(age*.18F)*.13F;
+                parts.get("antenna_left").zRot+=sway;
+                parts.get("antenna_right").zRot-=sway;
                 int region=moth.region();float blend=region==1?0:region==2?1:(float)(Math.sin(age*.035)+1)*.5F;
                 int r=(int)(224-68*blend),g=(int)(246-41*blend),b=(int)(174+81*blend);wingColor=0xD0000000|r<<16|g<<8|b;
             }

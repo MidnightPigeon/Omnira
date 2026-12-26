@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Infusion motes stay within the occupied crystal shape, including stairs and slabs. */
 public final class InfusedCrystalBlock extends TransparentBlock implements EntityBlock {
+    @Override protected boolean skipRendering(BlockState state,BlockState other,net.minecraft.core.Direction face){
+        return CrystalGlassBlock.solidCrystal(other)||super.skipRendering(state,other,face);
+    }
     public InfusedCrystalBlock(Properties properties){super(properties);}
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new Motes(pos,state);}
     public static final class Motes extends BlockEntity {

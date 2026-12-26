@@ -197,6 +197,8 @@ public final class ReactionPoolBlockEntity extends BlockEntity implements MenuPr
     }
     public static void tick(Level level,BlockPos pos,BlockState state,ReactionPoolBlockEntity pool){
         if(!pool.controller()||level.isClientSide)return;
+        // A partially loaded footprint cannot establish that a catalyst was removed.
+        if(!pool.footprintLoaded())return;
         pool.failMissingCatalysts();
         var pulse=com.mcmagic.omnira.pulse.PulseNetworks.power(level,pos);
         boolean previousPulse=pool.pulsePowered,previousConnection=pool.pulseConnected;
@@ -226,7 +228,11 @@ public final class ReactionPoolBlockEntity extends BlockEntity implements MenuPr
         if(pool.powered()&&pool.reacting()&&level.getGameTime()%20==0)pool.changed();
     }
     /** Settled input and output are proportional cumulative integers, including non-divisible mod recipes. */
+    private boolean footprintLoaded(){
+        return level!=null && level.hasChunksAt(worldPosition.offset(-1,-1,-1),worldPosition.offset(1,1,1));
+    }
     public void advance(double work){
+        if(!footprintLoaded())return;
         failMissingCatalysts();
         if(work<=0)return;
         for(var job:new ArrayList<>(jobs))advanceJob(job,work);

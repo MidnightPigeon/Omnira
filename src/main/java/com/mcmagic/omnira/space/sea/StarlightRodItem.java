@@ -11,11 +11,25 @@ import net.neoforged.neoforge.common.*;
 
 public final class StarlightRodItem extends FishingRodItem {
     public StarlightRodItem() {
-        super(new Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.UNBREAKABLE, new Unbreakable(true))
-                .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2F)));
+        super(properties());
+    }
+
+    public static FishingRodItem create() {
+        if (net.neoforged.fml.ModList.get().isLoaded("tide"))
+            return com.mcmagic.omnira.compat.tide.TideStarlightRod.make();
+        return new StarlightRodItem();
+    }
+
+    public static Properties properties() {
+        return new Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.UNBREAKABLE, new Unbreakable(true))
+                .attributes(SwordItem.createAttributes(Tiers.IRON, 3, -2F));
     }
 
     @Override public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        return hurtEnemyForStar(stack, target, attacker);
+    }
+
+    public static boolean hurtEnemyForStar(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!target.level().isClientSide) target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600), attacker);
         return true;
     }
@@ -25,25 +39,29 @@ public final class StarlightRodItem extends FishingRodItem {
     @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
         boolean casting = player.fishing == null;
-        var rod=player.getItemInHand(hand);
-        if(!casting && (level.isClientSide ? com.mcmagic.omnira.compat.TideFishing.interact()
-                : ((StarlightFloat)player.fishing).omnira$beginGame(rod)))
-            return net.minecraft.world.InteractionResultHolder.success(rod);
         var result = super.use(level, player, hand);
         if (casting && !level.isClientSide && player.fishing != null) ((StarlightFloat)player.fishing).omnira$castWith(player.getItemInHand(hand));
         return result;
     }
 
-    private boolean allowed(Holder<Enchantment> enchantment) {
+    private static boolean allowed(Holder<Enchantment> enchantment) {
         return !enchantment.is(Enchantments.UNBREAKING) && !enchantment.is(Enchantments.MENDING);
     }
 
     @Override public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return supportsEnchantmentForStar(stack, enchantment);
+    }
+
+    public static boolean supportsEnchantmentForStar(ItemStack stack, Holder<Enchantment> enchantment) {
         return allowed(enchantment) && (Items.IRON_SWORD.getDefaultInstance().supportsEnchantment(enchantment)
                 || Items.FISHING_ROD.getDefaultInstance().supportsEnchantment(enchantment));
     }
 
     @Override public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+        return primaryForStar(stack, enchantment);
+    }
+
+    public static boolean primaryForStar(ItemStack stack, Holder<Enchantment> enchantment) {
         return allowed(enchantment) && (Items.IRON_SWORD.getDefaultInstance().isPrimaryItemFor(enchantment)
                 || Items.FISHING_ROD.getDefaultInstance().isPrimaryItemFor(enchantment));
     }

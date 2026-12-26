@@ -14,7 +14,7 @@ public final class StarflowFishing {
         return level.sendParticles(particle,x,pos.getY()+fluid.getHeight(level,pos)+(original==ParticleTypes.SPLASH || bubble?-.075:.025),z,count,dx,bubble?dy:0,dz,Math.min(speed,.04));
     }
     /** Small local cues remain visible to the angler outside the normal particle packet radius. */
-    public static void showPhase(net.minecraft.world.entity.projectile.FishingHook hook,int phase,boolean star,int biteAge){
+    public static void showPhase(net.minecraft.world.entity.projectile.Projectile hook,int phase,boolean star,int biteAge){
         if(phase==0)return;
         int tick=hook.tickCount;
         boolean sparkle=star && tick%8==0;

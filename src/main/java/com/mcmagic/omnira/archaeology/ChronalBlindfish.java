@@ -10,6 +10,14 @@ import net.minecraft.world.level.Level;
 public final class ChronalBlindfish extends AbstractFish {
     public ChronalBlindfish(EntityType<? extends ChronalBlindfish> type,Level level){super(type,level);}
     @Override public boolean isInWater(){return super.isInWater()||isInFluidType(MireContent.TYPE.get());}
+    @Override protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level){
+        return new com.mcmagic.omnira.space.sea.FishNavigation(this,level,MireContent.TYPE);
+    }
+    @Override protected void customServerAiStep(){
+        super.customServerAiStep();
+        if(isEyeInFluidType(MireContent.TYPE.get()))
+            setDeltaMovement(getDeltaMovement().add(0,.005,0));
+    }
     @Override public ItemStack getBucketItemStack(){return new ItemStack(ArchaeologyContent.BLINDFISH_BUCKET.get());}
     @Override protected SoundEvent getFlopSound(){return SoundEvents.COD_FLOP;}
     @Override protected SoundEvent getDeathSound(){return SoundEvents.COD_DEATH;}

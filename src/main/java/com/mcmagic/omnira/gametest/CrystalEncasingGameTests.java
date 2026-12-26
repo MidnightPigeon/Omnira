@@ -116,6 +116,23 @@ public final class CrystalEncasingGameTests {
             ((IWrenchable)state.getBlock()).onWrenched(state,context);
             var changed=h.getLevel().getBlockState(pos);
             h.assertTrue(block.hasShaftTowards(h.getLevel(),pos,changed,face)!=before,"Wrench must toggle axial connection");
+            if(i!=0){
+                var opposite=face.getOpposite();
+                boolean front=!before,other=block.hasShaftTowards(h.getLevel(),pos,state,opposite);
+                var wrench=new ItemStack(com.simibubi.create.AllItems.WRENCH.get());
+                player.setItemInHand(InteractionHand.MAIN_HAND,wrench);
+                for(var side:java.util.List.of(opposite,face,opposite)){
+                    var toggle=new UseOnContext(h.getLevel(),player,InteractionHand.MAIN_HAND,wrench,hit.withDirection(side));
+                    ((IWrenchable)changed.getBlock()).onWrenched(changed,toggle);
+                    changed=h.getLevel().getBlockState(pos);
+                    if(side==opposite)other=!other;else front=!front;
+                    h.assertTrue(changed.is(wrapped.get(i))&&changed.getValue(BlockStateProperties.AXIS)==axis
+                            &&block.hasShaftTowards(h.getLevel(),pos,changed,opposite)==other
+                            &&block.hasShaftTowards(h.getLevel(),pos,changed,face)==front,
+                            "Wrong cog shaft state after wrenching "+side);
+                }
+                player.setItemInHand(InteractionHand.MAIN_HAND,casing);
+            }
             ((IWrenchable)changed.getBlock()).onSneakWrenched(changed,context);
             h.assertTrue(h.getLevel().getBlockState(pos).equals(original),"Unwrap must preserve original axis and component");
         }

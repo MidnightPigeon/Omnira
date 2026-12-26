@@ -10,6 +10,17 @@ import net.minecraft.world.item.ItemStack;
 
 /** Read-only weapon context for a vanilla player attack made with the offhand rod. */
 public final class RodStrike {
+    public static void hit(Player player,ItemStack rod,Entity target){
+        if(rod.isEmpty()||player==null||player.isSpectator()
+                ||target==player||!target.isAlive()||target.isSpectator())return;
+        if(target instanceof net.minecraft.world.entity.player.Player other&&!player.canHarmPlayer(other))return;
+        if(player.getMainHandItem()==rod)player.attack(target);
+        else if(player.getOffhandItem()==rod)((Wielder)player).omnira$offhandStrike(target);
+    }
+    public static void bonus(net.minecraft.util.RandomSource random,java.util.List<ItemStack> catchItems){
+        if(random.nextInt(5)==0)catchItems.add(StarlightContent.DUST_ITEM.get().getDefaultInstance());
+        if(random.nextInt(100)<3)catchItems.add(com.mcmagic.omnira.registry.ModItems.NIGHT_HERON_STATUE.get().getDefaultInstance());
+    }
     public interface Wielder { void omnira$offhandStrike(Entity target); }
     private final Map<Holder<Attribute>,AttributeInstance> attributes=new HashMap<>();
 

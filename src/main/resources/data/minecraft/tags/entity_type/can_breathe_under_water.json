@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "omnira:stardust_fish",
     "omnira:star_jellyfish",
     "omnira:void_manta"
   ]

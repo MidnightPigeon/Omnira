@@ -14,7 +14,7 @@
       "trigger": "minecraft:fishing_rod_hooked",
       "conditions": {
         "rod": {"items": "omnira:starlight_fishing_rod"},
-        "entity": {"type": "minecraft:fishing_bobber"},
+        "entity": {"type": "#omnira:starlight_bobbers"},
         "item": {"items": "omnira:night_heron_statue"}
       }
     }

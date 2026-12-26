@@ -118,6 +118,23 @@ public final class ReactionPoolGameTests {
         h.assertTrue(!view.reacting()&&view.items.getStackInSlot(0).is(Items.DIAMOND),"Completion left stale client reservation");h.succeed();
     }
     private static final IFluidHandler.FluidAction SIMULATE=IFluidHandler.FluidAction.SIMULATE;
+    @GameTest(template="spell_arena") public static void refinedPoolResumesAt7400(GameTestHelper h){
+        var pool=pool(h);var level=h.getLevel();var access=level.registryAccess();
+        var recipe=level.getRecipeManager().getAllRecipesFor(ModRecipes.REACTION_TYPE.get()).stream()
+                .filter(r->r.id().toString().equals("omnira:reaction/refined_spacetime")).findFirst().orElseThrow().value();
+        level.setBlockAndUpdate(pool.getBlockPos().below(),((BlockItem)recipe.support().getItems()[0].getItem()).getBlock().defaultBlockState());
+        for(int i=0;i<2;i++)pool.items.setStackInSlot(i,recipe.items().get(i).ingredient().getItems()[0].copy());
+        pool.manualFluid.fill(recipe.fluidResult().copyWithAmount(7000),EXECUTE);
+        pool.manualFluid.fill(recipe.fluid().copy(),EXECUTE);
+        h.assertTrue(pool.start(recipe),"Refining did not start");
+        pool.advance(recipe.duration()*.4);
+        h.assertTrue(pool.fluids.amount(recipe.fluidResult())==7400,"Expected four installments");
+        var copy=new ReactionPoolBlockEntity(pool.getBlockPos(),pool.getBlockState());
+        copy.loadWithComponents(pool.saveWithFullMetadata(access),access);copy.setLevel(level);
+        copy.advance(recipe.duration());
+        h.assertTrue(!copy.reacting()&&copy.fluids.amount(recipe.fluidResult())==8000&&copy.fluids.total()==8000,"Lost refining installments on reload");
+        h.succeed();
+    }
     private static ReactionPoolBlockEntity pool(GameTestHelper h){
         var pos=h.absolutePos(new BlockPos(5,3,5));
         h.assertTrue(ReactionPoolBlock.place(h.getLevel(),pos,Direction.NORTH),"Pool placement failed");

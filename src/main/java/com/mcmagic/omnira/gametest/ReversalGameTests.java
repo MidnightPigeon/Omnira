@@ -27,6 +27,26 @@ public final class ReversalGameTests {
         for(int i=0;i<63;i++)copy.tick();
         h.assertTrue(copy.getItem(1).is(ModItems.TIME_MICROCORE.get())&&copy.energy()==7,"Resumed instrument changed output or energy");h.succeed();
     }
+    @GameTest(template="spell_arena") public static void spatialAlternatives(GameTestHelper h){
+        var pos=h.absolutePos(new BlockPos(3,3,3));var level=h.getLevel();
+        level.setBlockAndUpdate(pos,ReversalContent.MACHINE.get().defaultBlockState());
+        var be=(ReversalBlockEntity)level.getBlockEntity(pos);
+        var shard=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("omnira:spatial_crystal_shard"));
+        be.setItem(2,new ItemStack(ModItems.TIME_WARP_POINT.get()));
+        for(var stack:java.util.List.of(new ItemStack(shard,8),new ItemStack(ModItems.SPACE_WARP_POINT.get(),2))){
+            be.setItem(0,stack);
+            for(int i=0;i<100;i++)be.tick();
+            h.assertTrue(be.getItem(0).isEmpty()&&be.getItem(1).is(ModItems.SPACE_MICROCORE.get())&&be.getItem(1).getCount()==1,"Space microcore conversion failed");
+            be.setItem(1,ItemStack.EMPTY);
+        }
+        var recipe=(com.mcmagic.omnira.reversal.ReversalRecipe)level.getRecipeManager().byKey(
+                net.minecraft.resources.ResourceLocation.parse("omnira:spacetime_reversal/unstable_spacetime_aggregate")).orElseThrow().value();
+        var choices=recipe.outputs(new ItemStack(ModItems.UNSTABLE_SPACETIME_AGGREGATE.get()));
+        h.assertTrue(choices.size()==2&&choices.stream().allMatch(s->s.getCount()==8)
+                &&choices.stream().anyMatch(s->s.is(ModItems.TIME_WARP_POINT.get()))
+                &&choices.stream().anyMatch(s->s.is(ModItems.SPACE_WARP_POINT.get())),"Expected two equal-weight stacks of eight");
+        h.succeed();
+    }
     @GameTest(template="spell_arena") public static void aggregateReturnsEightPoints(GameTestHelper h){
         var pos=h.absolutePos(new BlockPos(3,3,3));h.getLevel().setBlockAndUpdate(pos,ReversalContent.MACHINE.get().defaultBlockState());
         var be=(ReversalBlockEntity)h.getLevel().getBlockEntity(pos);
@@ -34,7 +54,7 @@ public final class ReversalGameTests {
         com.mcmagic.omnira.progression.BranchProgress.operate(owner,be);
         be.setItem(0,new ItemStack(ModItems.UNSTABLE_SPACETIME_AGGREGATE.get()));be.setItem(2,new ItemStack(ModItems.TIME_WARP_POINT.get()));
         for(int i=0;i<100;i++)be.tick();
-        h.assertTrue(be.getItem(0).isEmpty()&&be.getItem(1).is(ModItems.TIME_WARP_POINT.get())&&be.getItem(1).getCount()==8&&be.energy()==3,"Aggregate reversal result or energy incorrect");
+        h.assertTrue(be.getItem(0).isEmpty()&&(be.getItem(1).is(ModItems.TIME_WARP_POINT.get())||be.getItem(1).is(ModItems.SPACE_WARP_POINT.get()))&&be.getItem(1).getCount()==8&&be.energy()==3,"Aggregate reversal result or energy incorrect");
         h.assertTrue(BranchAdvancementGameTests.recorded(owner,"yesterday_again"),"Actual reversal did not record branch");h.succeed();
     }
     @GameTest(template="spell_arena") public static void repairFacility(GameTestHelper h){

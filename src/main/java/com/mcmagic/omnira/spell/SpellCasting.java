@@ -105,9 +105,11 @@ public final class SpellCasting {
         Vec3 end=start.add(direction.scale(range));
         BlockHitResult block = caster.level().clip(new ClipContext(start, end, outline?ClipContext.Block.OUTLINE:ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         if (entities) {
-            EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster, start, block.getLocation(),
+            Vec3 limit=com.mcmagic.omnira.travel.TravelFrame.world(caster.level(),block.getLocation());
+            if(limit==null)limit=end;
+            EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster, start, limit,
                     caster.getBoundingBox().expandTowards(end.subtract(start)).inflate(1),
-                    e -> e != caster && selectable(caster,e), start.distanceToSqr(block.getLocation()));
+                    e -> e != caster && selectable(caster,e), start.distanceToSqr(limit));
             if (hit != null) return hit;
         }
         return block;
@@ -268,6 +270,7 @@ public final class SpellCasting {
                 } else {
                     // Start at the eye, not beyond a nearby wall.
                     SpellEntity projectile = spawn(level, caster, power, payload, SpellEntity.Kind.PROJECTILE, caster.getEyePosition(),modifiers);
+                    projectile.launchFrom(caster);
                     projectile.speedMultiplier(projectile.speedMultiplier()*speedBonus);
                     projectile.explosiveImpact(explosive);
                     projectile.ghost(ghost,hit instanceof BlockHitResult b && hit.getType()==HitResult.Type.BLOCK?b.getBlockPos():null);

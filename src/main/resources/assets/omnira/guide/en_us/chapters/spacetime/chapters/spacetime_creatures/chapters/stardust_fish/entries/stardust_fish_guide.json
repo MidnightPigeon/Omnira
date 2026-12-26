@@ -1,0 +1,20 @@
+{
+  "id": "stardust_fish_guide",
+  "title": "Stardust Fish",
+  "item": "omnira:stardust_fish",
+  "recipes": false,
+  "related_items": [
+    "omnira:stardust_fish_bucket",
+    "omnira:stardust_fish_spawn_egg"
+  ],
+  "links": [
+    {
+      "target": "void_starflow_guide",
+      "label": "Void Starflow"
+    }
+  ],
+  "text": [
+    "Stardust Fish swim in shoals in Void Starflow and scatter when startled. Catch them with a fishing rod or a water bucket.",
+    "Eating one restores 2 hunger points and grants Glowing for 10 seconds."
+  ]
+}

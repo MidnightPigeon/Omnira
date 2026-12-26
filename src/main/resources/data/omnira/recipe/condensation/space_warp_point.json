@@ -1,0 +1,7 @@
+{
+  "type": "omnira:condensation",
+  "ingredient": { "item": "omnira:spatial_crystal_block" },
+  "count": 1,
+  "mana_cost": 300,
+  "result": { "id": "omnira:space_warp_point", "count": 1 }
+}

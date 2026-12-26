@@ -135,7 +135,7 @@ public final class OmniraLootConfig {
         return migrateDefaults(tables,"deflection_biome_v1");
     }
     public static boolean migrateDefaultSpatialFishing(JsonObject tables){
-        return migrateDefaults(tables,"spatial_fishing_v1");
+        return migrateDefaults(tables,"spatial_fishing_v1") || migrateDefaults(tables,"starflow_fish_v2");
     }
     public static boolean migrateDefaultSpatialDiversity(JsonObject tables){
         return migrateDefaults(tables,"spatial_diversity_v1");

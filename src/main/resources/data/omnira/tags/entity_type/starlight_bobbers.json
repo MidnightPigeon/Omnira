@@ -1,0 +1,6 @@
+{
+  "values": [
+    "minecraft:fishing_bobber",
+    {"id": "tide:fishing_bobber_accessor", "required": false}
+  ]
+}

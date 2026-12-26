@@ -59,6 +59,7 @@ public final class GuideIcon {
         // The long fish and winged fauna extend beyond their collision boxes.
         float span=switch(creature.getPath()){
             case "timeflow_eel" -> 1.4F;
+            case "stardust_fish" -> .78F;
             case "chronal_blindfish","rift_moth","time_thief_mosquito" -> 1F;
             default -> Math.max(preview.getBbWidth(),preview.getBbHeight())*1.15F;
         };

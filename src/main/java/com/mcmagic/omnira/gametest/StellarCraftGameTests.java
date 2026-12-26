@@ -20,6 +20,7 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class StellarCraftGameTests {
     @GameTest(template="spell_arena") public static void ordinaryFishReachInventory(GameTestHelper h)throws Exception{
+        if(net.neoforged.fml.ModList.get().isLoaded("tide")){TideIntegrationTests.nativeCatches(h);return;}
         var p=PlayerWorkstationGameTests.menuPlayer(h,"fishing-check");
         var hand=InteractionHand.MAIN_HAND;
         var rod=StarlightContent.ROD.get().getDefaultInstance();
@@ -34,7 +35,6 @@ public final class StellarCraftGameTests {
             bite.setInt(hook,20);
             var area=hook.getBoundingBox().inflate(1);
             p.gameMode.useItem(p,p.level(),rod,hand);
-            TideIntegrationTests.winIfPending(p);
             for(var drop:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area)){
                 var item=drop.getItem().getItem();
                 if(drop.getItem().is(net.minecraft.tags.ItemTags.FISHES)){
@@ -50,7 +50,8 @@ public final class StellarCraftGameTests {
         h.assertTrue(fish>0,"No ordinary fish in 12 catches");
         h.succeed();
     }
-    @GameTest(template="spell_arena") public static void heronIsAnExtraCatchAndHiddenChallenge(GameTestHelper h) throws ReflectiveOperationException {
+    @GameTest(template="spell_arena") public static void heronIsAnExtraCatchAndHiddenChallenge(GameTestHelper h) throws Exception {
+        if(net.neoforged.fml.ModList.get().isLoaded("tide")){TideIntegrationTests.nativeCatches(h);return;}
         var level=h.getLevel();
         var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"bird-angler");
         var p=new net.minecraft.server.level.ServerPlayer(level.getServer(),level,profile,net.minecraft.server.level.ClientInformation.createDefault());
@@ -83,7 +84,6 @@ public final class StellarCraftGameTests {
         hook.getRandom().setSeed(seed);
         var area=hook.getBoundingBox().inflate(1);
         rod.use(level,p,InteractionHand.MAIN_HAND);
-        TideIntegrationTests.winIfPending(p);
         var loot=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,area);
         h.assertTrue(loot.stream().anyMatch(e->e.getItem().is(statue))&&loot.stream().anyMatch(e->e.getItem().is(StarlightContent.DUST_ITEM.get()))
                 &&loot.stream().anyMatch(e->!e.getItem().is(statue)&&!e.getItem().is(StarlightContent.DUST_ITEM.get())),"Missing bonus or ordinary catch");
@@ -92,7 +92,8 @@ public final class StellarCraftGameTests {
     }
     @GameTest(template="spell_arena") public static void castAndReelStrikeWithCastingRod(GameTestHelper h) throws ReflectiveOperationException {
         var level=h.getLevel();
-        var hit=net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredMethod("onHitEntity",net.minecraft.world.phys.EntityHitResult.class);
+        boolean tide=net.neoforged.fml.ModList.get().isLoaded("tide");
+        var hit=(tide?Class.forName("com.li64.tide.registries.entities.misc.fishing.TideFishingHook"):net.minecraft.world.entity.projectile.FishingHook.class).getDeclaredMethod("onHitEntity",net.minecraft.world.phys.EntityHitResult.class);
         var cooldown=LivingEntity.class.getDeclaredField("attackStrengthTicker");
         var equip=LivingEntity.class.getDeclaredMethod("detectEquipmentUpdates");
         hit.setAccessible(true);cooldown.setAccessible(true);equip.setAccessible(true);
@@ -109,9 +110,11 @@ public final class StellarCraftGameTests {
             var target=h.spawn(EntityType.IRON_GOLEM,new BlockPos(7,5,7));
             float start=target.getHealth();
             cooldown.setInt(player,40);rod.use(level,player,hand);
-            hit.invoke(player.fishing,new net.minecraft.world.phys.EntityHitResult(target));
+            if(player.isUsingItem())player.releaseUsingItem();
+            var cast=tide?(Entity)rod.getItem().getClass().getMethod("getHook",net.minecraft.world.entity.player.Player.class).invoke(rod.getItem(),player):player.fishing;
+            hit.invoke(cast,new net.minecraft.world.phys.EntityHitResult(target));
             h.assertTrue(start-target.getHealth()==7 && target.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING),"Hook missed rod damage/enchantment: "+hand+" "+(start-target.getHealth()));
-            player.fishing.tick();
+            cast.tick();
             h.assertTrue(target.getHealth()==start-7,"Attached hook attacked again");
             target.invulnerableTime=0;cooldown.setInt(player,40);rod.use(level,player,hand);
             h.assertTrue(target.getHealth()==start-14 && player.fishing==null,"Missing reel attack: "+hand);
@@ -133,24 +136,25 @@ public final class StellarCraftGameTests {
         for(var key:java.util.List.of(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING,net.minecraft.world.item.enchantment.Enchantments.MENDING))
             h.assertTrue(!rod.supportsEnchantment(enchants.getHolderOrThrow(key))&&!rod.isPrimaryItemFor(enchants.getHolderOrThrow(key)),"Rod accepted durability enchantment");
         h.assertTrue(!rod.isDamageableItem(),"Rod can wear out");
-        rod.use(level,player,InteractionHand.MAIN_HAND);
-        h.assertTrue(player.fishing!=null&&((StarlightFloat)player.fishing).omnira$isStarlight(),"Missing starlight float");
-        rod.use(level,player,InteractionHand.MAIN_HAND);
-        h.assertTrue(player.fishing==null,"Float did not retract");
-        rod.use(level,player,InteractionHand.MAIN_HAND);
-        var hook=player.fishing;
-        var bite=net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredField("nibble");
-        bite.setAccessible(true);
-        bite.setInt(hook,20);
-        long seed=0;
-        while(net.minecraft.util.RandomSource.create(seed).nextInt(5)!=0)seed++;
-        hook.getRandom().setSeed(seed);
-        var catchArea=hook.getBoundingBox().inflate(1);
-        rod.use(level,player,InteractionHand.MAIN_HAND);
-        TideIntegrationTests.winIfPending(player);
-        var caught=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,catchArea);
-        h.assertTrue(caught.stream().filter(e->e.getItem().is(StarlightContent.DUST_ITEM.get())).mapToInt(e->e.getItem().getCount()).sum()==1
-                &&caught.stream().anyMatch(e->!e.getItem().is(StarlightContent.DUST_ITEM.get())),"Bonus did not accompany the ordinary catch");
+        if(!net.neoforged.fml.ModList.get().isLoaded("tide")){
+            rod.use(level,player,InteractionHand.MAIN_HAND);
+            h.assertTrue(player.fishing!=null&&((StarlightFloat)player.fishing).omnira$isStarlight(),"Missing starlight float");
+            rod.use(level,player,InteractionHand.MAIN_HAND);
+            h.assertTrue(player.fishing==null,"Float did not retract");
+            rod.use(level,player,InteractionHand.MAIN_HAND);
+            var hook=player.fishing;
+            var bite=net.minecraft.world.entity.projectile.FishingHook.class.getDeclaredField("nibble");
+            bite.setAccessible(true);
+            bite.setInt(hook,20);
+            long seed=0;
+            while(net.minecraft.util.RandomSource.create(seed).nextInt(5)!=0)seed++;
+            hook.getRandom().setSeed(seed);
+            var catchArea=hook.getBoundingBox().inflate(1);
+            rod.use(level,player,InteractionHand.MAIN_HAND);
+            var caught=level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,catchArea);
+            h.assertTrue(caught.stream().filter(e->e.getItem().is(StarlightContent.DUST_ITEM.get())).mapToInt(e->e.getItem().getCount()).sum()==1
+                    &&caught.stream().anyMatch(e->!e.getItem().is(StarlightContent.DUST_ITEM.get())),"Bonus did not accompany the ordinary catch");
+        }
         var cow=h.spawn(EntityType.COW,new BlockPos(4,5,5));
         rod.hurtEnemy(cow,player);
         h.assertTrue(cow.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)&&cow.getEffect(net.minecraft.world.effect.MobEffects.GLOWING).getDuration()==600,"Missing melee glow");

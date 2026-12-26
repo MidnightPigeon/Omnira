@@ -1,7 +1,8 @@
 package com.mcmagic.omnira.compat;
 
 import java.util.*;
-import java.lang.reflect.*;
+import com.li64.tide.data.fishing.CatchResult;
+import com.li64.tide.data.fishing.FishingContext;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.*;
@@ -12,8 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.*;
 import net.minecraft.world.level.storage.loot.parameters.*;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.neoforged.neoforge.network.PacketDistributor;
 import com.mcmagic.omnira.space.sea.*;
 import com.mcmagic.omnira.mire.MireContent;
 
@@ -26,34 +25,6 @@ public final class TideFishing {
         return stack.is(FISH)&&net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("omnira");
     }
     public static boolean special(FluidState f){return MireContent.fluid(f)||VoidSeaContent.fluid(f);}
-    private static final org.slf4j.Logger LOG=com.mojang.logging.LogUtils.getLogger();
-    private static boolean warned;
-    private static void warn(Exception e){
-        if(!warned){warned=true;LOG.warn("Tide fishing API unavailable",e);}
-    }
-    public static boolean start(ServerPlayer p){
-        if(!net.neoforged.fml.ModList.get().isLoaded("tide"))return false;
-        try{
-            var config=Class.forName("com.li64.tide.Tide").getField("SERVER_CONFIG").get(null);
-            var game=config.getClass().getField("minigame").get(config);
-            if(!game.getClass().getField("doMinigame").getBoolean(game))return false;
-            float difficulty=game.getClass().getField("minigameDifficultyMultiplier").getFloat(game);
-            var msg=Class.forName("com.li64.tide.network.messages.MinigameClientMsg")
-                    .getConstructor(byte.class,byte.class,byte.class,float.class,float.class)
-                    .newInstance((byte)0,(byte)0,(byte)0,.8f,Math.max(.05f,.025f*difficulty));
-            PacketDistributor.sendToPlayer(p,(CustomPacketPayload)msg);
-            return true;
-        }catch(ReflectiveOperationException e){warn(e);return false;}
-    }
-    public static boolean interact(){
-        if(!net.neoforged.fml.ModList.get().isLoaded("tide"))return false;
-        try{
-            var overlay=Class.forName("com.li64.tide.client.gui.overlays.CatchMinigameOverlay");
-            if(!(boolean)overlay.getMethod("isActive").invoke(null))return false;
-            overlay.getMethod("interact").invoke(null);
-            return true;
-        }catch(ReflectiveOperationException e){warn(e);return false;}
-    }
     // Use the vanilla predicate's expected entity type without spawning a second hook or changing player.fishing.
     private static final class LootHook extends FishingHook {
         private final boolean open;
@@ -64,23 +35,30 @@ public final class TideFishing {
         }
         @Override public boolean isOpenWaterFishing(){return open;}
     }
-    public static Object catchFor(Object context){
-        try{
-            var type=context.getClass();
-            var hook=(Projectile)type.getMethod("hook").invoke(context);
-            if(hook==null||!(hook.level() instanceof ServerLevel level))return null;
-            var fluid=level.getFluidState(hook.blockPosition());
-            if(!special(fluid))return null;
-            var rod=(ItemStack)type.getMethod("rod").invoke(context);
-            var open=(boolean)hook.getClass().getMethod("isOpenWaterFishing").invoke(hook);
-            var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,hook.position())
-                    .withParameter(LootContextParams.THIS_ENTITY,new LootHook(level,hook,open))
-                    .withParameter(LootContextParams.TOOL,rod)
-                    .withLuck((int)type.getMethod("luck").invoke(context)).create(LootContextParamSets.FISHING);
-            var id=MireContent.fluid(fluid)?"reversion_mire":"void_starflow";
-            var table=level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,ResourceLocation.parse("omnira:fishing/"+id)));
-            var items=table.getRandomItems(params);
-            return Class.forName("com.li64.tide.data.fishing.CatchResult").getConstructor(List.class,Optional.class).newInstance(items,Optional.empty());
-        }catch(ReflectiveOperationException e){warn(e);return null;}
+    public static CatchResult catchFor(FishingContext context){
+        var hook=context.hook();
+        if(hook==null||!(hook.level() instanceof ServerLevel level))return null;
+        var fluid=level.getFluidState(hook.blockPosition());
+        if(fluid.isEmpty())fluid=level.getFluidState(hook.blockPosition().below());
+        if(!special(fluid))return null;
+        var params=new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN,hook.position())
+                .withParameter(LootContextParams.THIS_ENTITY,new LootHook(level,hook,hook.isOpenWaterFishing()))
+                .withParameter(LootContextParams.TOOL,context.rod())
+                .withLuck(context.luck()).create(LootContextParamSets.FISHING);
+        var id=MireContent.fluid(fluid)?"reversion_mire":"void_starflow";
+        var table=level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,ResourceLocation.parse("omnira:fishing/"+id)));
+        // Only the liquid table selects the species. Tide supplies the same per-fish
+        // components and journal identity as a native catch, without a second loot roll.
+        var items=table.getRandomItems(params);
+        com.li64.tide.data.fishing.FishData primary=null;
+        for(var stack:items){
+            if(!fish(stack))continue;
+            var data=com.li64.tide.data.fishing.FishData.getExact(stack).orElse(null);
+            if(data==null)continue;
+            var rolled=data.getResult(context);
+            if(!rolled.items().isEmpty())stack.applyComponents(rolled.items().getFirst().getComponentsPatch());
+            if(primary==null)primary=data;
+        }
+        return new CatchResult(items,Optional.ofNullable(primary));
     }
 }

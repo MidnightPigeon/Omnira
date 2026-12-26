@@ -1,0 +1,20 @@
+{
+  "id": "stardust_fish_guide",
+  "title": "星屑鱼",
+  "item": "omnira:stardust_fish",
+  "recipes": false,
+  "related_items": [
+    "omnira:stardust_fish_bucket",
+    "omnira:stardust_fish_spawn_egg"
+  ],
+  "links": [
+    {
+      "target": "void_starflow_guide",
+      "label": "虚空星流"
+    }
+  ],
+  "text": [
+    "星屑鱼成群游弋在虚空星流中，受惊时会四散逃开。可用钓竿钓起，也可用水桶捕获。",
+    "食用星屑鱼可恢复2点饥饿值，并获得10秒发光。"
+  ]
+}

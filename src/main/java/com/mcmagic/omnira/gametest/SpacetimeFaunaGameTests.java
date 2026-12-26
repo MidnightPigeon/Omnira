@@ -15,6 +15,43 @@ import net.neoforged.neoforge.gametest.*;
 
 @GameTestHolder("omnira_spacetime_fauna") @PrefixGameTestTemplate(false)
 public final class SpacetimeFaunaGameTests {
+    @GameTest(template="spell_arena",timeoutTicks=600)
+    public static void creatureStrata(GameTestHelper h){
+        var level=h.getLevel().getServer().getLevel(com.mcmagic.omnira.world.dimension.ModDimensions.SPACETIME_CORRIDOR);
+        h.assertTrue(level!=null,"Missing dreamTestData");
+        var forced=new java.util.ArrayList<Integer>();
+        for(int x=10;x<14;x++)if(level.setChunkForced(x,1,true))forced.add(x);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(java.util.stream.IntStream.range(10,14).allMatch(x->level.isPositionEntityTicking(new BlockPos(x*16+8,40,24))),"Waiting for entity tracking"))
+                .thenExecute(()->{
+            try{
+                var random=net.minecraft.util.RandomSource.create(225);
+                boolean deer=false,snail=false;
+                for(int i=0;i<4&&!(deer&&snail);i++){
+                    var chunk=new net.minecraft.world.level.ChunkPos(10+i,1);
+                    h.assertTrue(level.isPositionEntityTicking(chunk.getMiddleBlockPosition(40)),"Cave chunk not ticking");
+                    var upper=level.getBiome(chunk.getMiddleBlockPosition(245));
+                    var area=new net.minecraft.world.phys.AABB(chunk.getMinBlockX(),0,chunk.getMinBlockZ(),
+                            chunk.getMaxBlockX()+1,256,chunk.getMaxBlockZ()+1);
+                    var existing=new java.util.HashSet<>(level.getEntitiesOfClass(Mob.class,area));
+                    for(int roll=0;roll<48&&!(deer&&snail);roll++){
+                        if(!deer)com.mcmagic.omnira.spacetime.CaveFauna.spawn(level,chunk,random);
+                        if(!snail)net.minecraft.world.level.NaturalSpawner.spawnMobsForChunkGeneration(level,upper,chunk,random);
+                        for(var mob:level.getEntitiesOfClass(Mob.class,area)){
+                            if(existing.contains(mob))continue;
+                            if(mob instanceof RiftstepDeer || mob instanceof AgecoilSnail || mob instanceof RiftMoth){
+                                h.assertTrue(SpacetimeFaunaSpawning.habitat(level.getBiome(mob.blockPosition()),mob.getType()),"Wrong stratum: "+mob);
+                                if(mob instanceof RiftstepDeer)deer=true;
+                                if(mob instanceof AgecoilSnail)snail=true;
+                                mob.discard();
+                            }
+                        }
+                    }
+                }
+                h.assertTrue(deer&&snail,"Ground spawns: deer="+deer+", snail="+snail);
+            }finally{forced.forEach(x->level.setChunkForced(x,1,false));}
+        }).thenSucceed();
+    }
+
     private static void floor(GameTestHelper h){for(int x=1;x<23;x++)for(int z=1;z<23;z++)h.setBlock(new BlockPos(x,2,z),Blocks.STONE);}
     private static net.minecraft.world.entity.monster.Zombie victim(GameTestHelper h,int x,int z){
         var v=h.spawn(EntityType.ZOMBIE,x,3,z);v.setNoAi(true);v.setNoGravity(true);v.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);v.setHealth(100);v.setItemSlot(EquipmentSlot.HEAD,new ItemStack(Items.CARVED_PUMPKIN));return v;

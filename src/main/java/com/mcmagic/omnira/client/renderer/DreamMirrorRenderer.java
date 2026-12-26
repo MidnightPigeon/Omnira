@@ -13,6 +13,9 @@ public final class DreamMirrorRenderer extends EntityRenderer<DreamMirror> {
     private static final ResourceLocation FRAME=ResourceLocation.fromNamespaceAndPath("omnira","textures/entity/dream_mirror.png");
     private static final ResourceLocation GLASS=ResourceLocation.fromNamespaceAndPath("omnira","textures/block/mirror_rock.png");
     private final ModelPart frame;
+    private final ModelPart settings=SpiritVoxelParts.boxes(
+            new float[]{-1,27.6F,-3.3F,2,1,1},new float[]{-1,.2F,-3.3F,2,1,1},
+            new float[]{8.74F,13.4F,-1,1,2,2},new float[]{-9.74F,13.4F,-1,1,2,2});
     public DreamMirrorRenderer(EntityRendererProvider.Context context) {
         super(context);shadowRadius=.25F;frame=createFrame();
     }
@@ -22,8 +25,11 @@ public final class DreamMirrorRenderer extends EntityRenderer<DreamMirror> {
         for(int row=0;row<26;row++) {
             float y=1.6F+row*25.6F/26;
             float inner=Math.min(6.88F,Math.min(row+1,26-row)*6.88F/5);
-            pair(cubes,inner+.04F,y,-2.65F,.55F,25.6F/26,.8F);
-            pair(cubes,inner+.59F,y,-2.1F,1.35F,25.6F/26,4.2F);
+            // Collapse the straight span to one rail per side. The reflection aperture is unchanged.
+            int rows=row==4?18:1;
+            pair(cubes,inner+.04F,y,-2.65F,.55F,rows*25.6F/26,.8F);
+            pair(cubes,inner+.59F,y,-2.1F,1.35F,rows*25.6F/26,4.2F);
+            row+=rows-1;
         }
         // Raised corner settings and stepped scrolls keep the straight-sided hexagon readable.
         for(float y:new float[]{5.2F,22.3F}) {
@@ -57,7 +63,9 @@ public final class DreamMirrorRenderer extends EntityRenderer<DreamMirror> {
         var reflected=MirrorScene.rendering() || com.mcmagic.omnira.client.guide.GuideIcon.previewing(entity)?null:MirrorScene.texture(entity,partial,buffers);
         pose.pushPose();pose.mulPose(Axis.YP.rotationDegrees(180-yaw));
         pose.pushPose();pose.scale(1,1,.65F);
-        frame.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(FRAME)),light,OverlayTexture.NO_OVERLAY);
+        var trim=buffers.getBuffer(RenderType.entityCutoutNoCull(FRAME));
+        frame.render(pose,trim,light,OverlayTexture.NO_OVERLAY);
+        settings.render(pose,trim,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,0xFFFFDF99);
         pose.popPose();
         surface(pose,buffers,GLASS,.0624F,false,light);
         surface(pose,buffers,reflected==null?GLASS:reflected,-.0624F,true,LightTexture.FULL_BRIGHT);

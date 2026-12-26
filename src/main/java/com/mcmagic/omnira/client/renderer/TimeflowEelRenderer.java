@@ -19,18 +19,34 @@ public final class TimeflowEelRenderer extends MobRenderer<TimeflowEel,TimeflowE
         if(!GuideIcon.aquaticPose(eel)){pose.translate(.1,.1,0);pose.mulPose(Axis.ZP.rotationDegrees(90));}
     }
     public static final class Model extends EntityModel<TimeflowEel> {
-        // x/y/z, width/height/depth, atlas u/v; shared with the offline model preview.
-        public static final float[][] BOXES={{-2,-1.5F,-10,4,3,4,0,0},{-1.5F,-1.5F,-6,3,3,8,0,8},{-1,-1,0,2,2,8,24,8},{-.5F,-2,6,1,4,4,24,20}};
-        private final ModelPart root,tail;
-        public Model(){
-            var mesh=new MeshDefinition();var body=mesh.getRoot().addOrReplaceChild("body",cube(0),PartPose.offset(0,22,0));
-            // Each cuboid owns its UV rectangle, with a single texel per model unit.
-            body.addOrReplaceChild("middle",cube(1),PartPose.ZERO);
-            body.addOrReplaceChild("tail",cube(2),PartPose.offset(0,0,2)).addOrReplaceChild("fin",cube(3),PartPose.ZERO);
-            root=LayerDefinition.create(mesh,64,32).bakeRoot();tail=root.getChild("body").getChild("tail");
+        private final ModelPart root,body,tail,tip;
+        private static CubeListBuilder box(int u,int v,float x,float y,float z,int w,int h,int d){
+            return CubeListBuilder.create().texOffs(u,v).addBox(x,y,z,w,h,d);
         }
-        private static CubeListBuilder cube(int index){var b=BOXES[index];return CubeListBuilder.create().texOffs((int)b[6],(int)b[7]).addBox(b[0],b[1],b[2],b[3],b[4],b[5]);}
-        @Override public void setupAnim(TimeflowEel eel,float swing,float amount,float age,float yaw,float pitch){tail.yRot=(float)Math.sin(age*.35F)*(GuideIcon.aquaticPose(eel)?.35F:.6F);}
-        @Override public void renderToBuffer(PoseStack pose,VertexConsumer consumer,int light,int overlay,int color){root.render(pose,consumer,light,overlay,color);}
+        public Model(){
+            var mesh=new MeshDefinition();
+            var head=mesh.getRoot().addOrReplaceChild("head",box(0,0,-2,-1.5F,-10,4,3,5),PartPose.offset(0,22,0));
+            var trunk=head.addOrReplaceChild("trunk",box(0,9,-1.5F,-1.5F,-.3F,3,3,6)
+                    .texOffs(20,0).addBox(-.5F,-2.5F,0,1,1,5),PartPose.offset(0,0,-5));
+            for(int side:new int[]{-1,1})
+                trunk.addOrReplaceChild("fin"+side,box(40,0,side<0?-2:0,0,0,2,1,3),
+                        PartPose.offsetAndRotation(side*1.4F,0,0,0,-side*.3F,side*.3F));
+            var rear=trunk.addOrReplaceChild("rear",box(20,9,-1,-1,-.4F,2,2,6)
+                    .texOffs(20,17).addBox(-.5F,-2,0,1,1,5),PartPose.offset(0,0,5.5F));
+            rear.addOrReplaceChild("tip",box(40,9,-.5F,-1.5F,-.35F,1,3,5),PartPose.offset(0,0,5.4F));
+            root=LayerDefinition.create(mesh,64,32).bakeRoot();
+            body=root.getChild("head").getChild("trunk");
+            tail=body.getChild("rear");
+            tip=tail.getChild("tip");
+        }
+        @Override public void setupAnim(TimeflowEel fish,float swing,float amount,float age,float yaw,float pitch){
+            float wave=age*(GuideIcon.aquaticPose(fish)?.26F:.5F);
+            body.yRot=.18F*(float)Math.sin(wave);
+            tail.yRot=.33F*(float)Math.sin(wave-1.25F);
+            tip.yRot=.48F*(float)Math.sin(wave-2.5F);
+        }
+        @Override public void renderToBuffer(PoseStack pose,VertexConsumer consumer,int light,int overlay,int color){
+            root.render(pose,consumer,light,overlay,color);
+        }
     }
 }

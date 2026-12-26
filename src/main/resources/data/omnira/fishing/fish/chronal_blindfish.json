@@ -1,0 +1,25 @@
+{
+  "fish": "omnira:chronal_blindfish",
+  "bucket": "omnira:chronal_blindfish_bucket",
+  "conditions": [
+    {
+      "type": "tide:dimension",
+      "dimensions": []
+    }
+  ],
+  "selection_weight": 0.0,
+  "display_data": {
+    "entity": "omnira:chronal_blindfish"
+  },
+  "journal_profile": {
+    "description": "journal.description.omnira.chronal_blindfish",
+    "group": "misc",
+    "location": "journal.info.location.omnira.reversion_mire",
+    "rarity": "uncommon"
+  },
+  "size": {
+    "typical_low_cm": 14,
+    "typical_high_cm": 28,
+    "record_high_cm": 48
+  }
+}

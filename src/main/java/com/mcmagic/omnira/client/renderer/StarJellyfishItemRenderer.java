@@ -14,10 +14,15 @@ public final class StarJellyfishItemRenderer extends BlockEntityWithoutLevelRend
     public StarJellyfishItemRenderer(){super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),Minecraft.getInstance().getEntityModels());}
     @Override public void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         var mc=Minecraft.getInstance();
+        if(context==ItemDisplayContext.GUI){
+            mc.getItemRenderer().renderModelLists(mc.getModelManager().getModel(MODEL),stack,light,overlay,pose,
+                    buffers.getBuffer(RenderType.entityCutoutNoCull(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)));
+            return;
+        }
         float age=mc.level==null?0:mc.level.getGameTime()+mc.getTimer().getGameTimeDeltaPartialTick(false);
         model.animateJellyfish(age,0);
         pose.pushPose();
-        // Entity mesh spans Y=8..23; flip its downward Y axis around the item center.
+        // Entity mesh spans Y=7..23; flip its downward Y axis around the item center.
         pose.translate(.5,.5+15.5/16,.5);pose.scale(1,-1,-1);
         model.renderToBuffer(pose,buffers.getBuffer(CrystalGlassLayer.entity(TEXTURE)),light,overlay,-1);
         pose.popPose();

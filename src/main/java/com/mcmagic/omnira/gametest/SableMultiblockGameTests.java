@@ -6,6 +6,9 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_sable_machines")
 @PrefixGameTestTemplate(false)
 public final class SableMultiblockGameTests {
+    @GameTest(template="spell_arena") public static void deckShot(GameTestHelper h){
+        if(net.neoforged.fml.ModList.get().isLoaded("sable"))SableStorageChecks.deckShot(h);else h.succeed();
+    }
     @GameTest(template="spell_arena") public static void tuningNodesMoveTogether(GameTestHelper h){
         if(net.neoforged.fml.ModList.get().isLoaded("sable"))SableStorageChecks.nodes(h,true);else h.succeed();
     }

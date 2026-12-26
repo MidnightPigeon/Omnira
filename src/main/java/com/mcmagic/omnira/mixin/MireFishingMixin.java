@@ -53,12 +53,8 @@ abstract class MireFishingMixin implements StarlightFloat {
     }
     @Unique private void omnira$strike(net.minecraft.world.entity.Entity target){
         var hook=(FishingHook)(Object)this;
-        var player=hook.getPlayerOwner();
-        if(hook.level().isClientSide||!omnira$isStarlight()||omnira$castingRod.isEmpty()||player==null||player.isSpectator()
-                ||target==player||!target.isAlive()||target.isSpectator())return;
-        if(target instanceof net.minecraft.world.entity.player.Player other&&!player.canHarmPlayer(other))return;
-        if(player.getMainHandItem()==omnira$castingRod)player.attack(target);
-        else if(player.getOffhandItem()==omnira$castingRod)((com.mcmagic.omnira.space.sea.RodStrike.Wielder)player).omnira$offhandStrike(target);
+        if(!hook.level().isClientSide&&omnira$isStarlight())
+            com.mcmagic.omnira.space.sea.RodStrike.hit(hook.getPlayerOwner(),omnira$castingRod,target);
     }
     @Inject(method="onHitEntity",at=@At("TAIL"))
     private void omnira$hookStrike(net.minecraft.world.phys.EntityHitResult hit,CallbackInfo ci){
@@ -80,8 +76,7 @@ abstract class MireFishingMixin implements StarlightFloat {
     private ObjectArrayList<ItemStack> omnira$starlightCatch(ObjectArrayList<ItemStack> catchItems, ItemStack rod) {
         var hook=(FishingHook)(Object)this;
         if (!catchItems.isEmpty() && rod.is(StarlightContent.ROD.get()) && omnira$isStarlight()) {
-            if(hook.getRandom().nextInt(5)==0)catchItems.add(StarlightContent.DUST_ITEM.get().getDefaultInstance());
-            if(hook.getRandom().nextInt(100)<3)catchItems.add(com.mcmagic.omnira.registry.ModItems.NIGHT_HERON_STATUE.get().getDefaultInstance());
+            com.mcmagic.omnira.space.sea.RodStrike.bonus(hook.getRandom(),catchItems);
         }
         return catchItems;
     }
@@ -112,38 +107,11 @@ abstract class MireFishingMixin implements StarlightFloat {
         hook.getEntityData().set(omnira$phase,(byte)(nibble>0?3:timeUntilHooked>0?2:1));
     }
 
-    @Unique private int omnira$gameUntil;
-    @Override public boolean omnira$beginGame(ItemStack rod){
-        var hook=(FishingHook)(Object)this;
-        if(omnira$gameUntil!=0)return true;
-        if(!omnira$isStarlight()||rod!=omnira$castingRod||hook.getHookedIn()!=null||nibble<=0
-                ||!(hook.getPlayerOwner() instanceof net.minecraft.server.level.ServerPlayer owner))return false;
-        if(!com.mcmagic.omnira.compat.TideFishing.start(owner))return false;
-        omnira$gameUntil=hook.tickCount+600;
-        return true;
-    }
-    @Override public void omnira$finishGame(byte code){
-        if(omnira$gameUntil==0)return;
-        omnira$gameUntil=0;
-        var hook=(FishingHook)(Object)this;var owner=hook.getPlayerOwner();
-        if(hook.isRemoved()||owner==null||owner.fishing!=hook)return;
-        if((code==2||code==3)&&owner.isAlive()&&hook.getHookedIn()==null&&nibble>0
-                &&(owner.getMainHandItem()==omnira$castingRod||owner.getOffhandItem()==omnira$castingRod)){
-            hook.retrieve(omnira$castingRod);
-            owner.level().playSound(null,owner.blockPosition(),net.minecraft.sounds.SoundEvents.FISHING_BOBBER_RETRIEVE,
-                    net.minecraft.sounds.SoundSource.NEUTRAL,1f,1f);
-        }else hook.discard();
-    }
-    @Inject(method="catchingFish",at=@At("HEAD"),cancellable=true)
-    private void omnira$holdBite(BlockPos pos,CallbackInfo ci){
-        if(omnira$gameUntil!=0)ci.cancel();
-    }
     @Unique private int omnira$biteAge;
 
     @Inject(method="tick",at=@At("TAIL"))
     private void omnira$showFishingPhase(CallbackInfo ci){
         var hook=(FishingHook)(Object)this;
-        if(omnira$gameUntil!=0&&hook.tickCount>=omnira$gameUntil)omnira$finishGame((byte)0);
         if(hook.level().isClientSide && !hook.isRemoved()){
             int phase=omnira$fishingPhase();
             omnira$biteAge=phase==3?omnira$biteAge+1:0;

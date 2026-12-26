@@ -1,6 +1,7 @@
 package com.mcmagic.omnira.gametest;
 
 import com.google.gson.*;
+import com.mcmagic.omnira.space.sea.VoidSeaContent;
 import com.mcmagic.omnira.config.OmniraLootConfig;
 import com.mojang.serialization.JsonOps;
 import java.io.*;
@@ -17,6 +18,39 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("omnira_spatial_fishing")
 @PrefixGameTestTemplate(false)
 public final class SpatialFishingGameTests {
+    @GameTest(template="spell_arena")
+    public static void stardustSchoolAndBucket(GameTestHelper h){
+        var level=h.getLevel();
+        var origin=h.absolutePos(new net.minecraft.core.BlockPos(4,4,4));
+        for(var pos:net.minecraft.core.BlockPos.betweenClosed(origin.offset(-3,-1,-3),origin.offset(3,1,3)))
+            level.setBlockAndUpdate(pos,VoidSeaContent.LIQUID.get().defaultBlockState());
+        h.setBiome(VoidSeaContent.BIOME);
+        com.mcmagic.omnira.space.sea.VoidSeaSpawning.spawnSchool(level,origin);
+        var shoal=level.getEntitiesOfClass(com.mcmagic.omnira.space.sea.StardustFish.class,new net.minecraft.world.phys.AABB(origin).inflate(4));
+        h.assertTrue(shoal.size()>=4&&shoal.size()<=7&&shoal.stream().filter(f->f.isFollower()).count()==shoal.size()-1,"Invalid stardust shoal");
+        var fish=shoal.stream().filter(f->!f.isFollower()).findFirst().orElseThrow();
+        fish.tick();
+        h.assertTrue(fish.getHealth()==3&&fish.isInWater(),"Starflow habitat");
+        var path=fish.getNavigation().createPath(origin.east(2),0);
+        h.assertTrue(path!=null&&path.canReach(),"Cannot swim through Starflow");
+        var player=PlayerWorkstationGameTests.menuPlayer(h,"starangler");
+        player.setPos(origin.getCenter().add(1,0,0));
+        var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(hand,VoidSeaContent.BUCKET.get().getDefaultInstance());
+        player.interactOn(fish,hand);
+        h.assertTrue(fish.isRemoved()&&player.getItemInHand(hand).is(VoidSeaContent.STARDUST_BUCKET.get()),"Starflow bucket capture");
+        player.setPos(origin.above(3).getCenter());
+        player.getFoodData().setFoodLevel(12);
+        var food=VoidSeaContent.STARDUST_ITEM.get().getDefaultInstance();
+        player.setItemInHand(hand,food);
+        player.gameMode.useItem(player,level,food,hand);
+        h.assertTrue(player.isUsingItem(),"Cannot eat Stardust Fish");
+        for(int i=0;i<34&&player.isUsingItem();i++){player.tick();player.doTick();}
+        var glow=player.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
+        h.assertTrue(player.getFoodData().getFoodLevel()==14&&glow!=null&&glow.getDuration()>=198,"Stardust Fish meal: hunger="+player.getFoodData().getFoodLevel()+", glow="+glow+", using="+player.isUsingItem());
+        h.succeed();
+    }
+
     private static final String FISH="omnira:fishing/starflow_fish";
     private static JsonObject read(String path)throws IOException {
         try(var stream=Objects.requireNonNull(SpatialFishingGameTests.class.getResourceAsStream(path));
@@ -29,6 +63,9 @@ public final class SpatialFishingGameTests {
         var old=read("/loot_migrations/spatial_fishing_v1.json");
         var custom=old.deepCopy();custom.getAsJsonObject(FISH).addProperty("random_sequence","pack:custom");
         var saved=custom.deepCopy();
+        var recent=read("/loot_migrations/starflow_fish_v2.json");
+        h.assertTrue(OmniraLootConfig.migrateDefaultSpatialFishing(recent),"Missing Stardust Fish migration");
+        h.assertTrue(recent.get(FISH).equals(OmniraLootConfig.defaults().getAsJsonObject("treasureTables").get(FISH)),"Wrong fish weights");
         h.assertTrue(OmniraLootConfig.migrateDefaultSpatialFishing(old),"Old fishing default not migrated");
         h.assertTrue(old.get(FISH).equals(OmniraLootConfig.defaults().getAsJsonObject("treasureTables").get(FISH)),"Incorrect migration");
         h.assertTrue(!OmniraLootConfig.migrateDefaultSpatialFishing(old),"Migration repeated");
@@ -50,7 +87,7 @@ public final class SpatialFishingGameTests {
         var fish=LootTable.DIRECT_CODEC.parse(ops,tables.get(FISH)).getOrThrow();
         var caught=new HashSet<String>();
         for(int seed=1;seed<=512;seed++)for(var stack:fish.getRandomItems(params,seed))caught.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-        h.assertTrue(caught.equals(Set.of("omnira:star_jellyfish","omnira:infused_spiritual_crystal","omnira:dream_crystal_shard",
+        h.assertTrue(caught.equals(Set.of("omnira:stardust_fish","omnira:star_jellyfish","omnira:infused_spiritual_crystal","omnira:dream_crystal_shard",
                 "omnira:spatial_crystal_shard","omnira:resonance_crystal")),"Missing or unexpected spatial catch: "+caught);
         var categories=tables.getAsJsonObject("omnira:fishing/void_starflow").getAsJsonArray("pools").get(0).getAsJsonObject().getAsJsonArray("entries");
         int[] weights={85,10,5},quality={-1,-2,2};
@@ -58,7 +95,11 @@ public final class SpatialFishingGameTests {
                 &&categories.get(i).getAsJsonObject().get("quality").getAsInt()==quality[i],"Category or luck balance changed");
         h.succeed();
     }
-    @GameTest(template="spell_arena") public static void castFromAboveBothPools(GameTestHelper h){
+    @GameTest(template="spell_arena") public static void castFromAboveBothPools(GameTestHelper h)throws Exception{
+        if(net.neoforged.fml.ModList.get().isLoaded("tide")){
+            TideRodChecks.naturalBite(h);
+            return;
+        }
         var level=h.getLevel();
         var center=h.absolutePos(new net.minecraft.core.BlockPos(7,5,7));
         var owner=net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"pond-angler"));

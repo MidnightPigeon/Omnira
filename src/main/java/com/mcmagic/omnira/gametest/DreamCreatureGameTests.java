@@ -16,6 +16,40 @@ import java.util.UUID;
 @GameTestHolder("omnira_dream_creatures")
 @PrefixGameTestTemplate(false)
 public final class DreamCreatureGameTests {
+    @GameTest(template="spell_arena",timeoutTicks=600)
+    public static void shadowDensity(GameTestHelper h){
+        var level=h.getLevel().getServer().getLevel(com.mcmagic.omnira.world.dimension.ModDimensions.DREAM_REALM);
+        h.assertTrue(level!=null,"Missing dreamTestData");
+        var origin=new BlockPos(27137,220,27137);
+        level.getChunkAt(origin);
+        var chunk=new net.minecraft.world.level.ChunkPos(origin);
+        boolean forced=level.setChunkForced(chunk.x,chunk.z,true);
+        h.startSequence().thenWaitUntil(()->h.assertTrue(level.isPositionEntityTicking(origin),"Waiting for entity tracking"))
+                .thenExecute(()->{
+            try{
+                var type=ModEntityTypes.SHADOW_GHOST.get();
+                var candidate=type.create(level);
+                candidate.moveTo(origin,0,0);
+                var natural=net.minecraft.world.entity.MobSpawnType.NATURAL;
+                int accepted=0;
+                for(int i=0;i<1024;i++)if(candidate.checkSpawnRules(level,natural))accepted++;
+                h.assertTrue(accepted>0&&accepted<100,"Unexpected ghost acceptance: "+accepted);
+                var neighbors=java.util.List.of(type.create(level),type.create(level));
+                try{
+                    for(int i=0;i<2;i++){
+                        var ghost=neighbors.get(i);
+                        ghost.moveTo(origin.east(4+i*3),0,0);
+                        ghost.setNoAi(true);
+                        h.assertTrue(level.addFreshEntity(ghost),"Ghost fixture failed");
+                    }
+                    h.assertTrue(level.getEntitiesOfClass(com.mcmagic.omnira.entity.ShadowGhost.class,candidate.getBoundingBox().inflate(64)).size()>=2,"Ghost fixtures not tracked");
+                    for(int i=0;i<256;i++)h.assertTrue(!candidate.checkSpawnRules(level,natural),"Third natural ghost accepted");
+                    h.assertTrue(candidate.checkSpawnRules(level,net.minecraft.world.entity.MobSpawnType.SPAWNER),"Library spawner blocked");
+                }finally{neighbors.forEach(net.minecraft.world.entity.Entity::discard);}
+            }finally{if(forced)level.setChunkForced(chunk.x,chunk.z,false);}
+        }).thenSucceed();
+    }
+
     @GameTest(template="spell_arena")
     public static void lightSpawnSurface(GameTestHelper h) {
         var floor=h.absolutePos(new BlockPos(5,3,5));

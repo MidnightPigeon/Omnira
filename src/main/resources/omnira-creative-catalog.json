@@ -791,6 +791,8 @@
         "timeflow_eel_bucket",
         "chronal_blindfish",
         "chronal_blindfish_bucket",
+        "stardust_fish",
+        "stardust_fish_bucket",
         "star_jellyfish",
         "star_jellyfish_bucket"
       ]
@@ -803,6 +805,7 @@
         "dream_mirror_spawn_egg",
         "timeflow_eel_spawn_egg",
         "chronal_blindfish_spawn_egg",
+        "stardust_fish_spawn_egg",
         "star_jellyfish_spawn_egg",
         "void_manta_spawn_egg",
         "time_thief_mosquito_spawn_egg",

@@ -48,7 +48,12 @@ public final class StarSeaCreatureRenderer<T extends StarSeaCreature> extends Mo
                 animateJellyfish(age,((StarJellyfish)entity).charge()/20F);
                 body.xRot=(float)Math.clamp(horizontal*2-vy*.8,-.45,.65);
             }else{
-                float flap=Mth.sin(age*(GuideIcon.aquaticPose(entity)?.12F:.19F))*.24F;
+                float phase=age*(GuideIcon.aquaticPose(entity)?.12F:.19F);
+                float flap=Mth.sin(phase)*.24F;
+                float flex=Mth.sin(phase-.95F)*.32F;
+                body.getChild("left_wing").getChild("left_tip").zRot=flex;
+                body.getChild("right_wing").getChild("right_tip").zRot=-flex;
+                body.getChild("tail").getChild("tail_tip").yRot=Mth.sin(age*.08F-1.1F)*.16F;
                 body.getChild("left_wing").zRot=flap;body.getChild("right_wing").zRot=-flap;
                 body.getChild("tail").yRot=Mth.sin(age*.08F)*.12F;
                 body.y+=Mth.sin(age*.12F)*.3F;

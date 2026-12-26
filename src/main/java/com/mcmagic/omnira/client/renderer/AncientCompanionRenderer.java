@@ -53,21 +53,42 @@ public final class AncientCompanionRenderer<T extends AncientCompanion> extends 
         @Override public void setupAnim(T entity,float walk,float amount,float age,float yaw,float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
             ModelPart body=root.getChild("body"),head=part("head"),tail=part("tail");
-            head.yRot=yaw*Mth.DEG_TO_RAD;
-            head.xRot+=pitch*Mth.DEG_TO_RAD*.6F;
+            head.yRot=Mth.clamp(yaw,-60F,60F)*Mth.DEG_TO_RAD;
+            head.xRot+=Mth.clamp(pitch,-50F,50F)*Mth.DEG_TO_RAD*.6F;
             tail.yRot=Mth.sin(age*.09F)*.12F;
             if(spirit) {
                 float flap=Mth.sin(age*.6F)*.65F;
                 part("left_wing").zRot+=flap;
                 part("right_wing").zRot-=flap;
+                float flex=Mth.sin(age*.6F-.85F)*.38F;
+                part("left_wing").getChild("left_tips").zRot+=flex;
+                part("right_wing").getChild("right_tips").zRot-=flex;
+                tail.xRot+=Mth.sin(age*.3F-.6F)*.09F;
                 body.y+=Mth.sin(age*.15F)*.6F;
                 body.xRot+=Mth.sin(age*.1F)*.04F;
             } else {
-                part("left_leg").xRot=Mth.cos(walk*.6662F)*1.2F*amount;
-                part("right_leg").xRot=Mth.cos(walk*.6662F+Mth.PI)*1.2F*amount;
-                if(entity.isInSittingPose()) { body.y+=5; part("left_leg").xRot=-1;part("right_leg").xRot=-1; }
-                head.getChild("jaw").xRot=((Velociraptor)entity).bite(0)*.6F;
+                boolean sitting=entity.isInSittingPose();
+                float stride=Math.min(1F,amount);
+                float phase=walk*.6662F;
+                leg("left_leg","left_shin","left_foot",phase,stride,sitting);
+                leg("right_leg","right_shin","right_foot",phase+Mth.PI,stride,sitting);
+                tail.getChild("tail_tip").yRot=Mth.sin(age*.09F-.85F)*.18F;
+                tail.yRot+=Mth.sin(phase)*stride*.12F;
+                part("left_arm").xRot-=Mth.cos(phase)*stride*.28F;
+                part("right_arm").xRot+=Mth.cos(phase)*stride*.28F;
+                if(sitting)body.y+=5;
+                else body.y-=Math.abs(Mth.sin(phase))*stride*.65F;
+                head.getChild("jaw").xRot=((Velociraptor)entity).bite(Mth.clamp(age-entity.tickCount,0F,1F))*.6F;
             }
+        }
+        private void leg(String thighName,String shinName,String footName,float phase,float stride,boolean sit){
+            var thigh=part(thighName);
+            var shin=thigh.getChild(shinName);
+            var foot=shin.getChild(footName);
+            float lift=Math.max(0,Mth.sin(phase))*stride;
+            thigh.xRot=sit?-1.18F:-.18F+Mth.cos(phase)*.78F*stride;
+            shin.xRot=sit?1.98F:.46F+lift*.66F;
+            foot.xRot=-thigh.xRot-shin.xRot+.08F+.26F*lift;
         }
         @Override public void renderToBuffer(PoseStack pose,VertexConsumer consumer,int light,int overlay,int color) {
             root.render(pose,consumer,light,overlay,color);

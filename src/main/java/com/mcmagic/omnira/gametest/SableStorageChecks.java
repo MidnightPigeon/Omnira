@@ -8,8 +8,35 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Blocks;
 import java.util.Set;
+import com.mcmagic.omnira.spell.*;
+import com.mcmagic.omnira.spell.entity.SpellEntity;
 
 final class SableStorageChecks {
+    static void deckShot(GameTestHelper h){
+        var level=h.getLevel();var base=h.absolutePos(new BlockPos(6,3,6));
+        var deck=new java.util.HashSet<BlockPos>();
+        for(int i=0;i<7;i++)deck.add(base.south(i));
+        deck.add(base.south(6).above());deck.add(base.south(6).above(2));
+        for(var pos:deck)level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+        var gathered=SubLevelAssemblyHelper.gatherConnectedBlocks(base,level,32,(q,w,e,r,t)->deck.contains(e));
+        var ship=SubLevelAssemblyHelper.assembleBlocks(level,base,gathered.blocks(),gathered.boundingBox());
+        var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var movement=(dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension)player;
+        try(var retained=new SableTestBody(ship)){
+            player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(base.above()));
+            player.setYRot(0);player.setXRot(0);level.addFreshEntity(player);
+            movement.sable$setTrackingSubLevel(ship);
+            h.assertTrue(SpellCasting.cast(player,new SpellPattern(ElementType.AIR,ElementType.AIR)),"Deck cast rejected");
+            var shot=level.getEntitiesOfClass(SpellEntity.class,player.getBoundingBox().inflate(3),s->s.ownedBy(player)).getFirst();
+            shot.tick();
+            h.assertTrue(shot.isAlive()&&shot.position().distanceTo(player.getEyePosition().add(0,0,.3))<.001,"Shot lost on stationary deck");
+            var local=ship.logicalPose().transformPositionInverse(shot.position().add(0,0,.3));
+            ship.logicalPose().position().add(1,0,0);ship.logicalPose().orientation().rotateY(.25);
+            shot.tick();
+            h.assertTrue(shot.isAlive()&&shot.position().distanceTo(ship.logicalPose().transformPosition(local))<.001,"Shot lost deck motion");
+            shot.discard();h.succeed();
+        }finally{movement.sable$setTrackingSubLevel(null);player.discard();}
+    }
     static void nodes(GameTestHelper h,boolean together){
         var level=h.getLevel();var base=h.absolutePos(new BlockPos(5,3,5));
         var selected=new java.util.HashSet<BlockPos>();

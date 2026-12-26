@@ -64,6 +64,9 @@ public final class CorridorGenerator extends ChunkGenerator {
         var random=new WorldgenRandom(new LegacyRandomSource(0L));
         random.setDecorationSeed(region.getSeed(),chunk.getMinBlockX(),chunk.getMinBlockZ());
         NaturalSpawner.spawnMobsForChunkGeneration(region,biome,chunk,random);
+        // The surface heightmap only sees the time continent. Give the caves their own roll.
+        random.setDecorationSeed(region.getSeed() ^ 0x53504143454CL,chunk.getMinBlockX(),chunk.getMinBlockZ());
+        CaveFauna.spawn(region,chunk,random);
     }
     @Override public int getGenDepth(){return 256;}
     @Override public int getMinY(){return 0;}

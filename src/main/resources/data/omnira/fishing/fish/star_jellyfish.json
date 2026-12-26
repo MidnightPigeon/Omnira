@@ -1,0 +1,26 @@
+{
+  "fish": "omnira:star_jellyfish",
+  "bucket": "omnira:star_jellyfish_bucket",
+  "conditions": [
+    {
+      "type": "tide:dimension",
+      "dimensions": []
+    }
+  ],
+  "selection_weight": 0.0,
+  "display_data": {
+    "roll": -90.0,
+    "entity": "omnira:star_jellyfish"
+  },
+  "journal_profile": {
+    "description": "journal.description.omnira.star_jellyfish",
+    "group": "misc",
+    "location": "journal.info.location.omnira.void_starflow",
+    "rarity": "rare"
+  },
+  "size": {
+    "typical_low_cm": 32,
+    "typical_high_cm": 64,
+    "record_high_cm": 105
+  }
+}

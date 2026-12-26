@@ -20,20 +20,36 @@ public final class ChronalBlindfishRenderer extends MobRenderer<ChronalBlindfish
         if(!GuideIcon.aquaticPose(fish)){pose.translate(.1,.1,0);pose.mulPose(Axis.ZP.rotationDegrees(90));}
     }
     public static final class Model extends EntityModel<ChronalBlindfish> {
-        public static final float[][] BOXES={{-2,-2,-5,4,4,8,0,0},{-1.5F,-1.5F,-7,3,3,2,24,0},
-                {-1,-1,0,2,2,4,24,6},{-.5F,-3,3,1,6,2,36,0},{-.5F,-3.5F,-2,1,2,4,40,10},{-1.5F,0,-9,1,1,2,48,0},{.5F,0,-9,1,1,2,55,0}};
-        private final ModelPart root,tail;
-        private static CubeListBuilder cube(int i){var b=BOXES[i];return CubeListBuilder.create().texOffs((int)b[6],(int)b[7]).addBox(b[0],b[1],b[2],b[3],b[4],b[5]);}
-        public Model(){
-            var mesh=new MeshDefinition();var body=mesh.getRoot().addOrReplaceChild("body",cube(0),PartPose.offset(0,22,0));
-            body.addOrReplaceChild("head",cube(1),PartPose.ZERO);
-            body.addOrReplaceChild("tail",cube(2),PartPose.offset(0,0,3)).addOrReplaceChild("fin",cube(3),PartPose.ZERO);
-            body.addOrReplaceChild("barbelL",cube(5),PartPose.ZERO);
-            body.addOrReplaceChild("barbelR",cube(6),PartPose.ZERO);
-            body.addOrReplaceChild("crest",cube(4),PartPose.ZERO);
-            root=LayerDefinition.create(mesh,64,32).bakeRoot();tail=root.getChild("body").getChild("tail");
+        private final ModelPart root,body,tail,tip;
+        private static CubeListBuilder box(int u,int v,float x,float y,float z,int w,int h,int d){
+            return CubeListBuilder.create().texOffs(u,v).addBox(x,y,z,w,h,d);
         }
-        @Override public void setupAnim(ChronalBlindfish fish,float swing,float amount,float age,float yaw,float pitch){tail.yRot=(float)Math.sin(age*.4F)*.35F;}
-        @Override public void renderToBuffer(PoseStack pose,VertexConsumer consumer,int light,int overlay,int color){root.render(pose,consumer,light,overlay,color);}
+        public Model(){
+            var mesh=new MeshDefinition();
+            var torso=mesh.getRoot().addOrReplaceChild("body",box(0,0,-2,-2.5F,-4,4,5,7)
+                    .texOffs(24,0).addBox(-1.5F,-1.5F,-6,3,3,2)
+                    .texOffs(36,0).addBox(-.5F,-4.5F,-2,1,2,4),PartPose.offset(0,21.5F,0));
+            var rear=torso.addOrReplaceChild("rear",box(0,14,-1,-1.5F,-.25F,2,3,3),PartPose.offset(0,0,3));
+            rear.addOrReplaceChild("tip",box(14,14,-.5F,-2.5F,-.25F,1,5,3),PartPose.offset(0,0,2.6F));
+            for(int side:new int[]{-1,1}){
+                torso.addOrReplaceChild("barbel"+side,box(32,14,-.5F,0,-3,1,1,3),
+                        PartPose.offsetAndRotation(side*.85F,.35F,-5.6F,.38F,-side*.24F,0));
+                torso.addOrReplaceChild("fin"+side,box(44,14,side<0?-2:0,0,0,2,1,3),
+                        PartPose.offsetAndRotation(side*1.8F,.25F,-2,0,-side*.32F,side*.42F));
+            }
+            root=LayerDefinition.create(mesh,64,32).bakeRoot();
+            body=root.getChild("body");
+            tail=body.getChild("rear");
+            tip=tail.getChild("tip");
+        }
+        @Override public void setupAnim(ChronalBlindfish fish,float swing,float amount,float age,float yaw,float pitch){
+            tail.yRot=.26F*(float)Math.sin(age*.33F);
+            tip.yRot=.35F*(float)Math.sin(age*.33F-1);
+            body.getChild("barbel1").xRot=.38F+.09F*(float)Math.sin(age*.19F);
+            body.getChild("barbel-1").xRot=.38F+.09F*(float)Math.sin(age*.19F+.7F);
+        }
+        @Override public void renderToBuffer(PoseStack pose,VertexConsumer consumer,int light,int overlay,int color){
+            root.render(pose,consumer,light,overlay,color);
+        }
     }
 }

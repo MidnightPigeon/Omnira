@@ -20,6 +20,10 @@ public final class WorldGlassBuffers {
     private static ByteBufferBuilder memory;
     private static MultiBufferSource.BufferSource deferred;
     private static boolean collecting,pending;
+    private static final StructureGlass structureGlass=new StructureGlass();
+    public static MultiBufferSource structure(net.minecraft.core.BlockPos pos,MultiBufferSource fallback){
+        return collecting()?structureGlass.at(pos,fallback):fallback;
+    }
     private static net.minecraft.client.renderer.culling.Frustum frustum;
     public static boolean visible(net.minecraft.world.phys.AABB bounds){return !collecting()||frustum==null||frustum.isVisible(bounds);}
     private static final java.util.Map<RenderType,VertexConsumer> ADAPTERS=new java.util.IdentityHashMap<>();
@@ -45,19 +49,20 @@ public final class WorldGlassBuffers {
             com.mcmagic.omnira.client.StructureRendering.beginFrame();
             CrystalInteriorMotes.beginFrame();
             // Never replay camera-relative vertices left by an aborted frame.
-            if(pending)reset();
+            if(pending || structureGlass.pending())reset();
             ADAPTERS.clear();frustum=event.getFrustum();
             collecting=true;
         }else if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS){
             collecting=false;
+            structureGlass.flush();
             if(pending){deferred.endBatch();pending=false;}ADAPTERS.clear();
         }else if(event.getStage()==RenderLevelStageEvent.Stage.AFTER_LEVEL){
             collecting=false;
-            if(pending)reset();
+            if(pending || structureGlass.pending())reset();
         }
     }
     public static void reset(){
-        CrystalInteriorMotes.reset();
+        structureGlass.reset();CrystalInteriorMotes.reset();
         collecting=false;pending=false;deferred=null;frustum=null;
         ADAPTERS.clear();StaticModelQuads.reset();PreparedStaticMesh.reset();com.mcmagic.omnira.client.ReactionPoolDisplayFluids.reset();com.mcmagic.omnira.client.ReactionPoolPanelMesh.reset();
         if(memory!=null){memory.close();memory=null;}

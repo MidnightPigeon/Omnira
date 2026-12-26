@@ -15,6 +15,9 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public final class InfusableCrystalBlock extends TransparentBlock {
     public static final MapCodec<InfusableCrystalBlock> CODEC=simpleCodec(InfusableCrystalBlock::new);
+    @Override protected boolean skipRendering(BlockState state,BlockState other,net.minecraft.core.Direction face){
+        return CrystalGlassBlock.solidCrystal(other)||super.skipRendering(state,other,face);
+    }
     public InfusableCrystalBlock(Properties properties){super(properties);}
     @Override protected MapCodec<? extends TransparentBlock> codec(){return CODEC;}
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,BlockPos pos,

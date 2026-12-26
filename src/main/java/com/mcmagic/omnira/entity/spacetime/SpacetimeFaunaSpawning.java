@@ -13,7 +13,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 
-/** Shares the existing five-minute pulse; bounded searches stay in loaded chunks. */
+/** Neutral species use the creature spawn list. Only the mantis uses the rare encounter pulse. */
 public final class SpacetimeFaunaSpawning {
     public static final TagKey<Biome> SPACE=TagKey.create(Registries.BIOME,ResourceLocation.parse("omnira:space_creatures"));
     public static boolean habitat(net.minecraft.core.Holder<Biome> biome,EntityType<?> type){
@@ -25,9 +25,18 @@ public final class SpacetimeFaunaSpawning {
         for(var type:java.util.List.of(ModEntityTypes.AGECOIL_SNAIL.get(),ModEntityTypes.RIFTSTEP_DEER.get(),ModEntityTypes.RIFT_MOTH.get())){
             event.register(type, type==ModEntityTypes.RIFT_MOTH.get()?SpawnPlacementTypes.NO_RESTRICTIONS:SpawnPlacementTypes.ON_GROUND,
                     net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    (entity,level,reason,pos,random)->habitat(level.getBiome(pos),entity)&&level.getFluidState(pos).isEmpty(),
+                    (entity,level,reason,pos,random)->habitat(level.getBiome(pos),entity)&&level.getFluidState(pos).isEmpty()
+                            && (entity!=ModEntityTypes.RIFT_MOTH.get() || reason!=MobSpawnType.NATURAL || nearGround(level,pos)),
                     net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
+    }
+    // Airborne packs compete with ground animals for the same creature cap.
+    private static boolean nearGround(net.minecraft.world.level.LevelReader level,BlockPos pos){
+        for(int dy=1;dy<=3;dy++){
+            var below=pos.below(dy);
+            if(!level.getBlockState(below).getCollisionShape(level,below).isEmpty())return true;
+        }
+        return false;
     }
     public static void pulsePlayer(ServerLevel level,ServerPlayer player){
         if(!player.isAlive()||player.isSpectator()||!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING))return;

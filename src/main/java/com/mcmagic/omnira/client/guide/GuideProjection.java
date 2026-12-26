@@ -10,6 +10,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Rotation;
+import com.mcmagic.omnira.travel.TravelFrame;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.*;
@@ -21,7 +23,7 @@ import java.util.List;
 
 @EventBusSubscriber(modid="omnira",value=Dist.CLIENT)
 public final class GuideProjection {
-    private record Placement(String scene, ConstructionPattern pattern, BlockPos base,RitualLayout ritual) {}
+    private record Placement(String scene, ConstructionPattern pattern, BlockPos base,RitualLayout ritual,Rotation rotation) {}
     private static LocalPlayer owner;
     private static net.minecraft.client.multiplayer.ClientLevel world;
     private static GuideBookScreen book;
@@ -61,7 +63,18 @@ public final class GuideProjection {
         var mc=Minecraft.getInstance();
         waitRelease=true;
         if(mc.hitResult instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK){
-            placed=new Placement(heldScene,held,hit.getBlockPos().above(),ritual);
+            var base=hit.getBlockPos().above();
+            var look=owner.getLookAngle();
+            if(TravelFrame.plot(world,base))look=ProjectionPose.localLook(world,base,look);
+            var rotation=switch(net.minecraft.core.Direction.fromYRot(Math.toDegrees(Math.atan2(-look.x,look.z)))){
+                case SOUTH -> Rotation.CLOCKWISE_180;
+                case WEST -> Rotation.COUNTERCLOCKWISE_90;
+                case EAST -> Rotation.CLOCKWISE_90;
+                default -> Rotation.NONE;
+            };
+            var rotated=new ConstructionPattern(held.cells().stream().map(c->new ConstructionPattern.Cell(
+                    c.offset().rotate(rotation),c.primary().rotate(rotation),c.alternate().rotate(rotation))).toList());
+            placed=new Placement(heldScene,rotated,base,ritual,rotation);
             missingMask=-1L;
             refreshPlacement();
         }else if(mc.hitResult==null || mc.hitResult.getType()==HitResult.Type.MISS){
@@ -77,7 +90,10 @@ public final class GuideProjection {
         if(mc.player!=owner || !owner.isAlive() || world!=mc.level){clear();return;}
         if(!mc.options.keyUse.isDown())waitRelease=false;
         if(mc.screen!=null){held=null;book=null;}
-        if(placed!=null && placed.base().closerToCenterThan(owner.position(),64))refreshPlacement();
+        if(placed!=null){
+            var center=TravelFrame.world(world,placed.base().getCenter());
+            if(center!=null && center.distanceToSqr(owner.position())<4096)refreshPlacement();
+        }
         if(placed==null && held==null && !waitRelease)clear();
     }
 
@@ -93,7 +109,7 @@ public final class GuideProjection {
         var layout=placed.ritual();
         boolean done=mask==0;
         if(layout!=null){
-            layout.update(world,placed.base());
+            layout.update(world,placed.base(),placed.rotation());
             for(int i=0;i<cells.size()-1;i++)done &= layout.complete(i);
         }
         if(done)placed=null;
@@ -116,10 +132,12 @@ public final class GuideProjection {
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || placed==null)return;
         var camera=event.getCamera().getPosition();
         var base=placed.base();
-        if(!base.closerToCenterThan(camera,64))return;
+        var center=TravelFrame.world(world,base.getCenter());
+        if(center==null || center.distanceToSqr(camera)>=4096)return;
         var pose=event.getPoseStack();
         pose.pushPose();
-        pose.translate(base.getX()+.5-camera.x,base.getY()-camera.y,base.getZ()+.5-camera.z);
+        if(TravelFrame.plot(world,base))ProjectionPose.apply(world,base,camera,pose);
+        else pose.translate(base.getX()+.5-camera.x,base.getY()-camera.y,base.getZ()+.5-camera.z);
         var buffers=Minecraft.getInstance().renderBuffers().bufferSource();
         draw(pose,buffers,missing,true);
         if(placed.ritual()!=null)offerings(pose,fade(buffers,.4F),placed.scene(),placed.ritual(),true);
@@ -171,7 +189,9 @@ public final class GuideProjection {
         for(int i=0;i<offsets.length;i++){
             if(placed && layout.complete(i))continue;
             pose.pushPose();
-            pose.translate(offsets[i][0],com.mcmagic.omnira.client.renderer.CrystalPedestalRenderer.DISPLAY_HEIGHT,offsets[i][1]);
+            var offset=new BlockPos(offsets[i][0],0,offsets[i][1]);
+            if(placed)offset=offset.rotate(GuideProjection.placed.rotation());
+            pose.translate(offset.getX(),com.mcmagic.omnira.client.renderer.CrystalPedestalRenderer.DISPLAY_HEIGHT,offset.getZ());
             float size=com.mcmagic.omnira.client.renderer.CrystalPedestalRenderer.DISPLAY_SCALE;
             pose.scale(size,size,size);
             mc.getItemRenderer().renderStatic(layout.display(i,owner.tickCount),net.minecraft.world.item.ItemDisplayContext.FIXED,

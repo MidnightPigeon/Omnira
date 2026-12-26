@@ -6,6 +6,4 @@ public interface StarlightFloat {
     void omnira$markStarlight();
     void omnira$castWith(net.minecraft.world.item.ItemStack rod);
     int omnira$fishingPhase();
-    boolean omnira$beginGame(net.minecraft.world.item.ItemStack rod);
-    void omnira$finishGame(byte code);
 }

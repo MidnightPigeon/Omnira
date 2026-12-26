@@ -86,8 +86,8 @@ public final class ShadowGhost extends Monster {
         if (!super.checkSpawnRules(level, reason)) return false;
         if (reason != MobSpawnType.NATURAL) return true;
         // Weight cannot control abundance when this is the biome's only monster.
-        return random.nextInt(8)==0 && level().getEntitiesOfClass(ShadowGhost.class,
-                getBoundingBox().inflate(48), ghost -> ghost.isAlive()).size()<4;
+        if(random.nextInt(24)!=0)return false;
+        return level().getEntitiesOfClass(ShadowGhost.class,getBoundingBox().inflate(64),LivingEntity::isAlive).size()<2;
     }
     @Override public int getMaxSpawnClusterSize() {return 1;}
     private void wander() {

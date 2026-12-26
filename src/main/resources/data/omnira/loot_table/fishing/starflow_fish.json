@@ -6,8 +6,13 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "omnira:stardust_fish",
+          "weight": 90
+        },
+        {
+          "type": "minecraft:item",
           "name": "omnira:star_jellyfish",
-          "weight": 120
+          "weight": 30
         },
         {
           "type": "minecraft:item",

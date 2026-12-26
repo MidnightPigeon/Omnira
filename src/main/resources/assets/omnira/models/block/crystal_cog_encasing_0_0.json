@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {"glass": "omnira:block/crystal_casing_0", "cap": "minecraft:block/diamond_block", "particle": "omnira:block/crystal_casing_0"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 5.875, 16], "faces": {"north": {"texture": "#glass", "uv": [0, 10.125, 16, 16], "cullface": "north"}, "south": {"texture": "#glass", "uv": [0, 10.125, 16, 16], "cullface": "south"}, "west": {"texture": "#glass", "uv": [0, 10.125, 16, 16], "cullface": "west"}, "east": {"texture": "#glass", "uv": [0, 10.125, 16, 16], "cullface": "east"}}},
+    {"from": [0, 10.125, 0], "to": [16, 16, 16], "faces": {"north": {"texture": "#glass", "uv": [0, 0, 16, 5.875], "cullface": "north"}, "south": {"texture": "#glass", "uv": [0, 0, 16, 5.875], "cullface": "south"}, "west": {"texture": "#glass", "uv": [0, 0, 16, 5.875], "cullface": "west"}, "east": {"texture": "#glass", "uv": [0, 0, 16, 5.875], "cullface": "east"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 5], "faces": {"up": {"texture": "#glass", "uv": [0, 0, 16, 5], "cullface": "up"}}},
+    {"from": [0, 16, 11], "to": [16, 16, 16], "faces": {"up": {"texture": "#glass", "uv": [0, 11, 16, 16], "cullface": "up"}}},
+    {"from": [0, 16, 5], "to": [5, 16, 11], "faces": {"up": {"texture": "#glass", "uv": [0, 5, 5, 11], "cullface": "up"}}},
+    {"from": [11, 16, 5], "to": [16, 16, 11], "faces": {"up": {"texture": "#glass", "uv": [11, 5, 16, 11], "cullface": "up"}}},
+    {"from": [5, 16, 5], "to": [11, 16, 11], "faces": {"up": {"texture": "#cap", "uv": [2, 2, 8, 8], "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 5], "faces": {"down": {"texture": "#glass", "uv": [0, 11, 16, 16], "cullface": "down"}}},
+    {"from": [0, 0, 11], "to": [16, 0, 16], "faces": {"down": {"texture": "#glass", "uv": [0, 0, 16, 5], "cullface": "down"}}},
+    {"from": [0, 0, 5], "to": [5, 0, 11], "faces": {"down": {"texture": "#glass", "uv": [0, 5, 5, 11], "cullface": "down"}}},
+    {"from": [11, 0, 5], "to": [16, 0, 11], "faces": {"down": {"texture": "#glass", "uv": [11, 5, 16, 11], "cullface": "down"}}},
+    {"from": [5, 0, 5], "to": [11, 0, 11], "faces": {"down": {"texture": "#cap", "uv": [2, 2, 8, 8], "cullface": "down"}}}
+  ]
+}

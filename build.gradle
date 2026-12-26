@@ -19,6 +19,10 @@ sourceSets.main.resources {
 }
 
 repositories {
+    maven {
+        url 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'die1AF7i' }
+    }
     maven { url 'https://maven.theillusivec4.top/' }
 }
 
@@ -84,6 +88,11 @@ dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
     if (providers.gradleProperty('compatTestJar').isPresent()) localRuntime files(providers.gradleProperty('compatTestJar').get())
     def farmersDelight = files("$testModsDir/FarmersDelight-1.21.1-1.3.4.jar")
+    // Tide 2.1.1, NeoForge 1.21.1. The test fixture is optional for offline builds.
+    def tideFixture = file('build/tide-test/tide.jar')
+    def tideApi = tideFixture.exists() ? files(tideFixture) : 'maven.modrinth:die1AF7i:1ki6UyqV'
+    compileOnly tideApi
+    if (providers.gradleProperty('withTide').isPresent()) localRuntime tideApi
     compileOnly farmersDelight
     if (providers.gradleProperty('withFarmersDelight').isPresent()) localRuntime farmersDelight
     compileOnly files(installedCreate)

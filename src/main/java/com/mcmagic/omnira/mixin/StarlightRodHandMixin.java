@@ -22,7 +22,7 @@ abstract class StarlightRodHandMixin {
     private void omnira$withAngler(ItemRenderer renderer,ItemStack stack,ItemDisplayContext context,boolean left,
                                    PoseStack pose,MultiBufferSource buffers,int light,int overlay,BakedModel model,
                                    Operation<Void> original,LivingEntity owner){
-        if(!(stack.getItem() instanceof StarlightRodItem)){
+        if(!(stack.is(com.mcmagic.omnira.space.sea.StarlightContent.ROD.get()))){
             original.call(renderer,stack,context,left,pose,buffers,light,overlay,model);
             return;
         }

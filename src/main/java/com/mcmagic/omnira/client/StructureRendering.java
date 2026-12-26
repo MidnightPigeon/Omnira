@@ -77,6 +77,7 @@ public final class StructureRendering {
             // Direct dispatch may skip shouldRender. Never cull previews outside a world.
             if (structure(block)) {
                 if (!visible(block, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())) return;
+                buffers=com.mcmagic.omnira.client.renderer.WorldGlassBuffers.structure(block.getBlockPos(),buffers);
             } else if (com.mcmagic.omnira.client.renderer.WorldGlassBuffers.collecting()
                     && block.getType() != ModBlockEntityTypes.INFUSED_CRYSTAL_MOTES.get()) {
                 submissions++;

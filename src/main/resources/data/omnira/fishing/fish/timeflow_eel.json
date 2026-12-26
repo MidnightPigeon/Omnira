@@ -1,0 +1,25 @@
+{
+  "fish": "omnira:timeflow_eel",
+  "bucket": "omnira:timeflow_eel_bucket",
+  "conditions": [
+    {
+      "type": "tide:dimension",
+      "dimensions": []
+    }
+  ],
+  "selection_weight": 0.0,
+  "display_data": {
+    "entity": "omnira:timeflow_eel"
+  },
+  "journal_profile": {
+    "description": "journal.description.omnira.timeflow_eel",
+    "group": "misc",
+    "location": "journal.info.location.omnira.reversion_mire",
+    "rarity": "common"
+  },
+  "size": {
+    "typical_low_cm": 55,
+    "typical_high_cm": 90,
+    "record_high_cm": 160
+  }
+}

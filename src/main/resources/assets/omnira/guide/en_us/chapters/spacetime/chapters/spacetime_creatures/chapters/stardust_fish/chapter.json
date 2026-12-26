@@ -1,0 +1,9 @@
+{
+  "id": "stardust_fish_creature",
+  "title": "Stardust Fish",
+  "icon": "omnira:entity/stardust_fish",
+  "entries": [
+    "entries/stardust_fish_guide.json"
+  ],
+  "introduction": "introduction.json"
+}

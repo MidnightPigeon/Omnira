@@ -1,0 +1,25 @@
+{
+  "fish": "omnira:stardust_fish",
+  "bucket": "omnira:stardust_fish_bucket",
+  "conditions": [
+    {
+      "type": "tide:dimension",
+      "dimensions": []
+    }
+  ],
+  "selection_weight": 0.0,
+  "display_data": {
+    "entity": "omnira:stardust_fish"
+  },
+  "journal_profile": {
+    "description": "journal.description.omnira.stardust_fish",
+    "group": "misc",
+    "location": "journal.info.location.omnira.void_starflow",
+    "rarity": "common"
+  },
+  "size": {
+    "typical_low_cm": 8,
+    "typical_high_cm": 16,
+    "record_high_cm": 25
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "omnira:spacetime_reversal",
+  "ingredient": {
+    "item": "omnira:space_warp_point"
+  },
+  "count": 2,
+  "results": [
+    {
+      "id": "omnira:space_microcore",
+      "count": 1
+    }
+  ]
+}

@@ -30,7 +30,13 @@ public final class TimeThiefMosquitoRenderer extends MobRenderer<TimeThiefMosqui
                 var mesh=new MeshDefinition();Map<String,PartDefinition> parts=new HashMap<>();parts.put("root",mesh.getRoot());
                 for(var element:data.getAsJsonArray("parts")){
                     var part=element.getAsJsonObject();var cubes=CubeListBuilder.create();
-                    for(var cube:part.getAsJsonArray("cubes")){var c=cube.getAsJsonArray();cubes.texOffs(c.get(6).getAsInt(),c.get(7).getAsInt()).addBox(f(c,0),f(c,1),f(c,2),f(c,3),f(c,4),f(c,5));}
+                    for(var cube:part.getAsJsonArray("cubes")){
+                        var c=cube.getAsJsonArray();
+                        cubes.texOffs(c.get(6).getAsInt(),c.get(7).getAsInt());
+                        // Wings are two-sided in the no-cull pass. Emit the membrane only once.
+                        if(f(c,4)==0)cubes.addBox(f(c,0),f(c,1),f(c,2),f(c,3),0,f(c,5),java.util.EnumSet.of(net.minecraft.core.Direction.UP));
+                        else cubes.addBox(f(c,0),f(c,1),f(c,2),f(c,3),f(c,4),f(c,5));
+                    }
                     var p=part.getAsJsonArray("pivot");var a=part.getAsJsonArray("rotation");
                     parts.put(part.get("name").getAsString(),parts.get(part.get("parent").getAsString()).addOrReplaceChild(part.get("name").getAsString(),cubes,PartPose.offsetAndRotation(f(p,0),f(p,1),f(p,2),f(a,0),f(a,1),f(a,2))));
                 }
@@ -61,6 +67,9 @@ public final class TimeThiefMosquitoRenderer extends MobRenderer<TimeThiefMosqui
                 }
             }else{
                 body.y+=(float)Math.sin(age*.14F)*.45F;
+                var abdomen=body.getChild("abdomen");
+                abdomen.xRot+=(float)Math.sin(age*.14F-.7F)*.09F;
+                abdomen.getChild("abdomen_tip").xRot+=(float)Math.sin(age*.14F-1.4F)*.14F;
                 for(int i=0;i<6;i++)body.getChild("leg"+i).xRot+=(float)Math.sin(age*.17F+i)*.08F;
             }
         }

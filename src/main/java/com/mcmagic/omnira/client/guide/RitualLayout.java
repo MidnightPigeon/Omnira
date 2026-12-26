@@ -74,11 +74,12 @@ public final class RitualLayout {
         return items.length==0?ItemStack.EMPTY:items[Math.floorMod(ticks/25,items.length)];
     }
     boolean complete(int i){return complete[i];}
-    void update(Level level,BlockPos center){
+    void update(Level level,BlockPos center){update(level,center,net.minecraft.world.level.block.Rotation.NONE);}
+    void update(Level level,BlockPos center,net.minecraft.world.level.block.Rotation rotation){
         var offsets=anchors(scene);
         boolean changed=false;
         for(int i=0;i<offsets.length;i++){
-            var pos=center.offset(offsets[i][0],0,offsets[i][1]);
+            var pos=center.offset(new BlockPos(offsets[i][0],0,offsets[i][1]).rotate(rotation));
             var stack=level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof CrystalPedestalBlockEntity p?p.getItem(0):ItemStack.EMPTY;
             if(contents[i]==null || !ItemStack.isSameItemSameComponents(contents[i],stack)){
                 contents[i]=stack.copy();changed=true;

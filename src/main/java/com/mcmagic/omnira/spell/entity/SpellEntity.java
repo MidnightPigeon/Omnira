@@ -96,6 +96,15 @@ public class SpellEntity extends Entity {
     private UUID followedId;
     private Vec3 anchor = Vec3.ZERO;
     private Vec3 homePoint;
+    private java.util.function.Predicate<Entity> launchFrame;
+    public void launchFrom(Player caster){
+        if(net.neoforged.fml.ModList.get().isLoaded("sable"))
+            launchFrame=com.mcmagic.omnira.compat.SableSwordFocus.flight(caster);
+    }
+    private Vec3 worldPoint(Vec3 point){
+        var world=com.mcmagic.omnira.travel.TravelFrame.world(level(),point);
+        return world==null?point:world;
+    }
     private net.minecraft.world.phys.BlockHitResult homeBlock;
     private List<Vec3> orbitPath = List.of();
     private int orbitIndex;
@@ -114,7 +123,7 @@ public class SpellEntity extends Entity {
     public boolean deflectable(){return kind()==Kind.PROJECTILE||kind()==Kind.FLYING_BLOCK||kind()==Kind.ORB;}
     public boolean deflectFrom(LivingEntity holder,Vec3 velocity){
         if(!(level() instanceof ServerLevel)||!deflectable()||velocity.lengthSqr()<1e-8)return false;
-        ownerId=holder.getUUID();followedId=null;homePoint=null;homeBlock=null;ghostTargetBlock=null;orbitPath=List.of();
+        launchFrame=null;ownerId=holder.getUUID();followedId=null;homePoint=null;homeBlock=null;ghostTargetBlock=null;orbitPath=List.of();
         if(kind()==Kind.ORB)entityData.set(KIND,Kind.PROJECTILE.ordinal());
         lastMirror=holder.getUUID();reflectionGrace=8;setDeltaMovement(velocity);hasImpulse=true;hurtMarked=true;return true;
     }
@@ -122,7 +131,7 @@ public class SpellEntity extends Entity {
         if(!(level() instanceof ServerLevel) || kind()!=Kind.PROJECTILE && kind()!=Kind.SELF_FLIGHT && kind()!=Kind.FLYING_BLOCK && kind()!=Kind.ORB) return false;
         if(reflectionGrace>0 && mirror.getUUID().equals(lastMirror)) return false;
         Entity owner=ownerId==null?null:((ServerLevel)level()).getEntity(ownerId);
-        Vec3 reversed=getDeltaMovement().scale(-1);
+        launchFrame=null;Vec3 reversed=getDeltaMovement().scale(-1);
         if(kind()==Kind.ORB&&reversed.lengthSqr()<1.0E-8)
             reversed=orbitPosition(age(0)).subtract(orbitPosition(age(0)+1));
         if(reversed.lengthSqr()<1.0E-8) return false;
@@ -157,7 +166,7 @@ public class SpellEntity extends Entity {
         Vec3 from=getBoundingBox().getCenter(),to=from.add(movement);
         var wall=ghost()?ghostBlockHit(from,to):level().clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
         if(ghost()) {
-            var first=ProjectileUtil.getEntityHitResult(level(),this,from,wall.getLocation(),
+            var first=ProjectileUtil.getEntityHitResult(level(),this,from,worldPoint(wall.getLocation()),
                     getBoundingBox().expandTowards(movement).inflate(.3),this::canContact,.18F);
             return first!=null && first.getEntity() instanceof DreamMirror mirror && reflectFrom(mirror);
         }
@@ -167,7 +176,7 @@ public class SpellEntity extends Entity {
             var box=mirror.getBoundingBox().inflate(getBbWidth()/2,getBbHeight()/2,.18);
             var hit=box.clip(from,to);
             if((box.contains(from) || hit.isPresent()) && (wall.getType()==HitResult.Type.MISS
-                    || hit.isPresent() && from.distanceToSqr(hit.get())<from.distanceToSqr(wall.getLocation())))
+                    || hit.isPresent() && from.distanceToSqr(hit.get())<from.distanceToSqr(worldPoint(wall.getLocation()))))
                 return reflectFrom(mirror);
         }
         return false;
@@ -294,10 +303,10 @@ public class SpellEntity extends Entity {
         Entity owner=ownerId==null?null:server.getEntity(ownerId);
         if(owner instanceof Player player){
             SpellCasting.applyDirectBlock(player,payload,power(),rangeMultiplier(),hit.getBlockPos(),hit.getDirection(),
-                    hit.getBlockPos().relative(hit.getDirection()),darkTriggered?null:hit.getLocation());
+                    hit.getBlockPos().relative(hit.getDirection()),darkTriggered?null:worldPoint(hit.getLocation()));
             darkTriggered=true;
         }else{
-            triggerCloud(hit.getLocation());
+            triggerCloud(worldPoint(hit.getLocation()));
             for(var effect:effects)UtilitySpellEffects.applyBlock(effect,owner,hit.getBlockPos(),hit.getDirection(),hit.getBlockPos().relative(hit.getDirection()));
         }
     }
@@ -384,7 +393,9 @@ public class SpellEntity extends Entity {
         Entity followed = resolveFollowed(level);
         if (followedId != null && (followed == null || !followed.isAlive() || followed.isSpectator())) { discard(); return; }
         if(kind()==Kind.PROJECTILE || kind()==Kind.SELF_FLIGHT || kind()==Kind.FLYING_BLOCK) {
+            if(launchFrame!=null && homePoint==null && !launchFrame.test(this))launchFrame=null;
             if(kind()==Kind.PROJECTILE && homePoint!=null) {
+                if(homeBlock!=null)homePoint=worldPoint(homeBlock.getLocation());
                 Vec3 destination=followed==null?homePoint:followed.getBoundingBox().getCenter();
                 setDeltaMovement(destination.subtract(position()).normalize().scale(projectileSpeed()));
             }
@@ -528,10 +539,10 @@ public class SpellEntity extends Entity {
         var contacts=level().getEntities(this,new AABB(from,from).inflate(.18),this::canContact);
         if(!contacts.isEmpty()) {applyEffects(contacts.getFirst());return true;}
         HitResult block = ghost()?ghostBlockHit(from,to):level().clip(new ClipContext(from, to, dissociates()?ClipContext.Block.OUTLINE:ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        var entity = ProjectileUtil.getEntityHitResult(level(), this, from, block.getLocation(),
+        var entity = ProjectileUtil.getEntityHitResult(level(), this, from, worldPoint(block.getLocation()),
                 getBoundingBox().expandTowards(to.subtract(from)).inflate(.3), this::canContact, .18F);
         if (entity != null) { setPos(entity.getLocation()); applyEffects(entity.getEntity()); return true; }
-        if (block instanceof net.minecraft.world.phys.BlockHitResult blockHit && block.getType() != HitResult.Type.MISS) { setPos(block.getLocation()); applyBlockEffects(blockHit); return true; }
+        if (block instanceof net.minecraft.world.phys.BlockHitResult blockHit && block.getType() != HitResult.Type.MISS) { setPos(worldPoint(block.getLocation())); applyBlockEffects(blockHit); return true; }
         return false;
     }
 
