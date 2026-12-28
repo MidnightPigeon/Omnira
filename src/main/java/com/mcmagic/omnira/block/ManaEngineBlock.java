@@ -18,6 +18,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 public final class ManaEngineBlock extends HorizontalKineticBlock implements IBE<ManaEngineBlockEntity> {
+    @Override public void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){
+        super.onPlace(state,level,pos,old,moving);
+        com.mcmagic.omnira.pulse.PulseFeet.placed(level,pos);
+    }
     public ManaEngineBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(HORIZONTAL_FACING,Direction.NORTH));

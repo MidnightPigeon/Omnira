@@ -33,7 +33,7 @@ public final class UnstableAggregateItem extends Item {
         if(holder instanceof Player player && slot>=0 && slot<player.getInventory().getContainerSize()
                 && player.getInventory().getItem(slot)==stack)tickCarried(stack,player);
     }
-    public static void tickCarried(ItemStack stack,Entity holder){
+    private static void tickCarried(ItemStack stack,Player holder){
         if(holder.level() instanceof ServerLevel server && isAggregate(stack) && wear(stack)){
             stack.shrink(1);SpacetimeStorm.trigger(server,holder.position());
         }

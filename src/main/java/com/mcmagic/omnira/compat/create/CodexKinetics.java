@@ -28,13 +28,15 @@ public final class CodexKinetics {
         public boolean isSpeedRequirementFulfilled(){return CrystalShaftInput.sufficient(getSpeed());}
         public double mechanicalPotential(){return hasNetwork()&&!isOverStressed()?demand(getSpeed()):0;}
         @Override public float calculateStressApplied(){
+            if(work!=null&&work.pulseConnected())return lastStressApplied=0;
             float rpm=Math.abs(getTheoreticalSpeed());
             return lastStressApplied=rpm>0?(float)(demand(rpm)/rpm):0;
         }
         @Override public void setLevel(Level level){super.setLevel(level);work.setLevel(level);}
         @Override public void tick(){
             super.tick();work.setBlockState(getBlockState());if(level==null||level.isClientSide)return;
-            accountedRpm=OmniraKineticAccounting.refreshDynamicImpact(this,calculateStressApplied(),accountedRpm);work.tick();
+            work.tick();
+            accountedRpm=OmniraKineticAccounting.refreshDynamicImpact(this,calculateStressApplied(),accountedRpm);
         }
         @Override protected void write(CompoundTag tag,HolderLookup.Provider registries,boolean packet){super.write(tag,registries,packet);if(work!=null)work.saveTo(tag,registries);}
         @Override protected void read(CompoundTag tag,HolderLookup.Provider registries,boolean packet){super.read(tag,registries,packet);if(work!=null)work.loadWithComponents(tag,registries);}

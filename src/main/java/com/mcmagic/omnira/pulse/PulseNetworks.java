@@ -30,6 +30,7 @@ public final class PulseNetworks {
     private final Map<Key,Component> components=new HashMap<>();
     private final Set<PulseOrbEntity> orbs=Collections.newSetFromMap(new IdentityHashMap<>());
     private final Map<Frequency,List<PulseOrbEntity>> frequencyGroups=new HashMap<>();private boolean frequencyDirty=true;
+    private static final Power OFFLINE=new Power(false,false,0,0);
     private final MinecraftServer server;
     private Map<Key,List<ServerPlayer>> absorbers=Map.of();
     private PulseNetworks(MinecraftServer server){this.server=server;}
@@ -68,10 +69,16 @@ public final class PulseNetworks {
         var next=new HashMap<Key,List<ServerPlayer>>();
         for(var player:players){
             if(!player.isAlive()||player.isSpectator())continue;
-            var level=player.serverLevel();
-            var feet=new HashSet<BlockPos>();feet.add(player.blockPosition());
-            if(net.neoforged.fml.ModList.get().isLoaded("sable"))feet.addAll(com.mcmagic.omnira.compat.SablePulseFeet.positions(player));
-            for(var cell:feet)for(var face:Direction.values()){
+            var local=HAS_SABLE?com.mcmagic.omnira.compat.SablePulseFeet.positions(player):Set.<BlockPos>of();
+            scanFeet(player,player.blockPosition(),next);
+            for(var cell:local)if(!cell.equals(player.blockPosition()))scanFeet(player,cell,next);
+        }
+        networks.replaceAbsorbers(next);
+    }
+    private static final boolean HAS_SABLE=net.neoforged.fml.ModList.get().isLoaded("sable");
+    private static void scanFeet(ServerPlayer player,BlockPos cell,Map<Key,List<ServerPlayer>> next){
+        var level=player.serverLevel();
+        for(var face:PulseFeet.outputs(level,cell)){
                 var pos=cell.relative(face.getOpposite());var device=PulseDevices.at(level,pos,face);
                 if(device==null||device.base()>0||device.throughput()>0||device.supply().getAsDouble()<=0
                         ||PulseOutput.consumptionMode(level,pos,face)!=PulseOutput.PULSE)continue;
@@ -79,12 +86,13 @@ public final class PulseNetworks {
                 var occupants=next.computeIfAbsent(key,k->new ArrayList<>());
                 if(!occupants.contains(player))occupants.add(player);
             }
+    }
+    private void replaceAbsorbers(Map<Key,List<ServerPlayer>> next){
+        if(!absorbers.keySet().equals(next.keySet())){
+            var changed=new HashSet<>(absorbers.keySet());changed.addAll(next.keySet());
+            for(var key:changed){var component=components.get(key);if(component!=null){if(component.signature!=null)component.scratch=component.signature;component.signature=null;component.checked=Long.MIN_VALUE;}}
         }
-        if(!networks.absorbers.keySet().equals(next.keySet())){
-            var changed=new HashSet<>(networks.absorbers.keySet());changed.addAll(next.keySet());
-            for(var key:changed){var component=networks.components.get(key);if(component!=null){component.signature=null;component.checked=Long.MIN_VALUE;}}
-        }
-        networks.absorbers=next;
+        absorbers=next;
     }
     public static void absorbPlayers(MinecraftServer server){
         var networks=SERVERS.get(server);if(networks==null)return;
@@ -104,8 +112,8 @@ public final class PulseNetworks {
         amounts.forEach(PulseAbsorption::receive);
     }
     public static Power power(net.minecraft.world.level.Level level,BlockPos pos){
-        if(!(level instanceof ServerLevel server))return new Power(false,false,0,0);
-        var device=PulseDevices.consumer(server,pos);return device==null?new Power(false,false,0,0):get(server).read(new Key(server,device.root(),device.output()),device);
+        if(!(level instanceof ServerLevel server))return OFFLINE;
+        var device=PulseDevices.consumer(server,pos);return device==null?OFFLINE:get(server).read(new Key(server,device.root(),device.output()),device);
     }
     public static int base(net.minecraft.world.level.Level level,BlockPos pos){if(!(level instanceof ServerLevel server))return 0;var device=PulseDevices.consumer(server,pos);return device==null?0:device.base();}
     /** Inspect settled positive flow only when processing completes, not every machine tick. */
@@ -288,8 +296,9 @@ public final class PulseNetworks {
             discard(component);
             component=build(key,device);cache(component);
         }
-        component.solve();int index=component.index.getOrDefault(key,-1);
-        if(!component.connected){if(device.maximum()>device.base())PulseOrder.get(server).disconnected(key.persistent());return new Power(false,false,0,0);}
+        component.solve();
+        if(!component.connected){if(device.maximum()>device.base())PulseOrder.get(server).disconnected(key.persistent());return OFFLINE;}
+        int index=component.index.getOrDefault(key,-1);
         double amount=index<0?0:component.result.demand()[index];
         return new Power(true,component.result.running(),amount,amount);
     }
@@ -464,7 +473,7 @@ public final class PulseNetworks {
         final Map<Integer,Map<Integer,Integer>> progressPaths=new HashMap<>();
         List<List<PulseTransport.Transfer>> progressEdges;
         final Map<Channel,Located> hubs=new HashMap<>();
-        boolean connected;double[] signature;PulseTransport.Result result;int[] visualDistance;long checked=Long.MIN_VALUE;
+        boolean connected;double[] signature,scratch;PulseTransport.Result result;int[] visualDistance;long checked=Long.MIN_VALUE;
         Component(long built){this.built=built;}
         boolean source(Key key){if(imports.containsKey(key))return false;var d=devices.get(index.get(key)).device;return key.output>=PulseChanneling.FIRST_SOURCE_OUTPUT
                 ||key.output>=0&&d.base()==0&&d.throughput()==0&&!wires.contains(key)&&!d.sockets().isEmpty();}
@@ -492,11 +501,13 @@ public final class PulseNetworks {
             }return false;
         }
         void solve(){
-            if(!connected){int n=devices.size();result=new PulseTransport.Result(false,new double[n],new double[n],new double[n],new double[n],new double[n]);return;}
+            if(!connected){if(result!=null)return;int n=devices.size();result=new PulseTransport.Result(false,new double[n],new double[n],new double[n],new double[n],new double[n]);return;}
             long now=server.overworld().getGameTime();if(checked==now)return;checked=now;
-            var supplies=new double[devices.size()];for(int i=0;i<supplies.length;i++)supplies[i]=devices.get(i).device.supply().getAsDouble();
-            if(result!=null&&Arrays.equals(signature,supplies))return;signature=supplies;quotes.clear();
-            var nodes=nodes();
+            if(scratch==null)scratch=new double[devices.size()];
+            for(int i=0;i<scratch.length;i++)scratch[i]=devices.get(i).device.supply().getAsDouble();
+            if(result!=null&&Arrays.equals(signature,scratch))return;
+            var previous=signature;signature=scratch;scratch=previous;quotes.clear();
+            var nodes=nodes(signature);
             boolean[] absorbing=new boolean[devices.size()];
             for(int i=0;i<absorbing.length;i++)absorbing[i]=absorbers.containsKey(devices.get(i).key);
             result=PulseTransport.solve(nodes,edges,absorbing);
@@ -504,11 +515,12 @@ public final class PulseNetworks {
             visualDistance=PulseFlowDirections.distances(nodes,edges);
             for(var entry:imports.entrySet())entry.getValue().settle().accept(result.used()[index.get(entry.getKey())]);
         }
-        ArrayList<PulseTransport.Node> nodes(){
+        ArrayList<PulseTransport.Node> nodes(){return nodes(null);}
+        ArrayList<PulseTransport.Node> nodes(double[] supplies){
             var nodes=new ArrayList<PulseTransport.Node>();
             for(int i=0;i<devices.size();i++){
                 var located=devices.get(i);var d=located.device;
-                nodes.add(new PulseTransport.Node(d.supply().getAsDouble(),d.throughput(),d.base(),d.maximum(),d.maximum()>d.base()?PulseOrder.get(server).order(located.key.persistent()):0,source(located.key),lossyWires.contains(located.key)));
+                nodes.add(new PulseTransport.Node(supplies==null?d.supply().getAsDouble():supplies[i],d.throughput(),d.base(),d.maximum(),d.maximum()>d.base()?PulseOrder.get(server).order(located.key.persistent()):0,source(located.key),lossyWires.contains(located.key)));
             }
             return nodes;
         }

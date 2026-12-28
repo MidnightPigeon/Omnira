@@ -1,6 +1,8 @@
 package com.mcmagic.omnira.space.phase;
 
 import java.util.*;
+import net.minecraft.world.level.ChunkPos;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -17,7 +19,43 @@ public final class PhaseNetworks {
     private static final Map<ServerLevel,Map<BlockPos,Component>> COMPONENTS=new WeakHashMap<>();
     private static final Map<ServerLevel,Map<Component,List<BlockPos>>> CONTROLS=new WeakHashMap<>();
     public static void invalidateControls(Level level){if(level instanceof ServerLevel server)CONTROLS.remove(server);}
-    public static void invalidate(Level level){if(level instanceof ServerLevel server){COMPONENTS.remove(server);VISITS.remove(server);CONTROLS.remove(server);}}
+    public static void invalidate(Level level){if(level instanceof ServerLevel server){BY_CHUNK.remove(server);COMPONENTS.remove(server);VISITS.remove(server);CONTROLS.remove(server);}}
+    private static final Map<ServerLevel,Map<Long,Set<Component>>> BY_CHUNK=new WeakHashMap<>();
+
+    // Only a face neighbour can extend a component or attach a control panel.
+    private static LongOpenHashSet watched(Component group){
+        var keys=new LongOpenHashSet();
+        for(var p:group.blocks()){
+            int x=p.getX(),z=p.getZ();
+            keys.add(ChunkPos.asLong(x>>4,z>>4));
+            if((x&15)==0)keys.add(ChunkPos.asLong((x-1)>>4,z>>4));
+            if((x&15)==15)keys.add(ChunkPos.asLong((x+1)>>4,z>>4));
+            if((z&15)==0)keys.add(ChunkPos.asLong(x>>4,(z-1)>>4));
+            if((z&15)==15)keys.add(ChunkPos.asLong(x>>4,(z+1)>>4));
+        }
+        return keys;
+    }
+    private static void invalidateChunk(LevelChunk chunk){
+        if(!(chunk.getLevel() instanceof ServerLevel level))return;
+        var index=BY_CHUNK.get(level);
+        if(index==null)return;
+        var affected=index.remove(chunk.getPos().toLong());
+        if(affected==null)return;
+        var cache=COMPONENTS.get(level);
+        var controls=CONTROLS.get(level);
+        var visit=VISITS.get(level);
+        for(var group:affected){
+            if(controls!=null)controls.remove(group);
+            for(var pos:group.blocks()){
+                cache.remove(pos);
+                if(visit!=null)visit.seen.remove(pos);
+            }
+            for(long key:watched(group)){
+                var bucket=index.get(key);
+                if(bucket!=null&&bucket.remove(group)&&bucket.isEmpty())index.remove(key);
+            }
+        }
+    }
     private static final class Visit {long time;final Set<BlockPos> seen=new HashSet<>();}
     public record Component(Set<BlockPos> blocks,boolean complete){}
     public static void schedule(Level level,BlockPos pos){
@@ -37,7 +75,13 @@ public final class PhaseNetworks {
             }
         }
         var result=new Component(Set.copyOf(found),complete);
-        if(complete&&found.size()<=65536){if(cache.size()+found.size()>65536){cache.clear();CONTROLS.remove(level);}for(var p:found)cache.put(p,result);}
+        if(complete&&!found.isEmpty()&&found.size()<=65536){
+            var index=BY_CHUNK.computeIfAbsent(level,k->new HashMap<>());
+            if(cache.size()+found.size()>65536){cache.clear();index.clear();CONTROLS.remove(level);}
+            for(var p:found)cache.put(p,result);
+            for(long key:watched(result))
+                index.computeIfAbsent(key,k->Collections.newSetFromMap(new IdentityHashMap<>())).add(result);
+        }
         return result;
     }
     public static void tick(ServerLevel level,BlockPos pos){
@@ -113,7 +157,7 @@ public final class PhaseNetworks {
     }
     @SubscribeEvent public static void loaded(ChunkEvent.Load event){
         if(event.getLevel().isClientSide()||!(event.getChunk() instanceof LevelChunk chunk))return;
-        var level=chunk.getLevel();invalidate(level);var sections=chunk.getSections();
+        var level=chunk.getLevel();invalidateChunk(chunk);var sections=chunk.getSections();
         for(int i=0;i<sections.length;i++){
             var section=sections[i];if(!section.maybeHas(s->s.is(PhaseContent.BLOCK.get())))continue;
             int baseY=chunk.getSectionYFromSectionIndex(i)<<4;
@@ -121,6 +165,6 @@ public final class PhaseNetworks {
                 schedule(level,new BlockPos(chunk.getPos().getMinBlockX()+x,baseY+y,chunk.getPos().getMinBlockZ()+z));
         }
     }
-    @SubscribeEvent public static void unloaded(ChunkEvent.Unload event){if(event.getChunk() instanceof LevelChunk chunk)invalidate(chunk.getLevel());}
+    @SubscribeEvent public static void unloaded(ChunkEvent.Unload event){if(event.getChunk() instanceof LevelChunk chunk)invalidateChunk(chunk);}
     private PhaseNetworks(){}
 }

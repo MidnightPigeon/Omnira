@@ -25,7 +25,7 @@ public final class PassiveStorageLootGameTests {
             var view=com.mcmagic.omnira.item.bottle.BottleStorageHandler.wrap(new InvWrapper(inventory));
             if(pass.first(view))AggregateStorage.handler(view,10);
         }
-        h.assertTrue(inventory.reads==54,"Repeated capability views rescanned the same 27-slot inventory: "+inventory.reads);
+        h.assertTrue(inventory.reads==27,"Repeated capability views rescanned the same 27-slot inventory: "+inventory.reads);
         inventory.reads=0;pass=new com.mcmagic.omnira.storage.PassiveStorageInspection.Pass();
         for(int view=0;view<8;view++){
             var wrapper=new InvWrapper(inventory);

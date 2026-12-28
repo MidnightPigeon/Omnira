@@ -17,6 +17,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 public final class DecorativeManaEngineBlock extends BaseEntityBlock {
+    @Override public void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){
+        super.onPlace(state,level,pos,old,moving);
+        com.mcmagic.omnira.pulse.PulseFeet.placed(level,pos);
+    }
     public DecorativeManaEngineBlock(Properties properties) {
         super(properties);registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH));
     }

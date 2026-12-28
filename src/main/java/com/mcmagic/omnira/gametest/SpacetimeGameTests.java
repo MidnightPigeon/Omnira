@@ -78,6 +78,19 @@ public final class SpacetimeGameTests {
         if(!net.neoforged.fml.ModList.get().isLoaded("sable")){h.succeed();return;}
         SpacetimeCompatibilityChecks.sable(h);
     }
+    @GameTest(template="spell_arena") public static void aggregateWearOnlyInPlayerInventory(GameTestHelper h){
+        var mob=net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        var stack=new ItemStack(ModItems.UNSTABLE_SPACETIME_AGGREGATE.get());
+        mob.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,stack);
+        for(int tick=0;tick<20;tick++){
+            stack.getItem().inventoryTick(stack,h.getLevel(),mob,0,true);
+            AggregateStorage.entity(new net.neoforged.neoforge.event.tick.EntityTickEvent.Post(mob));
+        }
+        h.assertTrue(stack.getDamageValue()==0,"Mob hands drained aggregate");
+        var chest=new net.minecraft.world.SimpleContainer(stack);
+        h.assertTrue(!AggregateStorage.container(chest,10),"Intact aggregate kept storage queued");
+        h.succeed();
+    }
     @GameTest(template="spell_arena") public static void durabilityHandsBackpackAndContainers(GameTestHelper h){
         var player=h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);var stack=new ItemStack(ModItems.UNSTABLE_SPACETIME_AGGREGATE.get());
         player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,stack);

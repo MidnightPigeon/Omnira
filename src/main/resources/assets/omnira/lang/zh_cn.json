@@ -866,6 +866,8 @@
   "gui.omnira.waymark.delete_title": "删除道标记录？",
   "gui.omnira.waymark.delete_confirm": "确定删除“%s”的个人记录吗？",
   "gui.omnira.waymark.delete": "删除记录",
+  "gui.omnira.waymark.player": "手持归程水晶",
+  "message.omnira.recall.player_unavailable": "传送因“目标玩家已收起水晶、离线或切换维度”被阻挡。",
   "gui.omnira.waymark.structure": "结构中",
   "gui.omnira.waymark.lost": "失落点位%s",
   "gui.omnira.waymark.unnamed": "未命名道标",

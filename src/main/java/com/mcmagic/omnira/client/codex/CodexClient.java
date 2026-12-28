@@ -42,10 +42,10 @@ public final class CodexClient {
                 double time=be.getLevel()==null?0:be.getLevel().getGameTime()+partial;
                 var facing=be.getBlockState().getValue(MyriadCodexBlock.FACING);
                 if(com.mcmagic.omnira.client.renderer.WorldGlassBuffers.visible(new AABB(be.getBlockPos()).inflate(.1).expandTowards(0,.7,0))){
-                    float angle=net.neoforged.fml.ModList.get().isLoaded("create")?com.mcmagic.omnira.client.renderer.CreateEnginePhase.degrees(entity,facing.getAxis()):0;
+                    float angle=be.mechanicalInput()&&net.neoforged.fml.ModList.get().isLoaded("create")?com.mcmagic.omnira.client.renderer.CreateEnginePhase.degrees(entity,facing.getAxis()):0;
                     angle*=switch(facing){case NORTH,WEST->-1;default->1;};
                     CodexVisuals.codex(facing,time,be.busy(),be.potential>=8192&&!be.busy()&&be.holder==null&&be.heartPos==null,pose,buffers,light,overlay,angle);
-                    if(be.potential>0&&be.shaftSpeed()==0)CodexVisuals.input(facing.getOpposite(),time,pose,buffers,be.electrical?com.mcmagic.omnira.pulse.PulseOutput.ELECTRIC:com.mcmagic.omnira.pulse.PulseOutput.PULSE);
+                    if(be.potential>0&&!be.mechanicalInput())CodexVisuals.input(facing.getOpposite(),time,pose,buffers,be.electrical?com.mcmagic.omnira.pulse.PulseOutput.ELECTRIC:com.mcmagic.omnira.pulse.PulseOutput.PULSE);
                 }
                 var target=CodexVisuals.target(be,partial);
                 if(target!=null){

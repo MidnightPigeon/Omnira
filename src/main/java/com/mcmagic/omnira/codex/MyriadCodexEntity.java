@@ -19,13 +19,16 @@ public final class MyriadCodexEntity extends BlockEntity implements MenuProvider
     public static MyriadCodexEntity from(BlockEntity entity){return entity instanceof CodexAccess access?access.codex():null;}
     @Override public MyriadCodexEntity codex(){return this;}
     @Override public double mechanicalPotential(){return host instanceof CodexAccess access?access.mechanicalPotential():0;}
-    public float shaftSpeed(){return host instanceof CodexAccess access?access.shaftSpeed():0;}
+    public float shaftSpeed(){return mechanicalInput()&&host instanceof CodexAccess access?access.shaftSpeed():0;}
     public boolean live(){return level!=null&&from(level.getBlockEntity(worldPosition))==this&&(host==null?!isRemoved():!host.isRemoved());}
     public UUID identity=UUID.randomUUID(),lease=UUID.randomUUID(),holder,job,requester;
     public BlockPos heartPos;
     public int potential,fade,mode,shape,axis=1,phase;
     public boolean hollow;
     public boolean electrical;
+    private boolean pulseConnected;
+    public boolean pulseConnected(){return pulseConnected;}
+    public boolean mechanicalInput(){return !pulseConnected&&!electrical;}
     private int outsideTicks;
     public final com.mcmagic.omnira.energy.ContinuousEnergyInput energyInput=new com.mcmagic.omnira.energy.ContinuousEnergyInput(
             8192,16384,()->level==null?0:level.getGameTime(),
@@ -66,10 +69,11 @@ public final class MyriadCodexEntity extends BlockEntity implements MenuProvider
     }
     public void tick(){
         var power=PulseNetworks.power(level,worldPosition);
-        double mechanical=mechanicalPotential();
+        double mechanical=power.connected()?0:mechanicalPotential();
         int next=power.connected()?(power.running()?(int)Math.floor(power.allocated()+1e-6):0):(int)Math.floor(mechanical>=8192?mechanical:energyInput.rate()+1e-6);
         boolean electric=!power.connected()&&mechanical<8192&&next>=8192;
-        if(next!=potential||electric!=electrical){electrical=electric;potential=next;if(potential<8192)recall();sync();}
+        if(next!=potential||electric!=electrical||pulseConnected!=power.connected()){
+            pulseConnected=power.connected();electrical=electric;potential=next;if(potential<8192)recall();sync();}
         if(busy()){
             CodexExecution.update(this);
             return;
@@ -93,11 +97,11 @@ public final class MyriadCodexEntity extends BlockEntity implements MenuProvider
     @Override public AbstractContainerMenu createMenu(int id,Inventory inventory,Player player){return new MyriadCodexMenu(id,inventory,this);}
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
         super.saveAdditional(t,r);t.putUUID("Identity",identity);t.putUUID("Lease",lease);if(holder!=null)t.putUUID("Holder",holder);if(job!=null)t.putUUID("Job",job);if(requester!=null)t.putUUID("Requester",requester);if(heartPos!=null)t.putLong("Heart",heartPos.asLong());t.putInt("Phase",phase);
-        t.putInt("Potential",potential);t.putBoolean("Electrical",electrical);t.putInt("Fade",fade);t.putInt("OutsideTicks",outsideTicks);t.putInt("Mode",mode);t.putInt("Shape",shape);t.putInt("Axis",axis);t.putBoolean("Hollow",hollow);t.put("Materials",materials.serializeNBT(r));
+        t.putInt("Potential",potential);t.putBoolean("Electrical",electrical);t.putBoolean("PulseConnected",pulseConnected);t.putInt("Fade",fade);t.putInt("OutsideTicks",outsideTicks);t.putInt("Mode",mode);t.putInt("Shape",shape);t.putInt("Axis",axis);t.putBoolean("Hollow",hollow);t.put("Materials",materials.serializeNBT(r));
     }
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         energyInput.reset();
-        electrical=t.getBoolean("Electrical");
+        electrical=t.getBoolean("Electrical");pulseConnected=t.getBoolean("PulseConnected");
         super.loadAdditional(t,r);if(t.hasUUID("Identity"))identity=t.getUUID("Identity");if(t.hasUUID("Lease"))lease=t.getUUID("Lease");holder=t.hasUUID("Holder")?t.getUUID("Holder"):null;job=t.hasUUID("Job")?t.getUUID("Job"):null;requester=t.hasUUID("Requester")?t.getUUID("Requester"):null;heartPos=t.contains("Heart")?BlockPos.of(t.getLong("Heart")):null;phase=Math.clamp(t.getInt("Phase"),0,4);
         potential=Math.clamp(t.getInt("Potential"),0,16384);fade=Math.clamp(t.getInt("Fade"),0,10);outsideTicks=Math.clamp(t.getInt("OutsideTicks"),0,200);mode=Math.clamp(t.getInt("Mode"),0,2);shape=Math.clamp(t.getInt("Shape"),0,2);axis=Math.clamp(t.getInt("Axis"),0,2);hollow=t.getBoolean("Hollow");materials.deserializeNBT(r,t.getCompound("Materials"));
     }

@@ -861,6 +861,8 @@
   "gui.omnira.waymark.delete_title": "Remove bookmark?",
   "gui.omnira.waymark.delete_confirm": "Remove your personal bookmark for “%s”?",
   "gui.omnira.waymark.delete": "Remove bookmark",
+  "gui.omnira.waymark.player": "Holding a Recall Crystal",
+  "message.omnira.recall.player_unavailable": "Teleport blocked. The player put away their crystal, disconnected or changed dimensions.",
   "gui.omnira.waymark.structure": "On structure",
   "gui.omnira.waymark.lost": "Lost Waymark %s",
   "gui.omnira.waymark.unnamed": "Unnamed Waymark",

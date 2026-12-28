@@ -30,7 +30,7 @@ import java.util.*;
 @EventBusSubscriber(modid="omnira")
 public final class RecallTravel {
     public static final int DURATION=60;
-    private record Channel(UUID target,ServerLevel source,java.util.function.Supplier<Vec3> origin,Entity root,InteractionHand hand,ItemStack stack,long started,double cost) {}
+    private record Channel(UUID target,ServerLevel source,java.util.function.Supplier<Vec3> origin,Entity root,InteractionHand hand,ItemStack stack,long started,double cost,ServerPlayer beacon,ServerLevel beaconLevel) {}
     private static final Map<UUID,Channel> CHANNELS=new HashMap<>();
     public static void message(ServerPlayer player,String key) {player.displayClientMessage(Component.translatable("message.omnira.recall."+key),true);}
     public static void cancel(ServerPlayer player,String reason) {
@@ -41,31 +41,47 @@ public final class RecallTravel {
         }
     }
     public static boolean start(ServerPlayer player,InteractionHand hand,UUID target) {
+        return begin(player,hand,target,null);
+    }
+    public static boolean startPlayer(ServerPlayer player,InteractionHand hand,WaymarkDirectory.Entry row){
+        var level=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,row.dimension()));
+        if(level==null||!(level.getEntity(row.id()) instanceof ServerPlayer beacon)||!PlayerRecall.visible(player,beacon)){
+            message(player,"player_unavailable");return false;
+        }
+        return begin(player,hand,row.id(),beacon);
+    }
+    private static boolean begin(ServerPlayer player,InteractionHand hand,UUID target,ServerPlayer beacon){
         if(TravelWait.active(player)){message(player,"loading");return false;}
         if(!player.getItemInHand(hand).is(ModItems.ENHANCED_RECALL_CRYSTAL.get())&&com.mcmagic.omnira.space.anchor.StabilityField.contains(player)){message(player,"field");return false;}
         if(!DreamTransitRules.allowed(player.getRootVehicle())){message(player,"riders");return false;}
         if(!player.isAlive() || player.isSpectator() || player.isSleeping()
                 || !(player.getItemInHand(hand).getItem() instanceof RecallCrystalItem crystal)) return false;
         var directory=WaymarkDirectory.get(player.serverLevel());
-        var entry=directory.knows(player.getUUID(),target)?directory.get(target):null;
+        var entry=beacon!=null?new WaymarkDirectory.Entry(target,beacon.level().dimension().location(),beacon.blockPosition(),"")
+                :directory.knows(player.getUUID(),target)?directory.get(target):null;
         if(entry==null) {message(player,"record");return false;}
         double cost=ManaCosts.cost(player,crystal.baseCost(!entry.dimension().equals(player.level().dimension().location())));
         if(!player.getData(ModAttachments.MANA).canSpend(cost)) {message(player,"mana");return false;}
         var root=player.getRootVehicle();
         var dest=player.server.getLevel(ResourceKey.create(Registries.DIMENSION,entry.dimension()));
-        if(dest!=null){
+        if(beacon==null&&dest!=null){
             if(TravelFrame.plot(dest,entry.pos()))TravelFrame.prepare(dest,target,false);
             else if(!dest.hasChunkAt(entry.pos())&&dest.getWorldBorder().isWithinBounds(entry.pos()))
                 dest.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL,
                         new net.minecraft.world.level.ChunkPos(entry.pos()),2,entry.pos());
         }
-        CHANNELS.put(player.getUUID(),new Channel(target,player.serverLevel(),TravelFrame.anchor(root),root,hand,player.getItemInHand(hand),player.level().getGameTime(),cost));
+        CHANNELS.put(player.getUUID(),new Channel(target,player.serverLevel(),TravelFrame.anchor(root),root,hand,player.getItemInHand(hand),player.level().getGameTime(),cost,beacon,beacon==null?null:dest));
         player.setData(ModAttachments.RECALL_TICKS,DURATION);
         return true;
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {if(event.getEntity() instanceof ServerPlayer player){TravelWait.tick(player);advance(player);}}
     public static void advance(ServerPlayer player) {
         var channel=CHANNELS.get(player.getUUID());if(channel==null) return;
+        if(channel.beacon()!=null && (!PlayerRecall.visible(player,channel.beacon())
+                ||channel.beacon().serverLevel()!=channel.beaconLevel()
+                ||channel.beaconLevel().getEntity(channel.target())!=channel.beacon())){
+            cancel(player,"player_unavailable");return;
+        }
         var anchor=channel.origin().get();
         if(anchor==null || !player.isAlive() || player.isSpectator() || player.getRootVehicle()!=channel.root() || player.isSleeping() || player.serverLevel()!=channel.source()
                 || channel.root().position().distanceToSqr(anchor)>0.0001 || player.getItemInHand(channel.hand())!=channel.stack()) {
@@ -86,6 +102,11 @@ public final class RecallTravel {
         complete(player,channel);
     }
     private static void complete(ServerPlayer player,Channel channel) {
+        if(channel.beacon()!=null){
+            var target=channel.beacon();
+            arrive(player,channel,target.serverLevel(),target.blockPosition());
+            return;
+        }
         var directory=WaymarkDirectory.get(player.serverLevel());var entry=directory.get(channel.target());
         if(!directory.knows(player.getUUID(),channel.target())) {message(player,"record");return;}
         if(entry==null) {message(player,"missing");return;}
@@ -109,7 +130,10 @@ public final class RecallTravel {
                 || destination.getBlockState(entry.pos().above()).getValue(WaymarkBlock.HALF)!=DoubleBlockHalf.UPPER)) {
             if(!plot)directory.remove(entry.id());message(player,"missing");return;
         }
-        Vec3 landing=findLanding(destination,player,entry.pos());
+        arrive(player,channel,destination,entry.pos());
+    }
+    private static void arrive(ServerPlayer player,Channel channel,ServerLevel destination,BlockPos base){
+        Vec3 landing=findLanding(destination,player,base);
         if(landing==null) {message(player,channel.root()==player?"landing":"vehicle_space");return;}
         var root=channel.root();
         if(!channel.stack().is(ModItems.ENHANCED_RECALL_CRYSTAL.get())&&com.mcmagic.omnira.space.anchor.StabilityField.blocks(root,destination,landing)){message(player,"field");return;}

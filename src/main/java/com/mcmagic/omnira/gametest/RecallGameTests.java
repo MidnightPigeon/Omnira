@@ -124,6 +124,45 @@ public final class RecallGameTests {
         h.succeed();
     }
 
+    @GameTest(template="spell_arena",timeoutTicks=100)
+    public static void temporaryPlayerDestination(GameTestHelper h){
+        var viewer=player(h,ModItems.RECALL_CRYSTAL.get());
+        var beacon=player(h,Items.STICK);
+        var level=h.getLevel();
+        level.addNewPlayer(beacon);
+        var at=h.absolutePos(new BlockPos(9,2,9));
+        for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)level.setBlockAndUpdate(at.offset(x,-1,z),Blocks.STONE.defaultBlockState());
+        h.assertTrue(!PlayerRecall.visible(viewer,viewer)&&!PlayerRecall.visible(viewer,beacon),"Self or empty hands published");
+        for(var hand:InteractionHand.values())for(var item:java.util.List.of(ModItems.RECALL_CRYSTAL.get(),ModItems.ENHANCED_RECALL_CRYSTAL.get())){
+            beacon.setItemInHand(hand,new ItemStack(item));
+            h.assertTrue(PlayerRecall.visible(viewer,beacon),"Crystal missing from "+hand);
+            beacon.setItemInHand(hand,ItemStack.EMPTY);
+        }
+        beacon.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(ModItems.ENHANCED_RECALL_CRYSTAL.get()));
+        var row=PlayerRecall.list(viewer).stream().filter(e->e.id().equals(beacon.getUUID())).findFirst().orElseThrow();
+        h.assertTrue(!RecallTravel.startPlayer(beacon,InteractionHand.OFF_HAND,row),"Self recall allowed");
+        h.assertTrue(RecallTravel.startPlayer(viewer,InteractionHand.MAIN_HAND,row),"Player recall rejected");
+        beacon.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);RecallTravel.advance(viewer);
+        h.assertTrue(viewer.getData(ModAttachments.RECALL_TICKS)==0&&!RecallTravel.startPlayer(viewer,InteractionHand.MAIN_HAND,row),"Stale row allowed");
+        beacon.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.RECALL_CRYSTAL.get()));
+        var buffer=new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),level.registryAccess());
+        com.mcmagic.omnira.menu.WaymarkMenu.writeOpenData(buffer,false,InteractionHand.MAIN_HAND,java.util.List.of(),null);
+        var menu=new com.mcmagic.omnira.menu.WaymarkMenu(7,viewer.getInventory(),buffer);
+        var packet=new com.mcmagic.omnira.network.RecallPlayersPayload(7,java.util.List.of(row));
+        com.mcmagic.omnira.network.RecallPlayersPayload.CODEC.encode(buffer,packet);
+        menu.updatePlayers(com.mcmagic.omnira.network.RecallPlayersPayload.CODEC.decode(buffer).players());buffer.release();
+        h.assertTrue(menu.temporary(0)&&!menu.clickMenuButton(viewer,-1),"Temporary point deletable");
+        menu.updatePlayers(java.util.List.of());
+        h.assertTrue(!menu.clickMenuButton(viewer,0),"Withdrawn point selectable");
+        menu.updatePlayers(java.util.List.of(row));
+        h.assertTrue(menu.clickMenuButton(viewer,0),"Player menu selection failed");
+        h.runAfterDelay(61,()->{
+            beacon.setPos(Vec3.atBottomCenterOf(at));RecallTravel.advance(viewer);
+            h.assertTrue(viewer.position().distanceToSqr(at.getCenter())<10&&Math.abs(viewer.getData(ModAttachments.MANA).current()-400)<.001,"Wrong arrival or charge");
+            h.assertTrue(!WaymarkDirectory.get(level).knows(viewer.getUUID(),beacon.getUUID()),"Temporary point persisted");
+            level.removePlayerImmediately(beacon,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);h.succeed();
+        });
+    }
     private static FakePlayer player(GameTestHelper h,Item item) {
         var player=new FakePlayer(h.getLevel(),new GameProfile(UUID.randomUUID(),"recall-test")) {
             @Override public boolean isInvulnerableTo(DamageSource source) {return false;}

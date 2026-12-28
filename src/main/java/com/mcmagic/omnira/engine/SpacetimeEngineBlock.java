@@ -15,6 +15,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
 public class SpacetimeEngineBlock extends BaseEntityBlock implements com.mcmagic.omnira.item.bottle.BottleMultiblock {
+    @Override public void onPlace(BlockState state,Level level,BlockPos pos,BlockState old,boolean moving){
+        super.onPlace(state,level,pos,old,moving);
+        com.mcmagic.omnira.pulse.PulseFeet.placed(level,pos);
+    }
     public static final IntegerProperty PART=IntegerProperty.create("part",0,9);
     public static final Direction[] OUTPUTS={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
     public SpacetimeEngineBlock(Properties p){super(p);registerDefaultState(stateDefinition.any().setValue(PART,9));}

@@ -19,13 +19,46 @@ public final class WaymarkMenu extends AbstractContainerMenu {
     public final List<WaymarkDirectory.Entry> entries;
     public final Set<Integer> removedEntries=new HashSet<>();
     public final UUID amber;
+    private final int bookmarks;
+    private List<WaymarkDirectory.Entry> players=List.of();
+    private boolean initialized;
+    private List<WaymarkDirectory.Entry> lastSnapshot;
+    public int revision;
+    public boolean temporary(int index){return index>=bookmarks;}
+    public void updatePlayers(List<WaymarkDirectory.Entry> current){
+        if(editing||players.equals(current))return;
+        players=current;
+        // Keep a stable index per UUID even when another player withdraws mid-click.
+        var byId=new HashMap<UUID,Integer>();
+        for(int i=bookmarks;i<entries.size();i++){byId.put(entries.get(i).id(),i);removedEntries.add(i);}
+        for(var row:current){
+            Integer i=byId.get(row.id());
+            if(i==null)entries.add(row);
+            else{entries.set(i,row);removedEntries.remove(i);}
+        }
+        revision++;
+    }
+    @Override public void broadcastChanges(){
+        super.broadcastChanges();
+        if(editing||!(owner instanceof ServerPlayer server))return;
+        if(initialized&&server.server.getTickCount()%10!=0)return;
+        initialized=true;
+        var snapshot=PlayerRecall.shared(server);
+        if(snapshot.equals(lastSnapshot))return;
+        lastSnapshot=snapshot;
+        var current=PlayerRecall.list(server);
+        if(players.equals(current))return;
+        updatePlayers(current);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(server,
+                new com.mcmagic.omnira.network.RecallPlayersPayload(containerId,current));
+    }
     private final ItemStack bound;
     private final Player owner;
     public WaymarkMenu(int id,Inventory inventory,RegistryFriendlyByteBuf data) {
         this(id,inventory,data.readBoolean(),data.readEnum(InteractionHand.class),readEntries(data),data.readNullable(b->b.readUUID()));
     }
     private WaymarkMenu(int id,Inventory inventory,boolean editing,InteractionHand hand,List<WaymarkDirectory.Entry> entries,UUID amber) {
-        super(ModMenuTypes.WAYMARK.get(),id);this.amber=amber;this.editing=editing;this.hand=hand;this.entries=List.copyOf(entries);
+        super(ModMenuTypes.WAYMARK.get(),id);this.amber=amber;this.editing=editing;this.hand=hand;this.entries=new ArrayList<>(entries);bookmarks=entries.size();
         owner=inventory.player;bound=owner.getItemInHand(hand);
     }
     private static List<WaymarkDirectory.Entry> readEntries(RegistryFriendlyByteBuf buf) {
@@ -75,7 +108,7 @@ public final class WaymarkMenu extends AbstractContainerMenu {
         if(editing || !(player instanceof ServerPlayer server) || !stillValid(player)) return false;
         // Negative row commands remove a personal bookmark, never the world destination.
         if(index<0) {
-            if(index < -entries.size()) return false;
+            if(index < -bookmarks) return false;
             var target=entries.get(-index-1).id();
             if(com.mcmagic.omnira.spacetime.AmberDirectory.get(server.serverLevel()).owns(server.getUUID(),target))return false;
             WaymarkDirectory.get(server.serverLevel()).forget(server.getUUID(),target);
@@ -84,7 +117,7 @@ public final class WaymarkMenu extends AbstractContainerMenu {
             return true;
         }
         if(index>=entries.size() || removedEntries.contains(index)) return false;
-        if(RecallTravel.start(server,hand,entries.get(index).id())) {server.closeContainer();return true;}
+        if(temporary(index)?RecallTravel.startPlayer(server,hand,entries.get(index)):RecallTravel.start(server,hand,entries.get(index).id())) {server.closeContainer();return true;}
         return false;
     }
     @Override public ItemStack quickMoveStack(Player player,int index) {return ItemStack.EMPTY;}

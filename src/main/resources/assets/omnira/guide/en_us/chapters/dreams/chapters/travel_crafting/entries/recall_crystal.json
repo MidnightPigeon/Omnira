@@ -3,6 +3,7 @@
   "item": "omnira:recall_crystal",
   "title": "Recall Crystal",
   "text": [
+    "Hold either Recall Crystal in either hand to let other players travel to you from their recall list. Keep holding it until they arrive.",
     "Right-click to select a waymark and channel for 3 seconds. Moving, taking damage or switching away from the crystal interrupts the channel. Looking around is safe. Use a waymark again to restore a deleted entry.",
     "Recall costs 100 base mana within a dimension or 300 across dimensions. Cost reductions apply. Mana drains during the channel and is not refunded on interruption.",
     "A stationary mount travels with its passengers and cargo. Dismounting or moving the mount interrupts recall. You can travel to a waymark on a moving structure, but the structure itself stays behind.",

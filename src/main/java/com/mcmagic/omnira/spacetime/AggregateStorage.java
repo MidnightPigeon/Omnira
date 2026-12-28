@@ -2,7 +2,6 @@ package com.mcmagic.omnira.spacetime;
 
 import com.mcmagic.omnira.registry.ModDataComponents;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,17 +33,8 @@ public final class AggregateStorage {
         return container(storage,now,false);
     }
     private static boolean container(Container storage,long now,boolean immune){
-        if(com.mcmagic.omnira.storage.PassiveStorageInspection.unopened(storage))return false;
-        boolean warped=TimeWarpStorage.container(storage,immune || storage instanceof com.mcmagic.omnira.block.entity.CrystalBallBlockEntity ball && ball.stabilized());
-        if(storage instanceof Inventory || storage instanceof net.minecraft.world.inventory.CraftingContainer || storage instanceof net.minecraft.world.inventory.ResultContainer)return warped;
-        boolean active=false;
-        for(int i=0;i<storage.getContainerSize();i++){
-            var stack=storage.getItem(i);
-            if(!UnstableAggregateItem.isAggregate(stack))continue;
-            if(needsRepair(stack,now)){var copy=stack.copy();if(repair(copy,now))storage.setItem(i,copy);}
-            active=true;
-        }
-        return active || warped;
+        boolean protectedStorage=immune || storage instanceof com.mcmagic.omnira.block.entity.CrystalBallBlockEntity ball && ball.stabilized();
+        return TimeWarpStorage.inspect(storage,protectedStorage,now);
     }
     public static boolean handler(IItemHandler storage,long now){
         return handler(storage,now,false);
@@ -53,18 +43,7 @@ public final class AggregateStorage {
         if(storage==null)return false;
         storage=com.mcmagic.omnira.item.bottle.BottleStorageHandler.unwrap(storage);
         if(storage instanceof InvWrapper inv)return container(inv.getInv(),now,immune);
-        boolean warped=TimeWarpStorage.handler(storage,immune);
-        if(!(storage instanceof IItemHandlerModifiable mutable))return false;
-        boolean active=false;
-        for(int i=0;i<storage.getSlots();i++){
-            var stack=storage.getStackInSlot(i);if(!UnstableAggregateItem.isAggregate(stack))continue;
-            if(needsRepair(stack,now)){var copy=stack.copy();if(repair(copy,now))mutable.setStackInSlot(i,copy);}
-            active=true;
-        }
-        return active || warped;
-    }
-    private static boolean needsRepair(ItemStack stack,long now){
-        return stack.getDamageValue()>0 && stack.getOrDefault(ModDataComponents.AGGREGATE_REPAIRED_AT,Long.MIN_VALUE)!=now;
+        return TimeWarpStorage.inspect(storage,immune,now);
     }
     private static boolean handlerOnce(com.mcmagic.omnira.storage.PassiveStorageInspection.Pass pass,IItemHandler storage,long now,boolean immune){
         return (pass==null || pass.first(storage)) && handler(storage,now,immune);
@@ -99,12 +78,7 @@ public final class AggregateStorage {
     @SubscribeEvent public static void entity(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event){
         var entity=event.getEntity();
         if(entity.level().isClientSide || entity instanceof net.minecraft.world.entity.player.Player)return;
-        if(entity instanceof net.minecraft.world.entity.LivingEntity living){
-            for(var stack:living.getHandSlots())if(UnstableAggregateItem.isAggregate(stack) && UnstableAggregateItem.wear(stack)){
-                stack.shrink(1);SpacetimeStorm.trigger((net.minecraft.server.level.ServerLevel)entity.level(),entity.position());
-            }
-        }
-        if(entity.tickCount%10!=0)return;
+        if(entity.tickCount%10!=0 || entity instanceof net.minecraft.world.entity.LivingEntity && !(entity instanceof Container))return;
         long now=entity.level().getServer().overworld().getGameTime();
         if(com.mcmagic.omnira.storage.PassiveStorageInspection.unopened(entity))return;
         var pass=entity instanceof Container?new com.mcmagic.omnira.storage.PassiveStorageInspection.Pass():null;

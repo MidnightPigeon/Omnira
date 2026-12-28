@@ -27,8 +27,7 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
     @Override protected void init() {
         imageWidth=280;imageHeight=menu.editing&&location(menu.entries.getFirst()).isEmpty()?100:menu.editing?124:220;
         super.init();rows.clear();deleteButtons.clear();
-        labels=new String[menu.entries.size()];locations=new String[labels.length];searchTexts=new String[labels.length];costs=new double[labels.length];rowTexts=new Component[labels.length];
-        for(int i=0;i<labels.length;i++){labels[i]=uncachedLabel(i);locations[i]=location(menu.entries.get(i));searchTexts[i]=(labels[i]+" "+locations[i]).toLowerCase(Locale.ROOT);rowTexts[i]=Component.literal(locations[i].isEmpty()?labels[i]:labels[i]+"\n"+locations[i]);}
+        cacheEntries();
         input=addRenderableWidget(new EditBox(font,leftPos+12,topPos+35,imageWidth-24,16,Component.translatable(menu.editing?"gui.omnira.waymark.name":"gui.omnira.waymark.search")));
         input.setMaxLength(32);
         input.setBordered(false);
@@ -93,6 +92,12 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
         }));
     }
 
+    private int revision;
+    private void cacheEntries(){
+        revision=menu.revision;
+        labels=new String[menu.entries.size()];locations=new String[labels.length];searchTexts=new String[labels.length];costs=new double[labels.length];rowTexts=new Component[labels.length];
+        for(int i=0;i<labels.length;i++){labels[i]=uncachedLabel(i);locations[i]=menu.temporary(i)?Component.translatable("gui.omnira.waymark.player").getString():location(menu.entries.get(i));searchTexts[i]=(labels[i]+" "+locations[i]).toLowerCase(Locale.ROOT);rowTexts[i]=Component.literal(locations[i].isEmpty()?labels[i]:labels[i]+"\n"+locations[i]);}
+    }
     private String label(int index) {return labels[index];}
     private String uncachedLabel(int index) {
         var entry=menu.entries.get(index);
@@ -112,6 +117,7 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
         return 0;
     }
     private void filter() {
+        if(revision!=menu.revision)cacheEntries();
         String query=input.getValue().toLowerCase(Locale.ROOT);
         filtered=java.util.stream.IntStream.range(0,menu.entries.size()).filter(i->!menu.removedEntries.contains(i) && searchTexts[i].contains(query)).boxed().toList();
         updateRows();
@@ -122,8 +128,8 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
         for(int i=0;i<rows.size();i++) {
             int index=page*rowCount+i;var row=rows.get(i);row.visible=index<filtered.size();
             if(row.visible)costs[filtered.get(index)]=calculateCost(filtered.get(index));
-            deleteButtons.get(i).visible=row.visible;
-            deleteButtons.get(i).active=row.visible && !menu.entries.get(filtered.get(index)).id().equals(menu.amber);
+            deleteButtons.get(i).visible=row.visible&&!menu.temporary(filtered.get(index));
+            deleteButtons.get(i).active=deleteButtons.get(i).visible && !menu.entries.get(filtered.get(index)).id().equals(menu.amber);
             row.active=row.visible && minecraft.player.getData(ModAttachments.MANA).canSpend(cost(filtered.get(index)));
             if(row.visible) {
                 var text=rowTexts[filtered.get(index)];
@@ -140,7 +146,7 @@ public final class WaymarkScreen extends ResponsiveContainerScreen<WaymarkMenu> 
         if(value!=null){input.setValue(value);page=previousPage;if(!menu.editing)updateRows();if(focused)setFocused(input);}
     }
     @Override protected void containerTick() {super.containerTick();if(!menu.editing) {
-        if(removedCount!=menu.removedEntries.size()){removedCount=menu.removedEntries.size();filter();}else updateRows();
+        if(revision!=menu.revision||removedCount!=menu.removedEntries.size()){removedCount=menu.removedEntries.size();filter();}else updateRows();
     }}
     @Override protected void renderBg(GuiGraphics g,float partial,int mx,int my) {
         var pixels=CrystalUi.pixels(g,leftPos,topPos);
