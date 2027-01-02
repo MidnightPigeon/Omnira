@@ -247,9 +247,9 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
         int clocks=0,iron=SpellPattern.cluster(container.getItem(1)) && container.getItem(0).isEmpty()?1:0,infusions=0;
         boolean infused=false;
         for(int i=modifierStart;i<modifierEnd;i++) {
-            if(container.getItem(i).is(ModItems.LINGERING_THREAD.get())) clocks++;
-            if(container.getItem(i).is(ModItems.AMPLIFICATION_STAR.get())) iron++;
-            if(container.getItem(i).is(ModItems.INFUSION_BUD.get())) {infused=true;infusions++;}
+            if(container.getItem(i).is(ModItems.MODIFIER_DELAY.get())) clocks++;
+            if(container.getItem(i).is(ModItems.MODIFIER_ENHANCEMENT.get())) iron++;
+            if(container.getItem(i).is(ModItems.MODIFIER_INFUSION.get())) {infused=true;infusions++;}
         }
         for(int i=modifierStart;i<modifierEnd;i++)if(container.getItem(i).is(ModItems.SPELL_BREAKTHROUGH.get())){iron+=4;break;}
         var effects=new java.util.ArrayList<com.mcmagic.omnira.spell.SpellEffect>();
@@ -259,12 +259,12 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
             if(stack.isEmpty() || !seen.add(stack.getItem())) continue;
             var advanced=com.mcmagic.omnira.spell.AdvancedElement.of(stack);
             if(advanced!=null)effects.add(com.mcmagic.omnira.spell.SpellEffect.utility(advanced.id,iron,clocks,infusions));
-            if(stack.is(ModItems.DISSOCIATION_THREAD.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dissociation",iron,clocks,infusions));
-            if(stack.is(ModItems.LIFE_DRAIN_ORIGIN.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dark_breath",iron,clocks,infusions));
-            if(stack.is(ModItems.CONSTRUCTION_MATRIX.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("construction",iron,clocks,infusions));
-            if(stack.is(com.mcmagic.omnira.registry.ModItems.MINIATURE_WORLD.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("reload",iron,0,infusions));
-            if(stack.is(ModItems.SHARP_BREATH.get()) || stack.is(ModItems.HEALING_DEW.get()))
-                effects.add(new com.mcmagic.omnira.spell.SpellEffect(stack.is(ModItems.HEALING_DEW.get()),
+            if(stack.is(ModItems.ELEMENT_DISSOCIATION.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dissociation",iron,clocks,infusions));
+            if(stack.is(ModItems.ELEMENT_DARK_MIST.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("dark_breath",iron,clocks,infusions));
+            if(stack.is(ModItems.ELEMENT_CONSTRUCTION.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("construction",iron,clocks,infusions));
+            if(stack.is(com.mcmagic.omnira.registry.ModItems.ELEMENT_RELOAD.get())) effects.add(com.mcmagic.omnira.spell.SpellEffect.utility("reload",iron,0,infusions));
+            if(stack.is(ModItems.ELEMENT_HARM.get()) || stack.is(ModItems.ELEMENT_HEALING.get()))
+                effects.add(new com.mcmagic.omnira.spell.SpellEffect(stack.is(ModItems.ELEMENT_HEALING.get()),
                         (clocks>0?0:1)+iron,clocks>0?800+(clocks-1)*1200:0,infused));
         }
         return effects;
@@ -292,19 +292,19 @@ public class CrystalProcessingTableMenu extends AbstractContainerMenu implements
             if(stack.isEmpty() || !seenKeywords.add(stack.getItem())) continue;
             var advanced=com.mcmagic.omnira.spell.AdvancedElement.of(stack);
             if(advanced!=null)keywords.add(advanced.id);
-            if(stack.is(ModItems.SHARP_BREATH.get())) keywords.add("harm");
-            if(stack.is(ModItems.LIFE_DRAIN_ORIGIN.get())) keywords.add("dark_breath");
-            if(stack.is(ModItems.DISSOCIATION_THREAD.get())) keywords.add("dissociation");
-            if(stack.is(ModItems.CONSTRUCTION_MATRIX.get())) keywords.add("construction");
-            if(stack.is(com.mcmagic.omnira.registry.ModItems.MINIATURE_WORLD.get())) keywords.add("reload");
-            if(stack.is(ModItems.HEALING_DEW.get())) keywords.add("healing");
+            if(stack.is(ModItems.ELEMENT_HARM.get())) keywords.add("harm");
+            if(stack.is(ModItems.ELEMENT_DARK_MIST.get())) keywords.add("dark_breath");
+            if(stack.is(ModItems.ELEMENT_DISSOCIATION.get())) keywords.add("dissociation");
+            if(stack.is(ModItems.ELEMENT_CONSTRUCTION.get())) keywords.add("construction");
+            if(stack.is(com.mcmagic.omnira.registry.ModItems.ELEMENT_RELOAD.get())) keywords.add("reload");
+            if(stack.is(ModItems.ELEMENT_HEALING.get())) keywords.add("healing");
         }
         for(int i=modifierStart;i<modifierEnd;i++) {
             var stack=container.getItem(i);
-            if(stack.is(ModItems.LINGERING_THREAD.get())) keywords.add("delay");
-            if(stack.is(ModItems.HOLY_HALO.get())) keywords.add("holy");
-            if(stack.is(ModItems.AMPLIFICATION_STAR.get())) keywords.add("enhancement");
-            if(stack.is(ModItems.INFUSION_BUD.get())) keywords.add("infusion");
+            if(stack.is(ModItems.MODIFIER_DELAY.get())) keywords.add("delay");
+            if(stack.is(ModItems.MODIFIER_HOLY.get())) keywords.add("holy");
+            if(stack.is(ModItems.MODIFIER_ENHANCEMENT.get())) keywords.add("enhancement");
+            if(stack.is(ModItems.MODIFIER_INFUSION.get())) keywords.add("infusion");
         }
         for(int i=modifierStart;i<modifierEnd;i++){
             var key=com.mcmagic.omnira.spell.AdvancedModifiers.keyword(container.getItem(i));

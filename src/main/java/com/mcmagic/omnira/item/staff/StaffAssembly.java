@@ -24,6 +24,9 @@ public record StaffAssembly(ItemStack shaft,ItemStack reinforcement,ItemStack ti
         return new StaffAssembly(new ItemStack(ModItems.WOODEN_STAFF_SHAFT.get()),new ItemStack(ModItems.IRON_REINFORCEMENT.get()),
                 new ItemStack(ModItems.SPIRITUAL_CRYSTAL_TIP.get()),List.of());
     }
+    public static Stats statsFor(ItemStack stack){
+        return stack.getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem battle?battle.stats(stack):of(stack).stats();
+    }
     public static StaffAssembly of(ItemStack staff) {
         var assembly=staff.get(ModDataComponents.STAFF_ASSEMBLY);
         return assembly==null?basic():assembly;
@@ -31,6 +34,9 @@ public record StaffAssembly(ItemStack shaft,ItemStack reinforcement,ItemStack ti
     public boolean valid() {
         if(!StaffPart.is(shaft,StaffPart.Role.SHAFT) || !StaffPart.is(reinforcement,StaffPart.Role.REINFORCEMENT)
                 || !StaffPart.is(tip,StaffPart.Role.TIP)) return false;
+        return validUpgrades(upgrades,this::slotCapacity);
+    }
+    static boolean validUpgrades(List<ItemStack> upgrades,java.util.function.ToIntFunction<StaffPart.SlotKind> capacity){
         var counts=new HashMap<net.minecraft.world.item.Item,Integer>();
         var limits=new HashMap<net.minecraft.world.item.Item,Integer>();
         for(var stack:upgrades) {
@@ -40,14 +46,15 @@ public record StaffAssembly(ItemStack shaft,ItemStack reinforcement,ItemStack ti
             int limit=limits.merge(stack.getItem(),allowedCopies,Math::min);
             if(counts.merge(stack.getItem(),1,Integer::sum)>limit) return false;
         }
-        for(var kind:StaffPart.SlotKind.values()) if(usedSlots(kind)>slotCapacity(kind)) return false;
+        for(var kind:StaffPart.SlotKind.values()) if(usedSlots(upgrades,kind)>capacity.applyAsInt(kind)) return false;
         return true;
     }
     public int slotCapacity(StaffPart.SlotKind kind) {
         var owner=StaffPart.of(kind==StaffPart.SlotKind.ENHANCEMENT?shaft:tip);
         return owner==null?0:kind==StaffPart.SlotKind.ENHANCEMENT?owner.enhancementSlots():owner.runeSlots();
     }
-    public int usedSlots(StaffPart.SlotKind kind) {
+    public int usedSlots(StaffPart.SlotKind kind) {return usedSlots(upgrades,kind);}
+    public static int usedSlots(List<ItemStack> upgrades,StaffPart.SlotKind kind) {
         int used=0;
         for(var stack:upgrades) {
             var part=StaffPart.of(stack);
@@ -95,6 +102,25 @@ public record StaffAssembly(ItemStack shaft,ItemStack reinforcement,ItemStack ti
     }
     public ItemStack create() {
         var result=new ItemStack(ModItems.MODULAR_STAFF.get());result.set(ModDataComponents.STAFF_ASSEMBLY,this);return result;
+    }
+    public static List<ItemStack> installed(ItemStack stack){
+        return stack.getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem
+                ?stack.getOrDefault(ModDataComponents.BATTLE_STAFF_UPGRADES,net.minecraft.world.item.component.ItemContainerContents.EMPTY).stream().toList()
+                :of(stack).upgrades();
+    }
+    public static ItemStack install(ItemStack stack,List<ItemStack> additions){
+        var result=stack.copyWithCount(1);
+        if(stack.getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem battle){
+            var all=new ArrayList<>(installed(stack));
+            for(var addition:additions)all.add(addition.copyWithCount(1));
+            if(!validUpgrades(all,battle::capacity))return ItemStack.EMPTY;
+            result.set(ModDataComponents.BATTLE_STAFF_UPGRADES,net.minecraft.world.item.component.ItemContainerContents.fromItems(all));
+        }else if(stack.is(ModItems.MODULAR_STAFF.get())){
+            var upgraded=of(stack).withUpgrades(additions);
+            if(upgraded.isEmpty())return ItemStack.EMPTY;
+            result.set(ModDataComponents.STAFF_ASSEMBLY,upgraded.get());
+        }else return ItemStack.EMPTY;
+        return result;
     }
     public Optional<StaffAssembly> withUpgrades(List<ItemStack> additions) {
         var all=new ArrayList<>(upgrades);all.addAll(additions);

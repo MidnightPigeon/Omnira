@@ -1,0 +1,22 @@
+{
+  "type": "omnira:sword_shaping",
+  "staff": true,
+  "offerings": [
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    },
+    {
+      "item": "omnira:infused_spiritual_crystal"
+    }
+  ],
+  "result": {
+    "id": "omnira:basic_battle_staff",
+    "count": 1
+  }
+}

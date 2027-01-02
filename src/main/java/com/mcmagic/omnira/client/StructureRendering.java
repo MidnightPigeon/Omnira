@@ -31,7 +31,7 @@ public final class StructureRendering {
         submissions = 0;
     }
 
-    private static boolean structure(BlockEntity block) {
+    public static boolean structure(BlockEntity block) {
         return SABLE && block != null && block.getLevel() != null && TravelFrame.plot(block.getLevel(), block.getBlockPos());
     }
 

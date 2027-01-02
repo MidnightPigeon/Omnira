@@ -19,6 +19,7 @@ public final class CodexMaterials {
     }
     public static boolean hasContents(ItemStack stack){
         if(stack.isEmpty())return false;
+        if(stack.has(com.mcmagic.omnira.registry.ModDataComponents.BATTLE_STAFF_UPGRADES))return true;
         var staff=stack.get(com.mcmagic.omnira.registry.ModDataComponents.STAFF_ASSEMBLY);
         if(staff!=null&&!staff.upgrades().isEmpty()||com.mcmagic.omnira.item.ArquebusPlugin.of(stack)!=com.mcmagic.omnira.item.ArquebusPlugin.NONE)return true;
         if(PocketBottleItem.restricted(stack)||stack.has(DataComponents.CONTAINER_LOOT)||stack.has(DataComponents.ENTITY_DATA)

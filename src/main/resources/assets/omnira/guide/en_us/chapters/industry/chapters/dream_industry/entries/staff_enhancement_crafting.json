@@ -3,7 +3,7 @@
   "item": "omnira:modular_staff",
   "title": "Permanent Staff Modifiers",
   "text": [
-    "Fit staff modifiers at an Advanced Assembly Table. Amplification Stars grant Enhancement, Lingering Threads grant Delay, Holy Halos grant Holy Magic, and Infusion Buds grant Infusion.",
+    "Use an Advanced Assembly Table to fit Enhancement, Delay, Holy or Infusion runes to a staff.",
     "Each installation requires a driving spell core and uses one shaft enhancement slot. You can install the same modifier more than once. Installations are permanent and preserve the staff’s parts, enchantments and runes."
   ],
   "recipes": false,

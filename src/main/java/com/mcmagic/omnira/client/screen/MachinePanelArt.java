@@ -86,28 +86,47 @@ public final class MachinePanelArt {
                 for(int i=0;i<6;i++){var a=ASSEMBLY[i];var b=ASSEMBLY[(i+1)%6];line(p,a[0],a[1],b[0],b[1],RIM);
                     if(active)flow(p,a[0],a[1],88,78,time,MINT);else line(p,a[0],a[1],88,78,0xFF789AA8);}
                 if(kind.equals("forge")){
-                    // Four distinct tools echo the wand, tongs, engraving needle and hammer.
-                    tool(p,26,46,0,BLUE);tool(p,149,46,1,MINT);tool(p,26,103,2,LILAC);tool(p,149,103,3,GOLD);
-                    ring(p,88,78,16,16,active?LIGHT:LILAC);
-                    if(active)orbit(p,88,78,16,16,time,GOLD);
+                    for(int i=0;i<4;i++){
+                        seal(p,i==0||i==3?26:149,i<2?46:109,com.mcmagic.omnira.client.ForgeSeals.color(i));
+                    }
+                    coreRing(p,88,78,time,active);
                 }
                 for(int i=0;i<ASSEMBLY.length;i++)slot(p,ASSEMBLY[i][0],ASSEMBLY[i][1],i==6?GOLD:RIM);
             }
         }
     }
-    private static void tool(Pixels p,int x,int y,int kind,int color){
-        if(kind==1){
-            line(p,x-4,y-6,x+2,y+6,color);line(p,x-3,y-6,x+3,y+6,color);
-            line(p,x+4,y-6,x-2,y+6,color);line(p,x+3,y-6,x-3,y+6,color);
-            p.fill(x-5,y-6,x-3,y-3,LIGHT);p.fill(x+3,y-6,x+5,y-3,LIGHT);
-            p.fill(x-1,y-1,x+2,y+2,DARK);p.fill(x,y,x+1,y+1,LIGHT);
-        }else{
-            p.fill(x-2,y-2,x+2,y+7,DARK);p.fill(x-1,y-2,x+1,y+7,color);
-            p.fill(x-2,y+4,x+2,y+5,GOLD);
-            if(kind==3){frame(p,x-6,y-7,12,6,color);p.fill(x-4,y-5,x+4,y-3,color);}
-            else if(kind==0){polygon(p,color,x,y-10,x+4,y-6,x,y-2,x-4,y-6);line(p,x,y-9,x,y-4,LIGHT);}
-            else{p.fill(x-3,y-2,x+3,y,color);p.fill(x-1,y-6,x+1,y-2,LIGHT);p.fill(x,y-9,x+1,y-6,color);}
+    // Mirror a single octant around the intersection of the four central slot pixels.
+    private static void coreRing(Pixels p,int cx,int cy,double time,boolean active){
+        int color=active?LIGHT:LILAC;
+        final double radius=16.25;
+        for(int x=0;x<12;x++){
+            int y=(int)Math.sqrt(radius*radius-(x+.5)*(x+.5));
+            for(int sx=-1;sx<=1;sx+=2)for(int sy=-1;sy<=1;sy+=2){
+                int u=cx+(sx<0?-1:0),v=cy+(sy<0?-1:0);
+                int a=u+sx*x,b=v+sy*y;
+                p.fill(a,b,a+1,b+1,color);
+                if(x!=y){
+                    a=u+sx*y;b=v+sy*x;
+                    p.fill(a,b,a+1,b+1,color);
+                }
+            }
         }
+        if(active)for(int i=0;i<3;i++){
+            double angle=time*.04+i*Math.PI*2/3;
+            int x=cx+(int)Math.round(radius*Math.cos(angle)),y=cy+(int)Math.round(radius*Math.sin(angle));
+            p.fill(x-1,y-1,x+1,y+1,GOLD);
+        }
+    }
+    private static void seal(Pixels p,int x,int y,int color){
+        for(int dy=-8;dy<=8;dy++){
+            int w=(8-Math.abs(dy))*2/3;
+            p.fill(x-w-1,y+dy,x+w+2,y+dy+1,DARK);
+            p.fill(x-w,y+dy,x+w+1,y+dy+1,color);
+            if(w>=2)p.fill(x-w+1,y+dy,x+w,y+dy+1,DARK);
+        }
+        p.fill(x-1,y-1,x+2,y+2,color);
+        p.fill(x,y-3,x+1,y+4,color);
+        p.fill(x,y-1,x+1,y+1,LIGHT);
     }
     public static void frequencyPanel(Pixels p,int y){
         frame(p,178,y,29,58,0xE03D3659);

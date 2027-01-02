@@ -10,7 +10,7 @@ public record StaffCastContext(StaffAssembly.Stats stats, double power, double r
     public StaffCastContext { enhancements=java.util.List.copyOf(enhancements); }
     public static StaffCastContext capture(LivingEntity player, ItemStack staff) {
         if (!(staff.getItem() instanceof StaffItem)) throw new IllegalArgumentException("Casting item is not a staff");
-        var stats = StaffAssembly.of(staff).stats();
+        var stats = StaffAssembly.statsFor(staff);
         return new StaffCastContext(stats,
                 CastAttributes.power(player,stats.power()),
                 CastAttributes.reduction(player,stats.reduction()),

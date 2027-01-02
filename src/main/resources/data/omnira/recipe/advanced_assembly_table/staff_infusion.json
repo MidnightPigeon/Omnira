@@ -1,9 +1,9 @@
 {
   "type": "omnira:advanced_assembly_table", "operation": "staff_enhancement",
   "slots": [
-    {"item": "omnira:infusion_bud"}, {"item": "omnira:infusion_bud"}, {"item": "omnira:infusion_bud"},
-    {"item": "omnira:infusion_bud"}, {"item": "omnira:infusion_bud"}, {"item": "omnira:infusion_bud"},
-    {"item": "omnira:infusion_bud"}, {"item": "omnira:modular_staff"}, {"item": "omnira:infusion_bud"}
+    {"item": "omnira:modifier_infusion"}, {"item": "omnira:modifier_infusion"}, {"item": "omnira:modifier_infusion"},
+    {"item": "omnira:modifier_infusion"}, {"item": "omnira:modifier_infusion"}, {"item": "omnira:modifier_infusion"},
+    {"item": "omnira:modifier_infusion"}, {"tag": "omnira:upgradeable_staves"}, {"item": "omnira:modifier_infusion"}
   ],
   "result": {"id": "omnira:modular_staff", "count": 1}
 }

@@ -17,7 +17,7 @@ import net.minecraft.world.item.component.*;
 import net.minecraft.world.level.Level;
 import java.util.List;
 
-public final class StaffItem extends Item {
+public class StaffItem extends Item {
     public static final int CHAIN_COOLDOWN_TICKS=80;
     public StaffItem(Properties properties) {super(properties.stacksTo(1));}
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand) {
@@ -105,6 +105,7 @@ public final class StaffItem extends Item {
                 com.mcmagic.omnira.progression.BranchProgress.spell(player,grid,slot,CrystalGridMenu.next(grid,item.capacity));successes++;break;
             }
             SpellPayload payload=com.mcmagic.omnira.item.staff.StaffEnhancements.apply(SpellPayload.of(crystal),context.enhancements());
+            if(carrier.getItem() instanceof BattleStaffItem && carrier.isEnchanted())payload=payload.fromWeapon(carrier);
             double cost=ManaCosts.cost(com.mcmagic.omnira.spell.AdvancedModifiers.cost(payload,pattern),1,context.reduction());
             if(!player.getData(ModAttachments.MANA).canSpend(cost)) {
                 player.displayClientMessage(Component.translatable("message.omnira.mana.insufficient"),true);break;

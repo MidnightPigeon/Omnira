@@ -1,11 +1,11 @@
 {
   "id": "reload_element",
   "title": "Reload",
-  "item": "omnira:miniature_world",
-  "icon": "omnira:miniature_world",
+  "item": "omnira:element_reload",
+  "icon": "omnira:element_reload",
   "recipes": true,
   "text": [
-    "Process one Active World Seed through advanced condensation to obtain a Miniature World. It provides spells with the Reload element, allowing them to reload complete blocks or creatures they touch.",
+    "Process one Active World Seed through advanced condensation to obtain Element: Reload. Spells with this rune reload complete blocks or creatures they touch.",
     "Blocks become another random complete block. Air and incomplete blocks are unaffected. Creatures change within their friendly, neutral, hostile or boss family; decorative entities are unaffected.",
     "Initially, replacements come from vanilla and hostile creatures and bosses cannot change. Enhancement permits these targets; Infusion includes modded content. Delay and spell power do not affect Reload.",
     "§5§l§oPerhaps a mysterious boss creature may emerge from Reload?"

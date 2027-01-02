@@ -8,11 +8,11 @@ import net.minecraft.world.phys.Vec3;
 
 public final class ElementDelivery {
     public static SpellPayload without(SpellPayload p,String key){
-        return new SpellPayload(p.baseCost(),p.damage(),p.effects(),p.keywords().stream().filter(k->!k.equals(key)).toList());
+        return new SpellPayload(p.baseCost(),p.damage(),p.effects(),p.keywords().stream().filter(k->!k.equals(key)).toList(),p.weapon());
     }
     public static SpellPayload areaReplay(SpellPayload original,java.util.Set<SpellEffect> triggered){
         var effects=original.effects().stream().filter(triggered::contains).toList();
-        return without(new SpellPayload(original.baseCost(),original.damage(),effects,original.keywords()),"modifier_reprise");
+        return without(new SpellPayload(original.baseCost(),original.damage(),effects,original.keywords(),original.weapon()),"modifier_reprise");
     }
     public static SpellPayload deliver(Entity source,Entity owner,Entity hit,SpellPayload payload,double power,boolean area){
         var target=SpellCasting.livingTarget(hit);
@@ -33,13 +33,13 @@ public final class ElementDelivery {
             double multiplier=payload.keywords().contains("modifier_judgment") && direct &&
                     target.getHealth()<target.getMaxHealth()*.25 && (healing?!hostile:hostile)?1.5:1;
             float before=target.getHealth()+target.getAbsorptionAmount();
-            boolean applied=effect.apply(source,owner,hit,power*multiplier,holy);
+            boolean applied=effect.apply(source,owner,hit,power*multiplier,holy,payload.weapon());
             if(applied && multiplier>1)SpellCue.Kind.JUDGMENT.at((ServerLevel)target.level(),target.getBoundingBox().getCenter());
             if(triggered!=null && (applied || effect.darkness()))triggered.add(effect);
             if(holy && hostile && target.isAlive() && target.getHealth()+target.getAbsorptionAmount()<before)target.igniteForSeconds(10);
         }
         if(triggered==null || triggered.isEmpty())return SpellPayload.EMPTY;
-        return new SpellPayload(payload.baseCost(),0,triggered,payload.keywords());
+        return new SpellPayload(payload.baseCost(),0,triggered,payload.keywords(),payload.weapon());
     }
     public static void reprise(Entity owner,Entity hit,SpellPayload payload,double power,double range,Vec3 point,boolean area){
         if(!payload.keywords().contains("modifier_reprise") || !(hit.level() instanceof ServerLevel level))return;

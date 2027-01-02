@@ -1,9 +1,9 @@
 {
   "id": "healing_dew_crafting",
-  "item": "omnira:healing_dew",
-  "title": "Healing Dew - Healing · Crafting",
+  "item": "omnira:element_healing",
+  "title": "Element: Healing · Crafting",
   "text": [
-    "Analyze 16 glistering melon slices to obtain Healing Dew and 3–5 melon seeds."
+    "Analyze 16 glistering melon slices to obtain Element: Healing and 3–5 melon seeds."
   ],
   "recipes": true,
   "links": [

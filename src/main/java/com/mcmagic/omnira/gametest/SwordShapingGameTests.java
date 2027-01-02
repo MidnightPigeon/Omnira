@@ -153,6 +153,46 @@ public final class SwordShapingGameTests {
         p.getMainHandItem().remove(DataComponents.CONTAINER);p.setOnGround(false);p.setXRot(80);p.setPos(cow.getX(),cow.getBoundingBox().maxY+.1,cow.getZ());p.setDeltaMovement(0,-.3,0);
         RitualSwordItem.contact(p,cow,true);h.assertTrue(p.getDeltaMovement().y==.72,"Downstrike did not bounce");h.succeed();
     }
+    @GameTest(template="spell_arena") public static void battleStaffRitual(GameTestHelper h){
+        var v=ritual(h,false);v.removeItemNoUpdate(0);
+        for(var offset:SwordShapingRitual.ANCHORS){
+            var pedestal=(CrystalPedestalBlockEntity)h.getLevel().getBlockEntity(v.getBlockPos().offset(offset[0],0,offset[1]));
+            pedestal.setItem(0,new ItemStack(ModItems.INFUSED_SPIRITUAL_CRYSTAL.get()));
+        }
+        var p=player(h,Items.IRON_SWORD);
+        var hit=new BlockHitResult(Vec3.atCenterOf(v.getBlockPos()),net.minecraft.core.Direction.UP,v.getBlockPos(),false);
+        v.getBlockState().useItemOn(p.getMainHandItem(),h.getLevel(),p,InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(!v.ritual.active()&&!p.getMainHandItem().isEmpty(),"Sword accepted for staff recipe");
+        p.setItemInHand(InteractionHand.MAIN_HAND,com.mcmagic.omnira.item.staff.StaffAssembly.basic().create());
+        v.getBlockState().useItemOn(p.getMainHandItem(),h.getLevel(),p,InteractionHand.MAIN_HAND,hit);
+        h.assertTrue(v.ritual.active()&&p.getMainHandItem().isEmpty(),"Staff rejected");
+        for(int i=0;i<SwordShapingRitual.DURATION;i++)v.ritual.tick();
+        var drops=h.getLevel().getEntitiesOfClass(ItemEntity.class,new AABB(v.getBlockPos()).inflate(3));
+        h.assertTrue(drops.stream().filter(e->e.getItem().is(ModItems.BASIC_BATTLE_STAFF.get())).count()==1,"Battle staff missing");
+        h.succeed();
+    }
+    @GameTest(template="spell_arena") public static void battleStaffDamageOrder(GameTestHelper h){
+        var p=player(h,ModItems.BASIC_BATTLE_STAFF.get());
+        var registry=h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var staff=p.getMainHandItem();
+        var sharp=registry.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS);
+        h.assertTrue(sharp.value().isSupportedItem(staff),"Sharpness unavailable");
+        staff.enchant(sharp,1);
+        var target=h.spawn(EntityType.COW,7,2,6);target.setNoAi(true);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);target.setHealth(100);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(6);
+        p.getAttribute(ModAttributes.SPELL_POWER).setBaseValue(1.5);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED).setBaseValue(1024);
+        p.setOnGround(false);p.fallDistance=0;p.attack(target);
+        h.assertTrue(Math.abs(target.getHealth()-89.5)<.001,"Expected (6+1)*1.5, health="+target.getHealth());
+        var payload=new SpellPayload(20,0,List.of(new SpellEffect(false,0,0))).fromWeapon(staff);
+        p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(ModItems.DREAM_SHAPING_STAFF.get()));
+        target.invulnerableTime=0;p.attack(target);
+        h.assertTrue(Math.abs(target.getHealth()-89.5)<.001,"Ritual staff attacked");
+        ElementDelivery.deliver(p,p,target,payload,1,false);
+        h.assertTrue(Math.abs(target.getHealth()-82.5)<.001,"Spell lost sharpness after switching: "+target.getHealth());
+        h.succeed();
+    }
     private static PureVesselBlockEntity ritual(GameTestHelper h,boolean needle) {
         var pos=h.absolutePos(new BlockPos(5,2,5));var level=h.getLevel();level.setBlockAndUpdate(pos,ModBlocks.PURE_VESSEL.get().defaultBlockState());
         var vessel=(PureVesselBlockEntity)level.getBlockEntity(pos);vessel.setItem(0,new ItemStack(Items.IRON_SWORD));

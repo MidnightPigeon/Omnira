@@ -7,6 +7,10 @@
         "guidance_orb",
         "universal_understanding",
         "modular_staff",
+        "basic_battle_staff",
+        "crystallized_battle_staff",
+        "sharpened_battle_staff",
+        "dream_shaping_staff",
         "industrial_wheel",
         "infused_grimoire",
         "sanctified_grimoire",
@@ -202,12 +206,12 @@
     {
       "group": "Base elements and Reload",
       "items": [
-        "sharp_breath",
-        "healing_dew",
-        "dissociation_thread",
-        "construction_matrix",
-        "life_drain_origin",
-        "miniature_world"
+        "element_harm",
+        "element_healing",
+        "element_dissociation",
+        "element_construction",
+        "element_dark_mist",
+        "element_reload"
       ]
     },
     {
@@ -233,10 +237,10 @@
     {
       "group": "Spell modifiers",
       "items": [
-        "amplification_star",
-        "lingering_thread",
-        "infusion_bud",
-        "holy_halo"
+        "modifier_enhancement",
+        "modifier_delay",
+        "modifier_infusion",
+        "modifier_holy"
       ]
     },
     {

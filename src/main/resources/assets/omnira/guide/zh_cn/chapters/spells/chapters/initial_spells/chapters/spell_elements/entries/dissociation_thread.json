@@ -1,7 +1,7 @@
 {
   "id": "dissociation_thread",
-  "item": "omnira:dissociation_thread",
-  "title": "解离之线 · 解离",
+  "item": "omnira:element_dissociation",
+  "title": "要素：解离",
   "text": [
     "对生物造成少量物理伤害，并尝试剥离装备或收割产物。可剪取羊毛、取得鸡蛋，或从牛身上收集牛奶悬液。已经剪毛的羊需重新长出羊毛。",
     "强化增加收割轮数与伤害，注魔增加每轮剥离的装备件数和产物数量；延时取消对生物的伤害。",

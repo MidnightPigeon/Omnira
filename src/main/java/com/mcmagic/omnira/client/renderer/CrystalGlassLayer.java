@@ -64,25 +64,17 @@ public abstract class CrystalGlassLayer extends RenderType {
     public static final RenderType COLOR=create("omnira_glass_color",DefaultVertexFormat.POSITION_COLOR,VertexFormat.Mode.QUADS,1536,false,true,
             CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
-    // Dense processing mist intentionally occludes later glass and translucent terrain.
-    public static final RenderType FORGE_MIST=create("omnira_forge_mist",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,1536,false,true,
-            CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER)
-                    .setTextureState(new TextureStateShard(InventoryMenu.BLOCK_ATLAS,false,false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY)
-                    .setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
     @SubscribeEvent public static void registerBuffers(RegisterRenderBuffersEvent event){
         event.registerRenderBuffer(ATLAS);
         ENTITY_LAYERS.forEach(event::registerRenderBuffer);
         event.registerRenderBuffer(COLOR);
-        event.registerRenderBuffer(FORGE_MIST);
     }
     @SubscribeEvent public static void finishWorldGlass(RenderLevelStageEvent event){
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)return;
         CrystalInteriorMotes.flush();
         var buffers=Minecraft.getInstance().renderBuffers().bufferSource();
-        // World glass is intercepted into WorldGlassBuffers; mist and local fallbacks stay here.
+        // World glass is intercepted into WorldGlassBuffers; local fallbacks stay here.
         buffers.endLastBatch();
-        buffers.endBatch(FORGE_MIST);
         buffers.endBatch(Sheets.translucentCullBlockSheet());
         buffers.endBatch(COLOR);
         buffers.endBatch(ATLAS);

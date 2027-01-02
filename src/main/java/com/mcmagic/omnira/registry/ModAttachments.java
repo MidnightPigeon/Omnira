@@ -42,6 +42,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ManaState>> MANA = TYPES.register(
             "mana", () -> AttachmentType.builder(ManaState::initial).serialize(CODEC).copyOnDeath()
                     .sync((holder, recipient) -> holder == recipient, STREAM_CODEC).build());
+    public static final DeferredHolder<AttachmentType<?>,AttachmentType<net.minecraft.core.GlobalPos>> DREAM_GATE=TYPES.register(
+            "dream_gate",()->AttachmentType.builder(()->net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD,net.minecraft.core.BlockPos.ZERO))
+                    .serialize(net.minecraft.core.GlobalPos.CODEC).copyOnDeath()
+                    .sync((holder,recipient)->holder==recipient,net.minecraft.core.GlobalPos.STREAM_CODEC).build());
     public static final DeferredHolder<AttachmentType<?>,AttachmentType<Integer>> RECALL_TICKS=TYPES.register(
             "recall_ticks",()->AttachmentType.builder(()->0).sync((holder,recipient)->holder==recipient,ByteBufCodecs.VAR_INT).build());
     public static final DeferredHolder<AttachmentType<?>,AttachmentType<Integer>> RABBIT_TICKS=TYPES.register(

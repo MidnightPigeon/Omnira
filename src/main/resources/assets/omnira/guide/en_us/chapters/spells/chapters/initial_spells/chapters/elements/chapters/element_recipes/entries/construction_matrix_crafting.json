@@ -1,9 +1,9 @@
 {
   "id": "construction_matrix_crafting",
-  "item": "omnira:construction_matrix",
-  "title": "Construction Matrix · Crafting",
+  "item": "omnira:element_construction",
+  "title": "Element: Construction · Crafting",
   "text": [
-    "Analyze 8 crystal casings to obtain construction matrix and 8 spiritual crystals."
+    "Analyze 8 crystal casings to obtain Element: Construction and 8 spiritual crystals."
   ],
   "recipes": true,
   "links": [

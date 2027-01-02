@@ -12,7 +12,9 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import java.util.List;
 
-public record SwordShapingRecipe(List<Ingredient> offerings,ItemStack result) implements Recipe<SwordShapingRecipe.Input> {
+public record SwordShapingRecipe(List<Ingredient> offerings,ItemStack result,boolean staff) implements Recipe<SwordShapingRecipe.Input> {
+    public SwordShapingRecipe(List<Ingredient> offerings,ItemStack result){this(offerings,result,false);}
+    public Ingredient center(){return Ingredient.of(staff?PureVesselBlockEntity.STAVES:PureVesselBlockEntity.WEAPONS);}
     public SwordShapingRecipe {
         offerings=List.copyOf(offerings);
         result=result.copy();
@@ -25,17 +27,18 @@ public record SwordShapingRecipe(List<Ingredient> offerings,ItemStack result) im
     }
     public static final MapCodec<SwordShapingRecipe> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
             Ingredient.CODEC.listOf().fieldOf("offerings").forGetter(SwordShapingRecipe::offerings),
-            ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SwordShapingRecipe::result)).apply(i,SwordShapingRecipe::new));
+            ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SwordShapingRecipe::result),
+            com.mojang.serialization.Codec.BOOL.optionalFieldOf("staff",false).forGetter(SwordShapingRecipe::staff)).apply(i,SwordShapingRecipe::new));
     public static final StreamCodec<RegistryFriendlyByteBuf,SwordShapingRecipe> STREAM_CODEC=new StreamCodec<>() {
         @Override public SwordShapingRecipe decode(RegistryFriendlyByteBuf b) {
             var inputs=new java.util.ArrayList<Ingredient>();for(int i=0;i<4;i++)inputs.add(Ingredient.CONTENTS_STREAM_CODEC.decode(b));
-            return new SwordShapingRecipe(inputs,ItemStack.STREAM_CODEC.decode(b));
+            return new SwordShapingRecipe(inputs,ItemStack.STREAM_CODEC.decode(b),b.readBoolean());
         }
         @Override public void encode(RegistryFriendlyByteBuf b,SwordShapingRecipe r) {
-            for(var input:r.offerings)Ingredient.CONTENTS_STREAM_CODEC.encode(b,input);ItemStack.STREAM_CODEC.encode(b,r.result);
+            for(var input:r.offerings)Ingredient.CONTENTS_STREAM_CODEC.encode(b,input);ItemStack.STREAM_CODEC.encode(b,r.result);b.writeBoolean(r.staff);
         }
     };
-    @Override public boolean matches(Input input,Level level) {return input.offerings.size()==4 && input.weapon.getCount()==1 && input.weapon.is(PureVesselBlockEntity.WEAPONS) && match(input,0,0);}
+    @Override public boolean matches(Input input,Level level) {return input.offerings.size()==4 && input.weapon.getCount()==1 && input.weapon.is(staff?PureVesselBlockEntity.STAVES:PureVesselBlockEntity.WEAPONS) && match(input,0,0);}
     private boolean match(Input input,int slot,int used) {
         if(slot==4)return true;
         for(int i=0;i<4;i++)if((used&(1<<i))==0 && offerings.get(i).test(input.offerings.get(slot)) && match(input,slot+1,used|(1<<i)))return true;

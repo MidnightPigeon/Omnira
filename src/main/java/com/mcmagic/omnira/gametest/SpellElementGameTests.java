@@ -23,9 +23,9 @@ public final class SpellElementGameTests {
     @GameTest(template="spell_arena") public static void dedicatedModifiersReplaceRawMaterials(GameTestHelper h) {
         var slots=new net.minecraft.world.SimpleContainer(9);
         slots.setItem(0,new ItemStack(ModItems.AIR_MICROCORE.get()));slots.setItem(1,new ItemStack(ModItems.AIR_MICROCORE.get()));
-        slots.setItem(4,new ItemStack(ModItems.SHARP_BREATH.get()));
+        slots.setItem(4,new ItemStack(ModItems.ELEMENT_HARM.get()));
         var raw=java.util.List.of(Items.IRON_BLOCK,Items.CLOCK,ModItems.SPIRITUAL_CRYSTAL.get());
-        var refined=java.util.List.of(ModItems.AMPLIFICATION_STAR.get(),ModItems.LINGERING_THREAD.get(),ModItems.INFUSION_BUD.get());
+        var refined=java.util.List.of(ModItems.MODIFIER_ENHANCEMENT.get(),ModItems.MODIFIER_DELAY.get(),ModItems.MODIFIER_INFUSION.get());
         var words=java.util.List.of("enhancement","delay","infusion");
         for(int i=0;i<3;i++) {
             slots.setItem(2,new ItemStack(raw.get(i)));
@@ -38,17 +38,17 @@ public final class SpellElementGameTests {
             var expected=refined.get(i);
             h.assertTrue(com.mcmagic.omnira.guidance.UniversalUnderstanding.materials(crystal).stream().anyMatch(s->s.is(expected)),"Inverse recipe returned raw modifier");
         }
-        h.assertTrue(CrystalProcessingTableMenu.mayPlace(7,new ItemStack(ModItems.SPIRITUAL_CRYSTAL.get()))&&!CrystalProcessingTableMenu.mayPlace(7,new ItemStack(ModItems.INFUSION_BUD.get())),"Substrate changed with modifier");
+        h.assertTrue(CrystalProcessingTableMenu.mayPlace(7,new ItemStack(ModItems.SPIRITUAL_CRYSTAL.get()))&&!CrystalProcessingTableMenu.mayPlace(7,new ItemStack(ModItems.MODIFIER_INFUSION.get())),"Substrate changed with modifier");
         h.succeed();
     }
     @GameTest(template="spell_arena")
     public static void compositionAndSlotRoles(GameTestHelper h) {
         var inventory=new SimpleContainer(9);
-        inventory.setItem(4,new ItemStack(ModItems.SHARP_BREATH.get()));
-        inventory.setItem(5,new ItemStack(ModItems.HEALING_DEW.get()));
+        inventory.setItem(4,new ItemStack(ModItems.ELEMENT_HARM.get()));
+        inventory.setItem(5,new ItemStack(ModItems.ELEMENT_HEALING.get()));
         for(int clocks=0;clocks<=2;clocks++) for(int iron=0;iron<=2-clocks;iron++) {
             inventory.setItem(2,ItemStack.EMPTY);inventory.setItem(3,ItemStack.EMPTY);
-            for(int i=0;i<clocks+iron;i++) inventory.setItem(2+i,new ItemStack(i<clocks?ModItems.LINGERING_THREAD.get():ModItems.AMPLIFICATION_STAR.get(),64));
+            for(int i=0;i<clocks+iron;i++) inventory.setItem(2+i,new ItemStack(i<clocks?ModItems.MODIFIER_DELAY.get():ModItems.MODIFIER_ENHANCEMENT.get(),64));
             var effects=CrystalProcessingTableMenu.composeEffects(inventory);
             h.assertTrue(effects.size()==2 && !effects.getFirst().healing() && effects.getLast().healing(),"Wrong element mapping");
             for(var effect:effects) {
@@ -56,14 +56,14 @@ public final class SpellElementGameTests {
                 h.assertTrue(effect.duration()==(clocks==0?0:800+1200*(clocks-1)),"Wrong duration");
             }
         }
-        inventory.setItem(2,new ItemStack(ModItems.INFUSION_BUD.get()));
-        inventory.setItem(3,new ItemStack(ModItems.LINGERING_THREAD.get()));
+        inventory.setItem(2,new ItemStack(ModItems.MODIFIER_INFUSION.get()));
+        inventory.setItem(3,new ItemStack(ModItems.MODIFIER_DELAY.get()));
         h.assertTrue(CrystalProcessingTableMenu.composeEffects(inventory).stream().allMatch(e->e.infused() && e.duration()==800),
                 "Infusion must preserve delayed composition");
-        h.assertTrue(CrystalProcessingTableMenu.mayPlace(4,new ItemStack(ModItems.SHARP_BREATH.get())),"Tag missing");
-        h.assertTrue(!CrystalProcessingTableMenu.mayPlace(5,new ItemStack(ModItems.LINGERING_THREAD.get())),"Clock accepted as element");
+        h.assertTrue(CrystalProcessingTableMenu.mayPlace(4,new ItemStack(ModItems.ELEMENT_HARM.get())),"Tag missing");
+        h.assertTrue(!CrystalProcessingTableMenu.mayPlace(5,new ItemStack(ModItems.MODIFIER_DELAY.get())),"Clock accepted as element");
         h.assertTrue(!CrystalProcessingTableMenu.mayPlace(2,new ItemStack(Items.DIAMOND)),"Untagged modifier accepted");
-        inventory.setItem(5,new ItemStack(ModItems.SHARP_BREATH.get()));
+        inventory.setItem(5,new ItemStack(ModItems.ELEMENT_HARM.get()));
         h.assertTrue(CrystalProcessingTableMenu.composeEffects(inventory).size()==1,"Repeated elements must apply once");
         h.succeed();
     }
@@ -93,8 +93,8 @@ public final class SpellElementGameTests {
     public static void optionalShapeAndDirectSelf(GameTestHelper h) {
         var inventory=new SimpleContainer(9);
         inventory.setItem(0,new ItemStack(ModItems.WATER_MICROCORE.get()));
-        inventory.setItem(4,new ItemStack(ModItems.HEALING_DEW.get()));
-        inventory.setItem(5,new ItemStack(ModItems.HEALING_DEW.get()));
+        inventory.setItem(4,new ItemStack(ModItems.ELEMENT_HEALING.get()));
+        inventory.setItem(5,new ItemStack(ModItems.ELEMENT_HEALING.get()));
         var crystal=CrystalProcessingTableMenu.previewCrystal(inventory);
         var pattern=crystal.get(ModDataComponents.SPELL_PATTERN);
         var payload=SpellPayload.of(crystal);
@@ -149,10 +149,10 @@ public final class SpellElementGameTests {
         var menu=new CrystalProcessingTableMenu(1,player.getInventory(),table,table);
         table.setItem(0,new ItemStack(ModItems.WATER_MICROCORE.get()));
         table.setItem(1,new ItemStack(ModItems.FIRE_MICROCORE.get()));
-        table.setItem(2,new ItemStack(ModItems.LINGERING_THREAD.get(),4));
-        table.setItem(3,new ItemStack(ModItems.AMPLIFICATION_STAR.get(),4));
-        table.setItem(4,new ItemStack(ModItems.SHARP_BREATH.get(),4));
-        table.setItem(5,new ItemStack(ModItems.HEALING_DEW.get(),4));
+        table.setItem(2,new ItemStack(ModItems.MODIFIER_DELAY.get(),4));
+        table.setItem(3,new ItemStack(ModItems.MODIFIER_ENHANCEMENT.get(),4));
+        table.setItem(4,new ItemStack(ModItems.ELEMENT_HARM.get(),4));
+        table.setItem(5,new ItemStack(ModItems.ELEMENT_HEALING.get(),4));
         table.setItem(6,new ItemStack(Items.INK_SAC));
         table.setItem(7,new ItemStack(ModItems.SPIRITUAL_CRYSTAL.get()));
         h.assertTrue(menu.baseManaCost()==60 && menu.clickMenuButton(player,0),"Writing rejected valid potion ingredients");

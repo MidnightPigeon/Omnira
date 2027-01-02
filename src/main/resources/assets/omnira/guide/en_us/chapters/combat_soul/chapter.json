@@ -1,0 +1,12 @@
+{
+  "id": "combat_soul",
+  "title": "Soul of Battle",
+  "icon": "omnira:basic_battle_staff",
+  "introduction": "introduction.json",
+  "entries": [
+    "entries/basic_battle_staff.json",
+    "entries/crystallized_battle_staff.json",
+    "entries/sharpened_battle_staff.json",
+    "entries/dream_shaping_staff.json"
+  ]
+}

@@ -21,7 +21,7 @@ public final class ModCreativeModeTabs {
     public enum Category { SPELLS, COMPONENTS, RESEARCH, STORAGE, BUILDING, MISC }
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,Omnira.MOD_ID);
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> MAGIC_MOD_TAB=tab("omnira",Category.SPELLS,null,()->StaffAssembly.basic().create());
-    public static final DeferredHolder<CreativeModeTab,CreativeModeTab> COMPONENTS_TAB=tab("spell_components",Category.COMPONENTS,MAGIC_MOD_TAB.getKey(),()->ModItems.SHARP_BREATH.get().getDefaultInstance());
+    public static final DeferredHolder<CreativeModeTab,CreativeModeTab> COMPONENTS_TAB=tab("spell_components",Category.COMPONENTS,MAGIC_MOD_TAB.getKey(),()->ModItems.ELEMENT_HARM.get().getDefaultInstance());
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> RESEARCH_TAB=tab("research",Category.RESEARCH,COMPONENTS_TAB.getKey(),()->ModItems.ANALYSIS_ARTISAN_TABLE.get().getDefaultInstance());
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> STORAGE_TAB=tab("storage",Category.STORAGE,RESEARCH_TAB.getKey(),()->ModItems.CRYSTAL_BALL.get().getDefaultInstance());
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> BUILDING_TAB=tab("building",Category.BUILDING,STORAGE_TAB.getKey(),()->DreamContent.CRYSTAL_COLUMN.get().asItem().getDefaultInstance());

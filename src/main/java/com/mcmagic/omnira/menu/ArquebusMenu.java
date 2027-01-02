@@ -1,6 +1,7 @@
 package com.mcmagic.omnira.menu;
 
 import com.mcmagic.omnira.item.ArcaneArquebusItem;
+import com.mcmagic.omnira.item.staff.StaffSocket;
 import com.mcmagic.omnira.registry.ModMenuTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,7 +24,7 @@ public final class ArquebusMenu extends AbstractContainerMenu {
     public static ArquebusMenu sword(int id,Inventory inventory,int source) {return new ArquebusMenu(id,inventory,source,true);}
     public static ArquebusMenu sword(int id,Inventory inventory,RegistryFriendlyByteBuf data) {return sword(id,inventory,data.readInt());}
     private boolean validSource() {return source>=0 && source<36 || sword && source==40;}
-    private boolean accepts(ItemStack stack) {return sword?com.mcmagic.omnira.item.RitualSwordItem.accepts(stack):ArcaneArquebusItem.accepts(stack);}
+    private boolean accepts(ItemStack stack) {if(sword && StaffSocket.supports(bound))return StaffSocket.accepts(bound,stack);return sword?com.mcmagic.omnira.item.RitualSwordItem.accepts(stack):ArcaneArquebusItem.accepts(stack);}
     private ArquebusMenu(int id,Inventory inventory,int source,boolean sword) {
         super(sword?ModMenuTypes.SWORD_SPELL.get():ModMenuTypes.ARQUEBUS.get(),id);
         this.sword=sword;
@@ -54,7 +55,7 @@ public final class ArquebusMenu extends AbstractContainerMenu {
     @Override public boolean stillValid(Player player) {
         return player==owner && player.isAlive() && validSource()
                 && (player.level().isClientSide || owner.getInventory().getItem(source)==bound
-                && (sword?bound.getItem() instanceof com.mcmagic.omnira.item.RitualSwordItem:bound.getItem() instanceof ArcaneArquebusItem));
+                && (sword?StaffSocket.supports(bound)||bound.getItem() instanceof com.mcmagic.omnira.item.RitualSwordItem:bound.getItem() instanceof ArcaneArquebusItem));
     }
     @Override public void clicked(int slot,int button,ClickType type,Player player) {
         if(!stillValid(player) || type==ClickType.SWAP && button==source) return;

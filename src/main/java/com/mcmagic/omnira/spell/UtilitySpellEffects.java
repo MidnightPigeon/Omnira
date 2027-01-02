@@ -26,6 +26,9 @@ public final class UtilitySpellEffects {
         return applyLiving(effect,source,owner,target,power,true);
     }
     public static boolean applyLiving(SpellEffect effect,Entity source,Entity owner,LivingEntity target,double power,boolean physicalDamage) {
+        return applyLiving(effect,source,owner,target,power,physicalDamage,net.minecraft.world.item.ItemStack.EMPTY);
+    }
+    public static boolean applyLiving(SpellEffect effect,Entity source,Entity owner,LivingEntity target,double power,boolean physicalDamage,net.minecraft.world.item.ItemStack weapon) {
         if(!(owner instanceof ServerPlayer player) || !target.isAlive() || target.isSpectator()
                 || target instanceof Player p && (p.isCreative() || !player.canHarmPlayer(p))) return false;
         if(effect.operation().equals("construction")) {ConstructionLock.apply(target,effect,player);return ConstructionLock.locked(target);}
@@ -62,7 +65,7 @@ public final class UtilitySpellEffects {
                 applied=true;for(int i=0;i<yield;i++) target.spawnAtLocation(new ItemStack(ModItems.MILK_SUSPENSION.get()));
             }
         }
-        if(physicalDamage && effect.delay()==0) applied |= SpellDamageSource.direct(target,SpellDamageSource.physical(target,source,owner,"dissociation"),effect.physicalDamage(power));
+        if(physicalDamage && effect.delay()==0) applied |= SpellDamageSource.direct(weapon,target,SpellDamageSource.physical(target,source,owner,"dissociation"),effect.physicalDamage(power));
         return applied;
     }
     public static boolean applyBlock(SpellEffect effect,Entity owner,BlockPos hit,Direction face,BlockPos placement) {

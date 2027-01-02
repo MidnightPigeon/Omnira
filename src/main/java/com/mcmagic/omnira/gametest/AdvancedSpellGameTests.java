@@ -21,6 +21,42 @@ import java.util.*;
 @PrefixGameTestTemplate(false)
 public final class AdvancedSpellGameTests {
     @GameTest(template="spell_arena")
+    public static void legacyRuneStacks(GameTestHelper h) {
+        for(var pair:List.of(
+                List.of("sharp_breath","element_harm"),
+                List.of("healing_dew","element_healing"),
+                List.of("dissociation_thread","element_dissociation"),
+                List.of("construction_matrix","element_construction"),
+                List.of("amplification_star","modifier_enhancement"),
+                List.of("lingering_thread","modifier_delay"),
+                List.of("infusion_bud","modifier_infusion"),
+                List.of("holy_halo","modifier_holy"),
+                List.of("life_drain_origin","element_dark_mist"),
+                List.of("miniature_world","element_reload"))){
+            var oldId=pair.getFirst();
+            var newId=pair.getLast();
+            var tag=new net.minecraft.nbt.CompoundTag();
+            tag.putString("id","omnira:"+oldId);
+            tag.putInt("count",3);
+            var restored=ItemStack.parseOptional(h.getLevel().registryAccess(),tag);
+            h.assertTrue(restored.getCount()==3 && BuiltInRegistries.ITEM.getKey(restored.getItem()).getPath().equals(newId),
+                    "Legacy rune failed to migrate: "+oldId);
+            var inputs=new SimpleContainer(9);
+            inputs.setItem(0,item("earth_microcore"));
+            boolean element=CrystalProcessingTableMenu.isElement(restored);
+            h.assertTrue(element || CrystalProcessingTableMenu.isModifier(restored),"Legacy rune rejected: "+oldId);
+            inputs.setItem(element?4:2,restored.copyWithCount(1));
+            if(!element)inputs.setItem(4,item("element_harm"));
+            var crystal=CrystalProcessingTableMenu.previewCrystal(inputs);
+            var expected=SpellPayload.of(crystal);
+            h.assertTrue(crystal.has(ModDataComponents.SPELL_PATTERN)&&expected.effects().size()==1,
+                    "Cannot write crystal with "+oldId);
+            inputs.setItem(element?4:2,item(newId));
+            h.assertTrue(ItemStack.matches(crystal,CrystalProcessingTableMenu.previewCrystal(inputs)),"Legacy crystal differs: "+oldId);
+        }
+        h.succeed();
+    }
+    @GameTest(template="spell_arena")
     public static void legacyComponentNames(GameTestHelper h) {
         for (var id : List.of("spell_heavy_strike", "spell_prayer", "spell_aegis")) {
             var current = item(ModRegistryAliases.currentComponentId(id));
@@ -37,7 +73,7 @@ public final class AdvancedSpellGameTests {
         h.succeed();
     }
     static ItemStack item(String id){if(id.isEmpty())return ItemStack.EMPTY;return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("omnira",id)).getDefaultInstance();}
-    static final List<String> MODS=List.of("","amplification_star","infusion_bud","holy_halo","lingering_thread",
+    static final List<String> MODS=List.of("","modifier_enhancement","modifier_infusion","modifier_holy","modifier_delay",
             "modifier_mana_affinity","modifier_overload","modifier_reprise","modifier_illumination","modifier_breakthrough","modifier_buildup","modifier_judgment","modifier_solidification","modifier_prayer","modifier_discernment");
     static net.minecraft.server.level.ServerPlayer player(GameTestHelper h){
         return player(h,"branch-test");
@@ -63,7 +99,7 @@ public final class AdvancedSpellGameTests {
         }
         for(var key:List.of("time_microcore","space_microcore","compound_form_convergence","compound_form_aegis","compound_form_sanctuary","compound_form_etching"))forms.add(new String[]{key,""});
         forms.add(new String[]{"","unordered_element_cluster"});
-        var elements=new ArrayList<>(List.of("sharp_breath","healing_dew","dissociation_thread","construction_matrix","life_drain_origin","miniature_world"));
+        var elements=new ArrayList<>(List.of("element_harm","element_healing","element_dissociation","element_construction","element_dark_mist","element_reload"));
         for(var e:AdvancedElement.values())elements.add(e.id);
         var inv=new SimpleContainer(9);
         for(var form:forms){
@@ -75,8 +111,8 @@ public final class AdvancedSpellGameTests {
                     var crystal=CrystalProcessingTableMenu.previewCrystal(inv);
                     var value=SpellPayload.of(crystal);
                     h.assertTrue(crystal.has(ModDataComponents.SPELL_PATTERN)&&value.effects().size()==1,"Lost effect "+element+" / "+modifier+" / "+form[0]);
-                    if(modifier.startsWith("modifier_"))h.assertTrue(value.keywords().contains(modifier),"Lost modifier "+modifier);
-                    if(element.startsWith("element_"))h.assertTrue(value.effects().getFirst().operation().equals(element),element);
+                    if(AdvancedModifiers.isModifier(modifier))h.assertTrue(value.keywords().contains(modifier),"Lost modifier "+modifier);
+                    if(AdvancedElement.of(element)!=null)h.assertTrue(value.effects().getFirst().operation().equals(element),element);
                 }
             }
         }
@@ -413,7 +449,7 @@ public final class AdvancedSpellGameTests {
     }
     @GameTest(template="spell_arena") public static void combinedModifierAndElementPairs(GameTestHelper h){
         var table=new SimpleContainer(9);table.setItem(0,item("water_microcore"));
-        var elements=new ArrayList<>(List.of("sharp_breath","healing_dew","dissociation_thread","construction_matrix","life_drain_origin","miniature_world"));
+        var elements=new ArrayList<>(List.of("element_harm","element_healing","element_dissociation","element_construction","element_dark_mist","element_reload"));
         for(var element:AdvancedElement.values())elements.add(element.id);
         for(var left:elements)for(var right:elements){
             table.setItem(4,item(left));table.setItem(5,item(right));
@@ -422,8 +458,8 @@ public final class AdvancedSpellGameTests {
                 table.setItem(2,item(first));table.setItem(3,item(second));
                 var payload=SpellPayload.of(CrystalProcessingTableMenu.previewCrystal(table));
                 h.assertTrue(payload.effects().size()==(left.equals(right)?1:2),"Lost or repeated authored elements");
-                if(left.startsWith("element_"))h.assertTrue(payload.effects().getFirst().operation().equals(left),"Reordered "+left);
-                if(right.startsWith("element_"))h.assertTrue(payload.effects().getLast().operation().equals(right),"Reordered "+right);
+                if(AdvancedElement.of(left)!=null)h.assertTrue(payload.effects().getFirst().operation().equals(left),"Reordered "+left);
+                if(AdvancedElement.of(right)!=null)h.assertTrue(payload.effects().getLast().operation().equals(right),"Reordered "+right);
                 double expected=payload.baseCost();
                 for(var key:new java.util.HashSet<>(List.of(first,second)))expected+=payload.baseCost()*switch(key){
                     case "modifier_mana_affinity"->-.5;case "modifier_overload"->.5;case "modifier_breakthrough"->.25;
@@ -453,7 +489,7 @@ public final class AdvancedSpellGameTests {
         table.setItem(2,item("modifier_breakthrough"));table.setItem(3,item("modifier_breakthrough"));
         var crystal=CrystalProcessingTableMenu.previewCrystal(table);
         var parts=com.mcmagic.omnira.guidance.UniversalUnderstanding.materials(crystal);
-        h.assertTrue(parts.size()==5 && parts.stream().filter(s->s.is(ModItems.SPELL_BREAKTHROUGH.get())).count()==2 && parts.stream().noneMatch(s->s.is(ModItems.AMPLIFICATION_STAR.get()) || s.is(ModItems.SHARP_BREATH.get())),"Disassembly returned unwritten base components");
+        h.assertTrue(parts.size()==5 && parts.stream().filter(s->s.is(ModItems.SPELL_BREAKTHROUGH.get())).count()==2 && parts.stream().noneMatch(s->s.is(ModItems.MODIFIER_ENHANCEMENT.get()) || s.is(ModItems.ELEMENT_HARM.get())),"Disassembly returned unwritten base components");
         table.setItem(2,item("modifier_solidification"));table.setItem(3,item("modifier_solidification"));
         var p=player(h);crystal=CrystalProcessingTableMenu.previewCrystal(table);
         h.assertTrue(AdvancedModifiers.solidify(p,crystal),"Solidification failed");
@@ -507,7 +543,7 @@ public final class AdvancedSpellGameTests {
         h.assertTrue(AdvancedModifiers.power(p,buildup,1)==1.25,"Expected half buildup after cooldown + 30 ticks");
         for(int i=0;i<30;i++){p.tickCount++;AdvancedModifiers.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));}
         h.assertTrue(AdvancedModifiers.power(p,buildup,1)==1.5,"Expected full buildup");
-        var inv=new SimpleContainer(9);inv.setItem(0,item("water_microcore"));inv.setItem(2,item("modifier_prayer"));inv.setItem(4,item("healing_dew"));
+        var inv=new SimpleContainer(9);inv.setItem(0,item("water_microcore"));inv.setItem(2,item("modifier_prayer"));inv.setItem(4,item("element_healing"));
         var crystal=CrystalProcessingTableMenu.previewCrystal(inv);p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,crystal);
         int[] fired={0};
         AdvancedModifiers.beginPrayer(p,crystal,crystal,()->fired[0]++);

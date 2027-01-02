@@ -16,11 +16,11 @@
     "omnira:element_bedrock_spell",
     "omnira:element_ash_cloud",
     "omnira:element_corrosive_mist",
-    "omnira:sharp_breath",
-    "omnira:healing_dew",
-    "omnira:dissociation_thread",
-    "omnira:construction_matrix",
-    "omnira:life_drain_origin",
-    "omnira:miniature_world"
+    "omnira:element_harm",
+    "omnira:element_healing",
+    "omnira:element_dissociation",
+    "omnira:element_construction",
+    "omnira:element_dark_mist",
+    "omnira:element_reload"
   ]
 }

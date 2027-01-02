@@ -275,7 +275,7 @@ public class SpellEntity extends Entity {
                 var triggered=payload.keywords().contains("modifier_reprise")?new java.util.ArrayList<SpellEffect>():null;
                 for(var effect:effects)if(!shield.isRemoved() && effect.damagesShield(power()))
                     if(shield.hurt(level.damageSources().magic(),1) && triggered!=null)triggered.add(effect);
-                if(triggered!=null)return new SpellPayload(payload.baseCost(),0,triggered,payload.keywords());
+                if(triggered!=null)return new SpellPayload(payload.baseCost(),0,triggered,payload.keywords(),payload.weapon());
             }
             return SpellPayload.EMPTY;
         }
@@ -288,7 +288,7 @@ public class SpellEntity extends Entity {
         triggerCloud(target.position());
         boolean hostile=holy() && com.mcmagic.omnira.spell.HolyMagic.hostile(owner,living);
         float before=living.getHealth();
-        if(damage>0) SpellDamageSource.direct(target,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
+        if(damage>0) SpellDamageSource.direct(payload.weapon(),target,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
         if(knowledgeShock && knowledgeBlood() && living.isAlive())
             com.mcmagic.omnira.combat.OmniraDamage.trueDamage(living,2,SpellDamageSource.of(living,net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL,this,owner,"spell"));
         boolean area=areaDelivery || kind()==Kind.BURST && !directDelivery || kind()==Kind.REVERSE_FLOW || kind()==Kind.SPATIAL_BLADE;
@@ -319,11 +319,11 @@ public class SpellEntity extends Entity {
             if(attacker instanceof LivingEntity living)com.mcmagic.omnira.spell.HolyMagic.touch(owner,living);
         }
         if(damage>0 && attacker instanceof LivingEntity living)
-            SpellDamageSource.direct(living,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
+            SpellDamageSource.direct(payload.weapon(),living,SpellDamageSource.physical(living,this,owner,"spell"),damage*(holy()?1.5F:1));
         for(var effect:effects) {
             Entity target=effect.benefitsTarget()?bearer:attacker;
             if(target instanceof LivingEntity living && living.isAlive()){
-                var one=new SpellPayload(payload.baseCost(),0,java.util.List.of(effect),payload.keywords());
+                var one=new SpellPayload(payload.baseCost(),0,java.util.List.of(effect),payload.keywords(),payload.weapon());
                 var triggered=com.mcmagic.omnira.spell.ElementDelivery.deliver(this,owner,living,one,power(),false);
                 com.mcmagic.omnira.spell.ElementDelivery.reprise(owner,living,triggered,power(),1,living.getBoundingBox().getCenter(),false);
             }

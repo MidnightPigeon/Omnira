@@ -37,9 +37,11 @@ public final class StaffEvents {
             return;
         }
         if(!(event.getItemStack().getItem() instanceof StaffItem)) return;
-        BossStaffParts.attributes(event);
-        var stats=StaffAssembly.of(event.getItemStack()).stats();
-        double regeneration=StaffAssembly.of(event.getItemStack()).components().stream().map(StaffPart::of)
+        if(event.getItemStack().getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem)
+            com.mcmagic.omnira.item.BattleStaffItem.meleeRunes(event);
+        else BossStaffParts.attributes(event);
+        var stats=StaffAssembly.statsFor(event.getItemStack());
+        double regeneration=event.getItemStack().getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem?.10:StaffAssembly.of(event.getItemStack()).components().stream().map(StaffPart::of)
                 .filter(Objects::nonNull).mapToDouble(StaffPart::regeneration).sum();
         if(regeneration!=0) event.replaceModifier(ModAttributes.MANA_REGEN,new AttributeModifier(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira","staff_regeneration"),regeneration,

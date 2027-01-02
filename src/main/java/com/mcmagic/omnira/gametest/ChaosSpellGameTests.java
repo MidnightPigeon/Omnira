@@ -25,8 +25,8 @@ public final class ChaosSpellGameTests {
         var input=new SimpleContainer(9);
         input.setItem(1,new ItemStack(ModItems.UNORDERED_ELEMENT_CLUSTER.get()));
         if(theory)input.setItem(0,input.getItem(1).copy());
-        else input.setItem(4,new ItemStack(ModItems.SHARP_BREATH.get()));
-        input.setItem(2,new ItemStack(ModItems.AMPLIFICATION_STAR.get()));
+        else input.setItem(4,new ItemStack(ModItems.ELEMENT_HARM.get()));
+        input.setItem(2,new ItemStack(ModItems.MODIFIER_ENHANCEMENT.get()));
         return CrystalProcessingTableMenu.previewCrystal(input);
     }
     private static FakePlayer caster(GameTestHelper h,double mana){
@@ -44,14 +44,14 @@ public final class ChaosSpellGameTests {
                 Collections.frequency(SpellPayload.of(random).keywords(),"enhancement")==2 &&
                 SpellPayload.of(random).effects().getFirst().amplifier()==3,"Innate and written enhancement must both apply");
         var materials=com.mcmagic.omnira.guidance.UniversalUnderstanding.materials(random);
-        h.assertTrue(materials.stream().filter(s->s.is(ModItems.AMPLIFICATION_STAR.get())).count()==1 &&
+        h.assertTrue(materials.stream().filter(s->s.is(ModItems.MODIFIER_ENHANCEMENT.get())).count()==1 &&
                 materials.stream().anyMatch(s->s.is(ModItems.UNORDERED_ELEMENT_CLUSTER.get())),"Refunded a phantom material");
         var beam=crystal(true);
         h.assertTrue(beam.get(ModDataComponents.SPELL_PATTERN).chaosTheory() && SpellPayload.of(beam).baseCost()==30 &&
                 SpellPayload.of(beam).keywords().contains("error"),"Incorrect theory crystal");
         var slots=new SimpleContainer(9);slots.setItem(0,new ItemStack(ModItems.UNORDERED_ELEMENT_CLUSTER.get()));
-        h.assertTrue(!CrystalProcessingTableMenu.validChaosSlot(slots,4,new ItemStack(ModItems.SHARP_BREATH.get())) &&
-                !com.mcmagic.omnira.aggregation.AggregationRingBlockEntity.compatible(slots,2,new ItemStack(ModItems.SHARP_BREATH.get())),"Element insertion accepted");
+        h.assertTrue(!CrystalProcessingTableMenu.validChaosSlot(slots,4,new ItemStack(ModItems.ELEMENT_HARM.get())) &&
+                !com.mcmagic.omnira.aggregation.AggregationRingBlockEntity.compatible(slots,2,new ItemStack(ModItems.ELEMENT_HARM.get())),"Element insertion accepted");
         h.succeed();
     }
     @GameTest(template="spell_arena") public static void crystalHeldUntilRelease(GameTestHelper h){
@@ -187,7 +187,7 @@ public final class ChaosSpellGameTests {
         var inventory=new SimpleContainer(9);
         inventory.setItem(0,new ItemStack(ModItems.UNORDERED_ELEMENT_CLUSTER.get()));
         inventory.setItem(1,inventory.getItem(0).copy());
-        inventory.setItem(2,new ItemStack(ModItems.LINGERING_THREAD.get()));
+        inventory.setItem(2,new ItemStack(ModItems.MODIFIER_DELAY.get()));
         var grid=new ItemStack(ModItems.BASIC_CRYSTAL_GRID.get());
         grid.set(net.minecraft.core.component.DataComponents.CONTAINER,net.minecraft.world.item.component.ItemContainerContents.fromItems(
                 List.of(CrystalProcessingTableMenu.previewCrystal(inventory))));
@@ -275,7 +275,7 @@ public final class ChaosSpellGameTests {
             }
             var input=new SimpleContainer(9);
             input.setItem(0,new ItemStack(ModItems.UNORDERED_ELEMENT_CLUSTER.get()));input.setItem(1,input.getItem(0).copy());
-            input.setItem(2,new ItemStack(ModItems.INFUSION_BUD.get()));
+            input.setItem(2,new ItemStack(ModItems.MODIFIER_INFUSION.get()));
             equipBeam(p,staff,List.of(CrystalProcessingTableMenu.previewCrystal(input)));
             var pos=net.minecraft.core.BlockPos.containing(p.getEyePosition().add(0,40,0));
             var edge=pos.offset(2,0,0);var outside=pos.offset(3,0,0);

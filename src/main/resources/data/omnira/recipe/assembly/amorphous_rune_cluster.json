@@ -2,25 +2,25 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:sharp_breath"
+      "item": "omnira:element_harm"
     },
     {
-      "item": "omnira:healing_dew"
+      "item": "omnira:element_healing"
     },
     {
-      "item": "omnira:dissociation_thread"
+      "item": "omnira:element_dissociation"
     },
     {
-      "item": "omnira:amplification_star"
+      "item": "omnira:modifier_enhancement"
     },
     {
-      "item": "omnira:lingering_thread"
+      "item": "omnira:modifier_delay"
     },
     {
-      "item": "omnira:infusion_bud"
+      "item": "omnira:modifier_infusion"
     },
     {
-      "item": "omnira:construction_matrix"
+      "item": "omnira:element_construction"
     }
   ],
   "result": {

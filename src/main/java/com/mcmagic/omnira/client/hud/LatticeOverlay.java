@@ -21,7 +21,7 @@ public final class LatticeOverlay {
     private static final GridLogicDisplay PLUGIN_DISPLAY=new GridLogicDisplay();
     private LatticeOverlay() {}
     private static boolean blinkVisible(net.minecraft.world.entity.player.Player player){
-        return SpacetimeBlink.staff(player.getMainHandItem())
+        return com.mcmagic.omnira.item.staff.StaffSocket.core(player.getMainHandItem())==null && SpacetimeBlink.staff(player.getMainHandItem())
                 && player.getData(ModAttachments.MANA).affinity()==Affinity.SPACETIME.ordinal();
     }
     static boolean dragHandleContains(double dx,double dy,float scale){
@@ -45,7 +45,7 @@ public final class LatticeOverlay {
         boolean blink=blinkVisible(player);
         ItemStack grid=CrystalGridMenu.locate(player,-2);
         if(!blink && !(grid.getItem() instanceof CrystalGridItem))return;
-        var stats=staff.getItem() instanceof com.mcmagic.omnira.item.IndustrialWheelItem?com.mcmagic.omnira.item.IndustrialWheelItem.stats(staff):com.mcmagic.omnira.item.staff.StaffAssembly.of(staff).stats();
+        var stats=staff.getItem() instanceof com.mcmagic.omnira.item.IndustrialWheelItem?com.mcmagic.omnira.item.IndustrialWheelItem.stats(staff):com.mcmagic.omnira.item.staff.StaffAssembly.statsFor(staff);
         var center=ManaHudPosition.gridCenter(g.guiWidth(),g.guiHeight());
         float scale=ManaHudPosition.gridScale(g.guiWidth(),g.guiHeight());
         g.pose().pushPose();

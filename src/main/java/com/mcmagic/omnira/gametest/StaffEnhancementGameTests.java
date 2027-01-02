@@ -11,6 +11,9 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.gametest.*;
 import java.util.List;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.mcmagic.omnira.recipe.AssemblyRecipe;
+import com.mcmagic.omnira.forging.AdvancedForgeRecipe;
 
 @GameTestHolder("omnira_staff_enhancement")
 @PrefixGameTestTemplate(false)
@@ -29,7 +32,7 @@ public final class StaffEnhancementGameTests {
         grid.set(DataComponents.CONTAINER,net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(crystal)));
         top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElseThrow().setEquippedCurio("crystal_grid",0,grid);
         var plain=StaffAssembly.basic().create();
-        var holy=StaffEnhancements.assemble(input(plain,ModItems.HOLY_HALO.get()));
+        var holy=StaffEnhancements.assemble(input(plain,ModItems.MODIFIER_HOLY.get()));
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,holy);
         h.assertTrue(com.mcmagic.omnira.item.StaffItem.castSequence(player,holy,1)==1,"Enhanced staff did not cast");
         var shots=h.getLevel().getEntitiesOfClass(com.mcmagic.omnira.spell.entity.SpellEntity.class,player.getBoundingBox().inflate(4),e->e.ownedBy(player));
@@ -68,6 +71,56 @@ public final class StaffEnhancementGameTests {
         }
         h.succeed();
     }
+    private static ItemStack rune(GameTestHelper h,ItemStack staff,Item material){
+        var slots=new SimpleContainer(7);
+        slots.setItem(6,staff);slots.setItem(3,new ItemStack(material));
+        var input=new AssemblyRecipe.Input(slots);var level=h.getLevel();
+        return level.getRecipeManager().getRecipeFor(ModRecipes.ASSEMBLY_TYPE.get(),input,level)
+                .map(r->r.value().assemble(input,level.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+    private static ItemStack enhance(GameTestHelper h,ItemStack staff){
+        var input=new AdvancedForgeRecipe.Input(input(staff,ModItems.MODIFIER_ENHANCEMENT.get()));
+        var level=h.getLevel();
+        return level.getRecipeManager().getRecipeFor(ModRecipes.ADVANCED_FORGE_TYPE.get(),input,level)
+                .map(r->r.value().assemble(input,level.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+    @GameTest(template="spell_arena")
+    public static void battleSlotsAndMelee(GameTestHelper h)throws Exception{
+        var equip=net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("detectEquipmentUpdates");
+        equip.setAccessible(true);
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"battle-runes"));
+        var speed=ModItems.SWIFTNESS_RUNE.get();var range=ModItems.WIDE_AREA_RUNE.get();
+        var power=ModItems.AMPLIFICATION_RUNE.get();
+        for(var item:List.of(ModItems.BASIC_BATTLE_STAFF.get(),ModItems.CRYSTALLIZED_BATTLE_STAFF.get(),ModItems.SHARPENED_BATTLE_STAFF.get())){
+            boolean sharp=item==ModItems.SHARPENED_BATTLE_STAFF.get(),crystal=item==ModItems.CRYSTALLIZED_BATTLE_STAFF.get();
+            var stack=new ItemStack(item);stack.set(DataComponents.CUSTOM_NAME,Component.literal("test"));
+            stack.enchant(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS),1);
+            var upgraded=rune(h,stack,sharp?speed:power);
+            h.assertTrue(upgraded.is(item)&&rune(h,upgraded,sharp?speed:power).isEmpty(),"Duplicate rune or wrong result");
+            if(sharp)upgraded=rune(h,upgraded,range);
+            h.assertTrue(upgraded.is(item)&&rune(h,upgraded,sharp?power:range).isEmpty(),"Rune slot limit");
+            var enhanced=enhance(h,upgraded);
+            if(crystal)enhanced=enhance(h,enhanced);
+            h.assertTrue(enhanced.is(item)&&enhance(h,enhanced).isEmpty(),"Enhancement slot limit");
+            var saved=enhanced.save(h.getLevel().registryAccess());
+            var loaded=ItemStack.parse(h.getLevel().registryAccess(),saved).orElseThrow();
+            h.assertTrue(loaded.isEnchanted()&&loaded.getHoverName().getString().equals("test"),"Lost enchantment or name");
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,loaded);equip.invoke(player);
+            var ctx=StaffCastContext.capture(player,loaded);
+            double expected=sharp?1.1:crystal?1.8:1.7;
+            h.assertTrue(Math.abs(ctx.power()-expected)<.001&&Math.abs(player.getAttributeValue(ModAttributes.SPELL_POWER)-expected)<.001,"Incorrect power");
+            h.assertTrue(Math.abs(player.getAttributeValue(Attributes.ATTACK_SPEED)-(sharp?2.5:1.5))<.001,"Wrong attack speed");
+            h.assertTrue(player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE)==(sharp?5:3)
+                    &&player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE)==4.5,"Wrong interaction range");
+            h.assertTrue(player.getAttributeValue(Attributes.ATTACK_DAMAGE)==(sharp?10:crystal?4:6),"Enhancement changed melee");
+            h.assertTrue(ctx.enhancements().size()==(crystal?2:1)&&ctx.stats().rangeMultiplier()==(sharp?1.5:1)
+                    &&ctx.stats().speedMultiplier()==(sharp?1.5:1),"Spell upgrades lost");
+        }
+        h.assertTrue(rune(h,new ItemStack(ModItems.DREAM_SHAPING_STAFF.get()),speed).isEmpty(),"Ritual staff accepted rune");
+        h.succeed();
+    }
     private static SimpleContainer input(ItemStack staff,Item material) {
         var input=new SimpleContainer(9);
         for(int i=0;i<9;i++)input.setItem(i,i==7?staff:new ItemStack(material));
@@ -78,7 +131,7 @@ public final class StaffEnhancementGameTests {
         var assembly=new StaffAssembly(new ItemStack(ModItems.SHADOW_STAFF_SHAFT.get()),StaffAssembly.basic().reinforcement(),
                 StaffAssembly.basic().tip(),List.of(new ItemStack(ModItems.AMPLIFICATION_RUNE.get())));
         var staff=assembly.create();staff.set(DataComponents.CUSTOM_NAME,Component.literal("Preserved"));
-        for(var material:List.of(ModItems.AMPLIFICATION_STAR.get(),ModItems.LINGERING_THREAD.get(),ModItems.HOLY_HALO.get(),ModItems.INFUSION_BUD.get())) {
+        for(var material:List.of(ModItems.MODIFIER_ENHANCEMENT.get(),ModItems.MODIFIER_DELAY.get(),ModItems.MODIFIER_HOLY.get(),ModItems.MODIFIER_INFUSION.get())) {
             var inputs=input(staff,material);
             var recipe=h.getLevel().getRecipeManager().getRecipeFor(ModRecipes.ADVANCED_FORGE_TYPE.get(),
                     new com.mcmagic.omnira.forging.AdvancedForgeRecipe.Input(inputs),h.getLevel()).orElseThrow();

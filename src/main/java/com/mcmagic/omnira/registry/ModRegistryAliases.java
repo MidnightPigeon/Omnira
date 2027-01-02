@@ -43,6 +43,18 @@ public final class ModRegistryAliases {
     }
 
     public static void install() {
+        // Migrate stored items without changing the spell operation codec.
+        alias(ModItems.ITEMS, "sharp_breath", "element_harm");
+        alias(ModItems.ITEMS, "healing_dew", "element_healing");
+        alias(ModItems.ITEMS, "dissociation_thread", "element_dissociation");
+        alias(ModItems.ITEMS, "construction_matrix", "element_construction");
+        alias(ModItems.ITEMS, "amplification_star", "modifier_enhancement");
+        alias(ModItems.ITEMS, "lingering_thread", "modifier_delay");
+        alias(ModItems.ITEMS, "infusion_bud", "modifier_infusion");
+        alias(ModItems.ITEMS, "holy_halo", "modifier_holy");
+        alias(ModItems.ITEMS, "life_drain_origin", "element_dark_mist");
+        alias(ModItems.ITEMS, "miniature_world", "element_reload");
+
         SPELL_COMPONENTS.forEach((oldId, newId) -> alias(ModItems.ITEMS, oldId, newId));
         alias(ModItems.ITEMS, "crystal_blouse", "crystal_top");
         alias(ModBlocks.BLOCKS, "void_fissure", "void_crevice");

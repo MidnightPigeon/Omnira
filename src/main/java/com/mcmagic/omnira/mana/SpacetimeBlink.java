@@ -23,7 +23,7 @@ public final class SpacetimeBlink {
         var stack=player.getMainHandItem();
         if(!player.isAlive() || player.isSpectator() || player.isPassenger() || ConstructionLock.locked(player)
                 || player.containerMenu!=player.inventoryMenu || player.getData(ModAttachments.AFFINITY).active()!=Affinity.SPACETIME
-                || !staff(stack) || player.getCooldowns().isOnCooldown(stack.getItem()))return false;
+                || com.mcmagic.omnira.item.staff.StaffSocket.core(stack)!=null || !staff(stack) || player.getCooldowns().isOnCooldown(stack.getItem()))return false;
         var hit=(BlockHitResult)player.pick(RANGE,1,false);
         Vec3 dest;
         if(hit.getType()==HitResult.Type.MISS){

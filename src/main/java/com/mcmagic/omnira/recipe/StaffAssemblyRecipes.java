@@ -21,14 +21,12 @@ public final class StaffAssemblyRecipes {
             var upgrades=new ArrayList<ItemStack>();
             for(int i=0;i<6;i++) if(!input.getItem(i).isEmpty()) {
                 if(!StaffPart.is(input.getItem(i),StaffPart.Role.UPGRADE)) return ItemStack.EMPTY;
+                if(input.getItem(6).getItem() instanceof com.mcmagic.omnira.item.BattleStaffItem
+                        && StaffPart.of(input.getItem(i)).upgradeSlot()!=StaffPart.SlotKind.RUNE) return ItemStack.EMPTY;
                 upgrades.add(input.getItem(i));
             }
             if(upgrades.isEmpty()) return ItemStack.EMPTY;
-            var upgraded=StaffAssembly.of(input.getItem(6)).withUpgrades(upgrades);
-            if(upgraded.isPresent()) {
-                var result=input.getItem(6).copyWithCount(1);
-                result.set(com.mcmagic.omnira.registry.ModDataComponents.STAFF_ASSEMBLY,upgraded.get());return result;
-            }
+            return StaffAssembly.install(input.getItem(6),upgrades);
         }
         return ItemStack.EMPTY;
     }
@@ -58,10 +56,11 @@ public final class StaffAssemblyRecipes {
     }
     public static List<AssemblyRecipe> upgradePreviews(AssemblyRecipe recipe) {
         var result=new ArrayList<AssemblyRecipe>();
-        for(var upgrade:parts(StaffPart.Role.UPGRADE)) {
+        var upgrades=parts(StaffPart.Role.UPGRADE);
+        for(var staff:recipe.slots().get(6).getItems())for(var upgrade:upgrades) {
             if(!recipe.slots().getFirst().test(upgrade))continue;
             var input=new net.minecraft.world.SimpleContainer(7);
-            input.setItem(0,upgrade.copy());input.setItem(6,new ItemStack(com.mcmagic.omnira.registry.ModItems.MODULAR_STAFF.get()));
+            input.setItem(0,upgrade.copy());input.setItem(6,staff.copy());
             var output=assemble(new AssemblyRecipe.Input(input),"staff_upgrade");
             if(output.isEmpty())continue;
             var slots=new ArrayList<Ingredient>(Collections.nCopies(7,Ingredient.EMPTY));

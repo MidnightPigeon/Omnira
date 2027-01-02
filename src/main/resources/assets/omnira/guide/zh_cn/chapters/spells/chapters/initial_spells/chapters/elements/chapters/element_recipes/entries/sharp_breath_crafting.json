@@ -1,9 +1,9 @@
 {
   "id": "sharp_breath_crafting",
-  "item": "omnira:sharp_breath",
-  "title": "锋锐之息 · 伤害 · 制作",
+  "item": "omnira:element_harm",
+  "title": "要素：伤害 · 制作",
   "text": [
-    "解析铁剑可获得锋锐之息与一根木棍。"
+    "解析铁剑可获得要素：伤害与一根木棍。"
   ],
   "recipes": true,
   "links": [

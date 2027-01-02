@@ -67,13 +67,13 @@ public final class FulfillmentStarGameTests {
         h.assertTrue(stack.getCount()==1&&p.getData(ModAttachments.AFFINITY).perfected()&&ManuscriptReward.equipped(p,"curse")==null,"Legacy stack consumed twice or missed an effect");h.succeed();
     }
     @GameTest(template="spell_arena") public static void actualShapelessRecipe(GameTestHelper h){
-        String[] ids={"holy_halo","healing_dew","sharp_breath","infusion_bud","life_drain_origin","construction_matrix","lingering_thread","amplification_star","dissociation_thread"};
+        String[] ids={"modifier_holy","element_healing","element_harm","modifier_infusion","element_dark_mist","element_construction","modifier_delay","modifier_enhancement","element_dissociation"};
         var stacks=new java.util.ArrayList<ItemStack>();
         for(String id:ids)stacks.add(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("omnira:"+id))));
         var input=net.minecraft.world.item.crafting.CraftingInput.of(3,3,stacks);
         var recipe=h.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,input,h.getLevel()).orElseThrow();
         h.assertTrue(recipe.value().assemble(input,h.getLevel().registryAccess()).is(ModItems.FULFILLMENT_STAR.get()),"Nine materials did not craft the star");
-        stacks.set(0,new ItemStack(ModItems.MINIATURE_WORLD.get()));
+        stacks.set(0,new ItemStack(ModItems.ELEMENT_RELOAD.get()));
         h.assertTrue(!recipe.value().matches(net.minecraft.world.item.crafting.CraftingInput.of(3,3,stacks),h.getLevel()),"Reload material incorrectly accepted");h.succeed();
     }
     @GameTest(template="spell_arena") public static void refusalAndRestoration(GameTestHelper h){

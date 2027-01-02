@@ -6,7 +6,14 @@ import com.mcmagic.omnira.registry.ModDataComponents;
 import net.minecraft.world.item.ItemStack;
 
 /** Authored costs are stored before equipment discounts. Old crystals have an empty payload. */
-public record SpellPayload(int baseCost,float damage,java.util.List<SpellEffect> effects,java.util.List<String> keywords) {
+public record SpellPayload(int baseCost,float damage,java.util.List<SpellEffect> effects,java.util.List<String> keywords,ItemStack weapon) {
+    // Runtime only. Do not bake the staff into authored or duplicated crystals.
+    public SpellPayload(int baseCost,float damage,java.util.List<SpellEffect> effects,java.util.List<String> keywords){
+        this(baseCost,damage,effects,keywords,ItemStack.EMPTY);
+    }
+    public SpellPayload fromWeapon(ItemStack staff){
+        return new SpellPayload(baseCost,damage,effects,keywords,staff.copyWithCount(1));
+    }
     public SpellPayload { effects=java.util.List.copyOf(effects); keywords=java.util.List.copyOf(keywords); }
     public SpellPayload(int baseCost,float damage,java.util.List<SpellEffect> effects) {this(baseCost,damage,effects,java.util.List.of());}
     public SpellPayload(int baseCost,float damage) {this(baseCost,damage,java.util.List.of());}

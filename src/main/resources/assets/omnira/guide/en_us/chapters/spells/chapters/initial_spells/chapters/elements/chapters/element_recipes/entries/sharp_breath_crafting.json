@@ -1,9 +1,9 @@
 {
   "id": "sharp_breath_crafting",
-  "item": "omnira:sharp_breath",
-  "title": "Sharp Breath - Harm · Crafting",
+  "item": "omnira:element_harm",
+  "title": "Element: Harm · Crafting",
   "text": [
-    "Analyze an iron sword to obtain Sharp Breath and a stick."
+    "Analyze an iron sword to obtain Element: Harm and a stick."
   ],
   "recipes": true,
   "links": [

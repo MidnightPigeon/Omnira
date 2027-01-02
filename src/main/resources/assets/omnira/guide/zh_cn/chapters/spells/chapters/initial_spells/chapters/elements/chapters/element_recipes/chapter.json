@@ -1,7 +1,7 @@
 {
   "id": "element_recipes",
   "title": "法术要素解析",
-  "icon": "omnira:sharp_breath",
+  "icon": "omnira:element_harm",
   "introduction": "introduction.json",
   "entries": [
     "entries/sharp_breath_crafting.json",

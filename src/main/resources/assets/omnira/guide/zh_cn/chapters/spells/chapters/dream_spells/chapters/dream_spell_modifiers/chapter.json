@@ -1,7 +1,7 @@
 {
   "id": "dream_spell_modifiers",
   "title": "修饰",
-  "icon": "omnira:holy_halo",
+  "icon": "omnira:modifier_holy",
   "introduction": "introduction.json",
   "entries": [
     "entries/modifier_enhancement.json",

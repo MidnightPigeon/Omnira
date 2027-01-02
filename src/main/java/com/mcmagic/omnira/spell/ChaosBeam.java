@@ -28,7 +28,7 @@ import java.util.*;
 public final class ChaosBeam {
     public static final int TRAVEL_TICKS=6;
     private record Channel(ItemStack carrier, InteractionHand hand, int slot, ItemStack grid, boolean wheel, boolean spendsCrystal,
-                           int started, int range, int radius, int strength, double power, double cost, double areaScale, boolean abyss,List<String> keys) {}
+                           int started, int range, int radius, int strength, double power, double cost, double areaScale, boolean abyss,List<String> keys,ItemStack weapon) {}
     private static final Map<UUID,Channel> ACTIVE = new HashMap<>();
     public static boolean active(ServerPlayer player){return ACTIVE.containsKey(player.getUUID());}
     public static void stop(ServerPlayer player){
@@ -78,7 +78,7 @@ public final class ChaosBeam {
         var keys=payload.keywords();
         var channel=new Channel(p.getItemInHand(hand),hand,p.getInventory().selected,grid,wheel,spendsCrystal,p.tickCount,
                 (int)Math.round(32*(1+Collections.frequency(keys,"delay"))*rangeScale),Collections.frequency(keys,"infusion"),
-                Collections.frequency(keys,"enhancement")+(keys.contains("modifier_breakthrough")?4:0),power,cost,rangeScale,keys.contains("omnira:abyss_tip"),List.copyOf(keys));
+                Collections.frequency(keys,"enhancement")+(keys.contains("modifier_breakthrough")?4:0),power,cost,rangeScale,keys.contains("omnira:abyss_tip"),List.copyOf(keys),payload.weapon());
         AdvancedModifiers.castFeedback(p,payload);
         ACTIVE.put(p.getUUID(),channel);AdvancedModifiers.sustainedCast(p);
         if(!wheel)net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new com.mcmagic.omnira.network.ChaosBeamInput(channel.started));
@@ -159,7 +159,8 @@ public final class ChaosBeam {
             if(radius>0 && channel.keys.contains("modifier_discernment") && !hostile)continue;
             double damage=(5+3*channel.strength)*channel.power;
             if(hostile && channel.keys.contains("modifier_judgment") && target.getHealth()<target.getMaxHealth()*.25)damage*=1.5;
-            boolean damaged=OmniraDamage.trueDamage(target,(float)damage,SpellDamageSource.of(target,net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,p,p,"spell"));
+            boolean damaged=SpellDamageSource.enchantedHit(channel.weapon,target,
+                    SpellDamageSource.of(target,net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,p,p,"spell"),(float)damage,true);
             if(damaged && channel.abyss)com.mcmagic.omnira.compat.AbyssTipEffects.apply(target,p);
             if(target.isAlive())failures++;
         }

@@ -28,7 +28,7 @@ public class RuneTests {
         var first=new com.mcmagic.omnira.recipe.AssemblyRecipe.Input(inputs);
         h.assertTrue(base.matches(first,level),"unordered six runes");
         var cluster=base.assemble(first,level.registryAccess());
-        inputs.setItem(6,stack.apply("holy_halo"));
+        inputs.setItem(6,stack.apply("modifier_holy"));
         h.assertTrue(!base.matches(first,level),"construction required");
         var high=(com.mcmagic.omnira.forging.AdvancedForgeRecipe)recipes.byKey(
                 net.minecraft.resources.ResourceLocation.parse("omnira:advanced_assembly_table/rune_aggregation_orb")).orElseThrow().value();

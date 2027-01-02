@@ -31,7 +31,7 @@ public final class SwordActions {
     public static double spellBonus(net.minecraft.world.entity.player.Player p) {return POWER_STRIKE.get()==p?.5:0;}
     public static double reachMultiplier(net.minecraft.world.entity.player.Player player) {
         return player.getMainHandItem().getItem() instanceof RitualSwordItem && player.getOffhandItem().getItem() instanceof StaffItem
-                ?com.mcmagic.omnira.item.staff.StaffAssembly.of(player.getOffhandItem()).stats().rangeMultiplier():1;
+                ?com.mcmagic.omnira.item.staff.StaffAssembly.statsFor(player.getOffhandItem()).rangeMultiplier():1;
     }
     public static double specialReachMultiplier(net.minecraft.world.entity.player.Player player){
         return reachMultiplier(player)+(player.getMainHandItem().getItem() instanceof RitualSwordItem sword?.25*sword.upgradeLevel:0);

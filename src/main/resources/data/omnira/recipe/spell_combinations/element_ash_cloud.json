@@ -2,10 +2,10 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:construction_matrix"
+      "item": "omnira:element_construction"
     },
     {
-      "item": "omnira:life_drain_origin"
+      "item": "omnira:element_dark_mist"
     },
     [],
     [],

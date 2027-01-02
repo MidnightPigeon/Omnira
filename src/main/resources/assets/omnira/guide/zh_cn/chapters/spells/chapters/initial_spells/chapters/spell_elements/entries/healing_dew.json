@@ -1,7 +1,7 @@
 {
   "id": "healing_dew",
-  "item": "omnira:healing_dew",
-  "title": "治愈之露 · 治疗",
+  "item": "omnira:element_healing",
+  "title": "要素：治疗",
   "text": [
     "治疗要素触发瞬间治疗II，基础恢复8点生命，对亡灵则造成伤害。延时将其转为生命恢复。",
     "法术强度提高治疗量及生命恢复等级，不延长时间：8点对应生命恢复I，增幅至12点时对应II。持续时间由延时决定。",
@@ -15,7 +15,7 @@
     },
     {
       "target": "dark_breath",
-      "label": "梦境要素：汲命原点"
+      "label": "要素：暗雾"
     }
   ]
 }

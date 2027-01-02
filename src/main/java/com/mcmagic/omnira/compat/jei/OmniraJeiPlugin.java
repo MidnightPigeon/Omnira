@@ -256,7 +256,7 @@ public final class OmniraJeiPlugin implements IModPlugin {
         var recipes=level.getRecipeManager();
         registration.addRecipes(ReactionCategory.TYPE,recipes.getAllRecipesFor(ModRecipes.REACTION_TYPE.get()).stream().map(RecipeHolder::value).toList());
         registration.addRecipes(STARLIGHT,recipes.getAllRecipesFor(ModRecipes.STARLIGHT_TYPE.get()).stream().map(RecipeHolder::value).toList());
-        registration.addRecipes(ADVANCED_FORGE,recipes.getAllRecipesFor(ModRecipes.ADVANCED_FORGE_TYPE.get()).stream().map(RecipeHolder::value).toList());
+        registration.addRecipes(ADVANCED_FORGE,recipes.getAllRecipesFor(ModRecipes.ADVANCED_FORGE_TYPE.get()).stream().flatMap(holder->holder.value().previews()).toList());
         var rituals=new ArrayList<RitualJei.Entry>();
         rituals.add(new RitualJei.Entry(new RitualJei.Dream()));
         rituals.add(new RitualJei.Entry(new RitualJei.Genesis()));

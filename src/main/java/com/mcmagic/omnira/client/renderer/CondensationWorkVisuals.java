@@ -7,10 +7,17 @@ import net.minecraft.client.renderer.MultiBufferSource;
 final class CondensationWorkVisuals {
     private static final int COUNT=16;
     private static final double LIFE=28;
+    static void renderWorkingHint(double age,PoseStack pose,MultiBufferSource buffers){
+        // Start with staggered motes already visible. No world particles or lingering tail.
+        render(Math.max(0,age)+LIFE,Double.POSITIVE_INFINITY,pose,buffers,4);
+    }
     static void render(double age,double emissionEnd,PoseStack pose,MultiBufferSource buffers){
+        render(age,emissionEnd,pose,buffers,COUNT);
+    }
+    private static void render(double age,double emissionEnd,PoseStack pose,MultiBufferSource buffers,int count){
         var mesh=buffers.getBuffer(CrystalGlassLayer.COLOR);
-        for(int i=0;i<COUNT;i++){
-            double offset=i*LIFE/COUNT;
+        for(int i=0;i<count;i++){
+            double offset=i*LIFE/count;
             double latest=Math.min(age,emissionEnd)-offset;if(latest<0)continue;
             double born=offset+Math.floor(latest/LIFE)*LIFE;
             double elapsed=age-born;if(elapsed<0||elapsed>=LIFE)continue;

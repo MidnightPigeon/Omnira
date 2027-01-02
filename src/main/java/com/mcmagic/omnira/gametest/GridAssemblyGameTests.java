@@ -243,7 +243,7 @@ public final class GridAssemblyGameTests {
     }
     @GameTest(template="spell_arena")
     public static void infusionBudHasUniqueEmptyCenterRecipe(GameTestHelper h) {
-        var recipe=recipe(h,"infusion_bud");
+        var recipe=recipe(h,"modifier_infusion");
         for(int mask=0;mask<64;mask++) {
             if(Integer.bitCount(mask)!=3)continue;
             var inventory=new SimpleContainer(7);
@@ -252,9 +252,9 @@ public final class GridAssemblyGameTests {
             var input=new AssemblyRecipe.Input(inventory);
             var matches=h.getLevel().getRecipeManager().getAllRecipesFor(ModRecipes.ASSEMBLY_TYPE.get())
                     .stream().filter(r->r.value().matches(input,h.getLevel())).toList();
-            h.assertTrue(matches.size()==1 && matches.getFirst().id().equals(id("assembly/infusion_bud")),"Ambiguous or missing dust/crystal assembly");
+            h.assertTrue(matches.size()==1 && matches.getFirst().id().equals(id("assembly/modifier_infusion")),"Ambiguous or missing dust/crystal assembly");
             var result=recipe.assemble(input,h.getLevel().registryAccess());
-            h.assertTrue(result.is(ModItems.INFUSION_BUD.get())&&result.getCount()==1,"Wrong bud output");
+            h.assertTrue(result.is(ModItems.MODIFIER_INFUSION.get())&&result.getCount()==1,"Wrong bud output");
             inventory.setItem(6,new ItemStack(ModItems.TEST_SPELL_CORE.get()));
             h.assertTrue(!recipe.matches(input,h.getLevel()),"Bud accepted a core");
             inventory.setItem(6,ItemStack.EMPTY);inventory.setItem(0,ItemStack.EMPTY);

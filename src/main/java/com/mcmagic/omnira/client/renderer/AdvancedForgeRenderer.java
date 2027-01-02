@@ -11,8 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 
 public final class AdvancedForgeRenderer implements BlockEntityRenderer<AdvancedForgeBlockEntity> {
-    public static final String[] PARTS={"base","node","button","wand","tongs","needle","hammer","rune","table","panel","mist"};
-    private static final int[] TOOL_COLORS={0xB9DCF4,0xA8DED2,0xD8C5EF,0xE9D6AE};
+    public static final String[] PARTS={"base","node","button","prism","seal","rune","table","panel"};
     public AdvancedForgeRenderer(BlockEntityRendererProvider.Context context){}
     public static ModelResourceLocation model(String part){return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath("omnira","block/advanced_assembly_table_"+part));}
     private static void draw(String part,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
@@ -49,9 +48,9 @@ public final class AdvancedForgeRenderer implements BlockEntityRenderer<Advanced
         draw("button",pose,buttonTint,LightTexture.FULL_BRIGHT,overlay);pose.popPose();
         float approach=progress<=.2F?smooth(progress/.2F):1-smooth((progress-.9F)/.1F);
         for(int n=0;n<3;n++){
-            int[] pos=ForgeLayout.NODES[n];double distance=1.04-.68*approach;
-            pose.pushPose();pose.translate(pos[0]*distance,1.3075,pos[1]*distance);
-            pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(-pos[0],-pos[1]))));pose.mulPose(Axis.XP.rotationDegrees(45+45*approach));
+            int[] pos=ForgeLayout.NODES[n];double distance=1.04-.24*approach;
+            pose.pushPose();pose.translate(pos[0]*distance,1.3075+.24*approach,pos[1]*distance);
+            pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(-pos[0],-pos[1]))));pose.mulPose(Axis.XP.rotationDegrees(45+24*approach));
             draw("node",pose,buffers,light,overlay);
             if(working&&detail){
                 // Four bounded pixel motes orbit beneath each plate, following its full transform.
@@ -64,18 +63,31 @@ public final class AdvancedForgeRenderer implements BlockEntityRenderer<Advanced
             }
             if(forge!=null){pose.translate(0,.08,0);item(forge.getItem(6+n),pose,buffers,light,overlay);}pose.popPose();
         }
-        for(int i=0;i<4;i++){
-            float motion=Math.min(smooth((progress-.34F-i*.07F)/.08F),1-smooth((progress-.66F-i*.06F)/.06F));
-            // Enclosed tools disappear inside the dense cloud, independent of translucent draw order.
-            float visibility=1-smooth((motion-.35F)/.35F);
-            if(visibility<=0)continue;
-            int toolColor=TOOL_COLORS[i];
-            MultiBufferSource toolBuffers=type->new Tint(buffers.getBuffer(CrystalGlassLayer.ATLAS),toolColor,(int)(255*visibility));
-            double bob=powered?Math.sin(time*.055+i*Math.PI/2)*.045*(1-motion):0;
-            int[] at=ForgeLayout.TOOLS[i];pose.pushPose();pose.translate(at[0]*(1-.85*motion),1.4+.2*motion+bob,at[1]*(1-.85*motion));
-            pose.mulPose(Axis.ZP.rotationDegrees((i%2==0?1:-1)*20));draw(PARTS[3+i],pose,toolBuffers,light,overlay);
-            if(i==2&&working&&detail){for(int j=0;j<3;j++){pose.pushPose();pose.translate(Math.sin(time*.06+j*2)*.13,j*.12-.1,Math.cos(time*.06+j*2)*.13);pose.scale(.35F,.35F,.35F);draw("rune",pose,toolBuffers,LightTexture.FULL_BRIGHT,overlay);pose.popPose();}}
+        float gather=smooth((progress-.7F)/.20F);
+        float release=1-smooth((progress-.9F)/.10F);
+        for(int i=0;i<ForgeLayout.TOOLS.length;i++){
+            var corner=ForgeLayout.TOOLS[i];
+            float active=smooth((progress-.04F*i)/.08F)*release;
+            double x=corner[0]*.875,z=corner[1]*.875;
+            double y=1.22+active*.22+(powered?.038*Math.sin(time*.065+i*1.57):0);
+            int tint=net.minecraft.util.FastColor.ARGB32.lerp(active*.42F,com.mcmagic.omnira.client.ForgeSeals.color(i),coreColor|0xff000000);
+            pose.pushPose();
+            pose.translate(x,y,z);
+            pose.mulPose(Axis.YP.rotationDegrees((float)Math.toDegrees(Math.atan2(x,z))));
+            pose.translate(-.03125,-.03125,-.03125);
+            draw("prism",pose,type->new Tint(buffers.getBuffer(CrystalGlassLayer.ATLAS),tint),
+                    active>0?LightTexture.FULL_BRIGHT:light,overlay);
             pose.popPose();
+            if(active>0 && detail){
+                // Short travelling pulses make the four sources readable without hiding the ingredients.
+                var mesh=buffers.getBuffer(CrystalGlassLayer.COLOR);
+                for(int k=0;k<7;k++){
+                    double t=(time/36+i*.25+k*.026)%1;
+                    float r=(float)(1-.89*t);
+                    StellarVisuals.cube(pose,mesh,(float)x*r,(float)(y+(1.72-y)*t+.42*Math.sin(Math.PI*t)),
+                            (float)z*r,.012f+.002f*k,tint,active*(.23f+.105f*k));
+                }
+            }
         }
         if(forge!=null){
             if(powered){
@@ -83,16 +95,36 @@ public final class AdvancedForgeRenderer implements BlockEntityRenderer<Advanced
                 pose.pushPose();pose.translate(0,.56,0);pose.scale(.95F,.95F,.95F);pose.translate(-.5,-.5,-.5);
                 SpellCoreRenderer.renderCore(core,pose,buffers,LightTexture.FULL_BRIGHT,overlay,time);pose.popPose();
             }
-            for(int i=0;i<6;i++){double a=i*Math.PI/3;pose.pushPose();pose.translate(Math.cos(a)*.42,1.2125,Math.sin(a)*.42);item(forge.getItem(i),pose,buffers,light,overlay);pose.popPose();}
+            for(int i=0;i<6;i++){
+                var input=forge.getItem(i);
+                if(input.isEmpty())continue;
+                double a=i*Math.PI/3+(powered?Math.toRadians(time*.15%360):0)+approach*progress*Math.PI*2;
+                double radius=.42*(1-.83*gather);
+                pose.pushPose();
+                pose.translate(Math.cos(a)*radius,1.2125+.23*approach+.26*gather,Math.sin(a)*radius);
+                float scale=1-.78F*gather;
+                pose.scale(scale,scale,scale);
+                item(input,pose,buffers,light,overlay);
+                pose.popPose();
+            }
             pose.pushPose();pose.translate(0,1.2825,0);item(forge.output(),pose,buffers,light,overlay);pose.popPose();
         }
-        if(progress>=.2 && progress<1){
-            float growth=smooth((progress-.2F)/.12F),fade=1-smooth((progress-.92F)/.08F);
-            float size=growth*fade;
-            MultiBufferSource tinted=type->new Tint(buffers.getBuffer(CrystalGlassLayer.FORGE_MIST),coreColor,(int)(245*fade));
-            pose.pushPose();pose.translate(0,1.125,0);pose.scale(size,size,size);
-            pose.mulPose(Axis.YP.rotationDegrees((float)(time*.6%360)));
-            draw("mist",pose,tinted,LightTexture.FULL_BRIGHT,overlay);pose.popPose();
+        if(working){
+            float size=smooth(progress/.2F)*release;
+            pose.pushPose();
+            pose.translate(0,1.93-.22*gather,0);
+            pose.mulPose(Axis.YP.rotationDegrees((float)(-time*.72%360)));
+            pose.scale(size,size,size);
+            draw("seal",pose,type->new Tint(buffers.getBuffer(CrystalGlassLayer.ATLAS),coreColor,174),LightTexture.FULL_BRIGHT,overlay);
+            if(detail)for(int i=0;i<6;i++){
+                pose.mulPose(Axis.YP.rotationDegrees(60));
+                pose.pushPose();
+                pose.translate(0,.06,.57);
+                pose.scale(.49f,.49f,.49f);
+                draw("rune",pose,glow,LightTexture.FULL_BRIGHT,overlay);
+                pose.popPose();
+            }
+            pose.popPose();
         }
     }
     private record Tint(VertexConsumer parent,int color,int alpha) implements VertexConsumer {

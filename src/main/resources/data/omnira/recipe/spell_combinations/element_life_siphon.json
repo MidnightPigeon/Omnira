@@ -2,10 +2,10 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:sharp_breath"
+      "item": "omnira:element_harm"
     },
     {
-      "item": "omnira:healing_dew"
+      "item": "omnira:element_healing"
     },
     [],
     [],

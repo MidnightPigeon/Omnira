@@ -1,0 +1,18 @@
+{
+  "values": [
+    "omnira:modular_staff",
+    "omnira:basic_battle_staff",
+    "omnira:crystallized_battle_staff",
+    "omnira:sharpened_battle_staff",
+    {
+      "id": "omnira:industrial_wheel",
+      "required": false,
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  ]
+}

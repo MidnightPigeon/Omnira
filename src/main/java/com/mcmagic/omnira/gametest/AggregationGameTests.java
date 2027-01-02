@@ -94,15 +94,15 @@ public final class AggregationGameTests {
         var p=h.absolutePos(new BlockPos(5,3,5));AggregationStructure.assemble(h.getLevel(),p,Direction.NORTH);
         var machine=(AggregationRingBlockEntity)h.getLevel().getBlockEntity(p);
         machine.setItem(0,new ItemStack(ModItems.EARTH_MICROCORE.get()));
-        machine.setItem(2,new ItemStack(ModItems.SHARP_BREATH.get()));machine.setItem(3,new ItemStack(ModItems.HEALING_DEW.get()));machine.setItem(4,new ItemStack(ModItems.CONSTRUCTION_MATRIX.get()));
-        machine.setItem(5,new ItemStack(ModItems.AMPLIFICATION_STAR.get()));machine.setItem(6,new ItemStack(ModItems.LINGERING_THREAD.get()));machine.setItem(7,new ItemStack(ModItems.INFUSION_BUD.get()));
+        machine.setItem(2,new ItemStack(ModItems.ELEMENT_HARM.get()));machine.setItem(3,new ItemStack(ModItems.ELEMENT_HEALING.get()));machine.setItem(4,new ItemStack(ModItems.ELEMENT_CONSTRUCTION.get()));
+        machine.setItem(5,new ItemStack(ModItems.MODIFIER_ENHANCEMENT.get()));machine.setItem(6,new ItemStack(ModItems.MODIFIER_DELAY.get()));machine.setItem(7,new ItemStack(ModItems.MODIFIER_INFUSION.get()));
         machine.setItem(8,new ItemStack(ModItems.INFUSED_SPIRITUAL_CRYSTAL.get()));machine.setItem(9,new ItemStack(ModItems.SPELL_INK.get()));machine.setItem(10,new ItemStack(ModItems.TEST_SPELL_CORE.get()));
         h.assertTrue(machine.recipeReady()&&machine.manaCost()==140,"Optional shape or crafting cost incorrect");
         var crystal=com.mcmagic.omnira.menu.CrystalProcessingTableMenu.previewCrystal(machine,5,8,2,5,AggregationContent.CRYSTAL.get());
         h.assertTrue(com.mcmagic.omnira.menu.CrystalGridMenu.isCrystal(crystal),"High-tier crystal rejected by lattice");
         h.assertTrue(crystal.get(ModDataComponents.SPELL_PATTERN).shapeElement()==null,"Optional shape lost");
         h.assertTrue(com.mcmagic.omnira.menu.CrystalProcessingTableMenu.composeEffects(machine,5,8,2,5).size()==3,"Third element ignored");
-        machine.setItem(4,new ItemStack(ModItems.SHARP_BREATH.get()));
+        machine.setItem(4,new ItemStack(ModItems.ELEMENT_HARM.get()));
         h.assertTrue(com.mcmagic.omnira.menu.CrystalProcessingTableMenu.composeEffects(machine,5,8,2,5).size()==2,"Duplicate elements applied twice");
         h.succeed();
     }

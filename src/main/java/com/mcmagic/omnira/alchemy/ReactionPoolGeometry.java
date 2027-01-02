@@ -16,8 +16,8 @@ public final class ReactionPoolGeometry {
         var right=ReactionPoolBlock.offset(facing,5);var back=ReactionPoolBlock.offset(facing,7);
         double dx=relative.x-.5,dz=relative.z-.5;
         double x=8+16*(dx*right.getX()+dz*right.getZ()),y=relative.y*16,z=8+16*(dx*back.getX()+dz*back.getZ());
-        // Match the tablet's collision bounds, including its tilted front face.
-        return x>=1.5&&x<=14.5&&y>=21.5&&y<=29.5&&z>=-17.75&&z<=-14.25;
+        // Include the orb and the four surrounding upgrade positions.
+        return x>=1.5&&x<=14.5&&y>=20&&y<=32&&z>=-18.75&&z<=-13.25;
     }
     private static JsonObject load(){
         try(var reader=new java.io.InputStreamReader(Objects.requireNonNull(ReactionPoolGeometry.class.getResourceAsStream(

@@ -1,0 +1,17 @@
+{
+  "id": "dream_shaping_staff",
+  "title": "Staff of Dream Shaping",
+  "item": "omnira:dream_shaping_staff",
+  "recipes": false,
+  "text": [
+    "Sneak-use in air to insert Dream Crystal Bedrock. Sneak-use a block to mark a Dream Gate directly above it. Only you see the mark. A new mark replaces the old one.",
+    "Hold use for 3 seconds to return across dimensions, gradually spending all current mana. The bedrock stays in the staff.",
+    "Leave room to stand. The gate returns you to the exact spot even if blocked."
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "Basic Battle Staff"
+    }
+  ]
+}

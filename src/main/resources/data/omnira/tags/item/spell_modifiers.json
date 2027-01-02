@@ -1,10 +1,10 @@
 {
   "replace": false,
   "values": [
-    "omnira:amplification_star",
-    "omnira:lingering_thread",
-    "omnira:infusion_bud",
-    "omnira:holy_halo",
+    "omnira:modifier_enhancement",
+    "omnira:modifier_delay",
+    "omnira:modifier_infusion",
+    "omnira:modifier_holy",
     "omnira:modifier_mana_affinity",
     "omnira:modifier_overload",
     "omnira:modifier_reprise",

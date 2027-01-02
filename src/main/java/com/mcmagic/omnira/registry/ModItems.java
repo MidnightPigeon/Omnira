@@ -222,15 +222,15 @@ public final class ModItems {
     public static final DeferredItem<Item> SPELL_AEGIS = ITEMS.registerSimpleItem("compound_form_aegis", new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<Item> SPELL_SANCTUARY = ITEMS.registerSimpleItem("compound_form_sanctuary", new Item.Properties().rarity(Rarity.RARE));
     public static final DeferredItem<Item> SPELL_ETCHING = ITEMS.registerSimpleItem("compound_form_etching", new Item.Properties().rarity(Rarity.RARE));
-    public static final DeferredItem<Item> SHARP_BREATH=ITEMS.registerSimpleItem("sharp_breath",new Item.Properties());
-    public static final DeferredItem<Item> HEALING_DEW=ITEMS.registerSimpleItem("healing_dew",new Item.Properties());
+    public static final DeferredItem<Item> ELEMENT_HARM=ITEMS.registerSimpleItem("element_harm",new Item.Properties());
+    public static final DeferredItem<Item> ELEMENT_HEALING=ITEMS.registerSimpleItem("element_healing",new Item.Properties());
     public static final DeferredItem<com.mcmagic.omnira.item.FulfillmentStarItem> FULFILLMENT_STAR=ITEMS.registerItem("fulfillment_star",com.mcmagic.omnira.item.FulfillmentStarItem::new,new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
-    public static final DeferredItem<Item> AMPLIFICATION_STAR=ITEMS.registerSimpleItem("amplification_star",new Item.Properties());
-    public static final DeferredItem<Item> LINGERING_THREAD=ITEMS.registerSimpleItem("lingering_thread",new Item.Properties());
-    public static final DeferredItem<Item> INFUSION_BUD=ITEMS.registerSimpleItem("infusion_bud",new Item.Properties());
-    public static final DeferredItem<Item> HOLY_HALO=ITEMS.registerSimpleItem("holy_halo",new Item.Properties());
-    public static final DeferredItem<Item> MINIATURE_WORLD=ITEMS.registerSimpleItem("miniature_world",new Item.Properties().rarity(Rarity.EPIC));
-    public static final DeferredItem<Item> LIFE_DRAIN_ORIGIN=ITEMS.registerSimpleItem("life_drain_origin",new Item.Properties());
+    public static final DeferredItem<Item> MODIFIER_ENHANCEMENT=ITEMS.registerSimpleItem("modifier_enhancement",new Item.Properties());
+    public static final DeferredItem<Item> MODIFIER_DELAY=ITEMS.registerSimpleItem("modifier_delay",new Item.Properties());
+    public static final DeferredItem<Item> MODIFIER_INFUSION=ITEMS.registerSimpleItem("modifier_infusion",new Item.Properties());
+    public static final DeferredItem<Item> MODIFIER_HOLY=ITEMS.registerSimpleItem("modifier_holy",new Item.Properties());
+    public static final DeferredItem<Item> ELEMENT_RELOAD=ITEMS.registerSimpleItem("element_reload",new Item.Properties().rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> ELEMENT_DARK_MIST=ITEMS.registerSimpleItem("element_dark_mist",new Item.Properties());
     public static final DeferredItem<Item> GRID_FRAME=ITEMS.registerSimpleItem("grid_frame");
     public static final DeferredItem<Item> CRUDE_LIGHT_CORE=ITEMS.registerSimpleItem("crude_light_core");
     public static final DeferredItem<Item> ANALYSIS_CRYSTAL=ITEMS.register("analysis_crystal",com.mcmagic.omnira.item.AnalysisCrystalItem::new);
@@ -243,6 +243,13 @@ public final class ModItems {
     public static final DeferredItem<Item> ELEMENTAL_CRYSTAL_GRID=grid("elemental_crystal_grid",5,100,.1,10,.05,0);
     public static final DeferredItem<Item> ARCANE_CRYSTAL_GRID=grid("arcane_crystal_grid",8,300,.2,10,.1,.1);
     public static final DeferredItem<Item> OMNI_CRYSTAL_GRID=grid("omni_crystal_grid",12,500,.5,10,.2,.1);
+    private static DeferredItem<com.mcmagic.omnira.item.BattleStaffItem> battleStaff(String id,int damage,float speed,double power,int ticks,int runes,int enhancements){
+        return ITEMS.registerItem(id,p->new com.mcmagic.omnira.item.BattleStaffItem(p,damage,speed,power,ticks,runes,enhancements));
+    }
+    public static final DeferredItem<com.mcmagic.omnira.item.BattleStaffItem> BASIC_BATTLE_STAFF=battleStaff("basic_battle_staff",6,1.5F,.20,40,1,1);
+    public static final DeferredItem<com.mcmagic.omnira.item.BattleStaffItem> CRYSTALLIZED_BATTLE_STAFF=battleStaff("crystallized_battle_staff",4,1.5F,.30,30,1,2);
+    public static final DeferredItem<com.mcmagic.omnira.item.BattleStaffItem> SHARPENED_BATTLE_STAFF=battleStaff("sharpened_battle_staff",10,2F,.10,40,2,1);
+    public static final DeferredItem<Item> DREAM_SHAPING_STAFF=ITEMS.registerItem("dream_shaping_staff",com.mcmagic.omnira.item.DreamShapingStaffItem::new,new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MODULAR_STAFF=ITEMS.registerItem("modular_staff",com.mcmagic.omnira.item.StaffItem::new,new Item.Properties());
     private static DeferredItem<Item> grid(String id,int capacity,double mana,double regen,double reduction,double power,double cooldownReduction) {
         return ITEMS.registerItem(id,p->new com.mcmagic.omnira.item.CrystalGridItem(p,capacity,mana,regen,reduction,power,cooldownReduction),new Item.Properties());
@@ -308,8 +315,8 @@ public final class ModItems {
                                 role==com.mcmagic.omnira.item.staff.StaffPart.Role.TIP?slots:0)),new Item.Properties());
     }
 
-    public static final DeferredItem<Item> DISSOCIATION_THREAD=ITEMS.registerSimpleItem("dissociation_thread",new Item.Properties());
-    public static final DeferredItem<Item> CONSTRUCTION_MATRIX=ITEMS.registerSimpleItem("construction_matrix",new Item.Properties());
+    public static final DeferredItem<Item> ELEMENT_DISSOCIATION=ITEMS.registerSimpleItem("element_dissociation",new Item.Properties());
+    public static final DeferredItem<Item> ELEMENT_CONSTRUCTION=ITEMS.registerSimpleItem("element_construction",new Item.Properties());
     public static final DeferredItem<Item> MILK_SUSPENSION=ITEMS.registerSimpleItem("milk_suspension",new Item.Properties().stacksTo(1));
     public static final DeferredItem<BlockItem> VOID_CRYSTAL=ITEMS.register("void_crystal",()->new BlockItem(ModBlocks.PERMANENT_VOID_CRYSTAL.get(),new Item.Properties()));
     private ModItems() {

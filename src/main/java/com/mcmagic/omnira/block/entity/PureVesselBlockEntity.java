@@ -14,7 +14,8 @@ public final class PureVesselBlockEntity extends net.minecraft.world.level.block
     public static final TagKey<Item> WEAPONS=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("omnira","pure_vessel_weapons"));
     private ItemStack offering=ItemStack.EMPTY;
     public PureVesselBlockEntity(BlockPos pos,BlockState state) {super(ModBlockEntityTypes.PURE_VESSEL.get(),pos,state);}
-    public static boolean accepts(ItemStack stack) {return stack.is(WEAPONS) || stack.is(net.minecraft.tags.ItemTags.LOGS);}
+    public static final TagKey<Item> STAVES=TagKey.create(Registries.ITEM,ResourceLocation.fromNamespaceAndPath("omnira","casting_staves"));
+    public static boolean accepts(ItemStack stack) {return stack.is(STAVES) || stack.is(WEAPONS) || stack.is(net.minecraft.tags.ItemTags.LOGS);}
     public void tick() {
         ritual.tick();
         if(level==null || level.isClientSide || ritual.active() || getItem(0).isEmpty())return;

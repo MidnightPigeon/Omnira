@@ -497,6 +497,31 @@ public final class ModularStaffGameTests {
         h.succeed();
     }
 
+    @GameTest(template="spell_arena") public static void battleStaffGrid(GameTestHelper h)throws Exception{
+        var equip=net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("detectEquipmentUpdates");
+        equip.setAccessible(true);
+        int index=0;
+        for(var item:List.of(ModItems.BASIC_BATTLE_STAFF.get(),ModItems.CRYSTALLIZED_BATTLE_STAFF.get(),ModItems.SHARPENED_BATTLE_STAFF.get())){
+            var c=caster(h);var staff=new ItemStack(item);var player=c.player();
+            player.setItemInHand(InteractionHand.MAIN_HAND,staff);
+            equip.invoke(player);
+            h.assertTrue(Math.abs(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                    -new int[]{6,4,10}[index])<.001,"Wrong melee damage");
+            h.assertTrue(Math.abs(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)
+                    -(index==2?2:1.5))<.001,"Wrong melee speed");
+            h.assertTrue(Math.abs(player.getAttributeValue(ModAttributes.MANA_REGEN)-1.1)<.001,"Wrong regeneration");
+            var stats=com.mcmagic.omnira.item.staff.StaffCastContext.capture(player,staff);
+            int cooldown=index==1?30:40;
+            h.assertTrue(Math.abs(stats.power()-new double[]{1.2,1.3,1.1}[index])<.001,"Unexpected spell power");
+            use(h,new Caster(player,staff,c.grid()),true);
+            h.assertTrue(c.grid().get(ModDataComponents.GRID_CURSOR)==1,"Battle staff did not fire once");
+            for(int i=1;i<cooldown;i++)player.getCooldowns().tick();
+            h.assertTrue(player.getCooldowns().isOnCooldown(item),"Early cooldown");
+            player.getCooldowns().tick();h.assertTrue(!player.getCooldowns().isOnCooldown(item),"Long cooldown");
+            index++;
+        }
+        h.succeed();
+    }
     private static Caster caster(GameTestHelper h) {
         var player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "staff-test"));
         player.setPos(h.absoluteVec(new Vec3(5, 3, 5)));

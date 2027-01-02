@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "omnira:sharp_breath",
-    "omnira:healing_dew",
-    "omnira:dissociation_thread",
-    "omnira:construction_matrix",
-    "omnira:amplification_star",
-    "omnira:lingering_thread",
-    "omnira:infusion_bud"
+    "omnira:element_harm",
+    "omnira:element_healing",
+    "omnira:element_dissociation",
+    "omnira:element_construction",
+    "omnira:modifier_enhancement",
+    "omnira:modifier_delay",
+    "omnira:modifier_infusion"
   ]
 }

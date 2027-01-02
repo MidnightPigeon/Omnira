@@ -70,8 +70,8 @@ public final class PreparedSpellLoot extends LootModifier {
     public static ItemStack createCrystal(RandomSource random) {
         var cores = List.of(ModItems.EARTH_MICROCORE, ModItems.WATER_MICROCORE,
                 ModItems.FIRE_MICROCORE, ModItems.AIR_MICROCORE);
-        var elements = List.of(ModItems.SHARP_BREATH, ModItems.HEALING_DEW,
-                ModItems.DISSOCIATION_THREAD, ModItems.CONSTRUCTION_MATRIX);
+        var elements = List.of(ModItems.ELEMENT_HARM, ModItems.ELEMENT_HEALING,
+                ModItems.ELEMENT_DISSOCIATION, ModItems.ELEMENT_CONSTRUCTION);
         var input = new SimpleContainer(CrystalProcessingTableMenu.TABLE_SLOT_COUNT);
         input.setItem(CrystalProcessingTableMenu.TARGET_CORE_SLOT, cores.get(random.nextInt(4)).get().getDefaultInstance());
         if (random.nextBoolean()) input.setItem(CrystalProcessingTableMenu.SHAPE_CORE_SLOT,

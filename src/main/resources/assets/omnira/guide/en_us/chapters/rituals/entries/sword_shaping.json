@@ -6,7 +6,7 @@
   "scene": "sword_shaping",
   "text": [
     "Requires one Pure Vessel and four Crystal Pedestals.",
-    "Place one offering on each pedestal in any order, then use a melee weapon on the vessel. A new weapon drops after eight seconds. All four offerings, the original weapon and vessel are consumed; pedestals remain. Enchantments are not inherited.",
+    "Place one offering on each pedestal in any order, then use the required melee weapon or staff on the vessel. A new weapon drops after eight seconds. All four offerings, the original weapon and vessel are consumed; pedestals remain. Enchantments are not inherited.",
     "The crystallized nail requires a resonance crystal, spiritual crystal, light crystal core and bone. The arcane needle requires an analysis crystal, mana engine, shadow berries and iron ingot. This ritual consumes the whole analysis crystal."
   ],
   "links": [
@@ -25,6 +25,10 @@
     {
       "target": "arcane_needle",
       "label": "Arcane Needle"
+    },
+    {
+      "target": "basic_battle_staff",
+      "label": "Basic Battle Staff"
     }
   ]
 }

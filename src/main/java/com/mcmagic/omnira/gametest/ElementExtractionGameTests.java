@@ -26,7 +26,7 @@ public final class ElementExtractionGameTests {
         var s=station(h);
         Item[] inputs={Items.IRON_SWORD,Items.GLISTERING_MELON_SLICE,ModItems.ANALYSIS_CRYSTAL.get(),ModItems.CRYSTAL_CASING.get()};
         int[] counts={1,16,1,8};
-        Item[] outputs={ModItems.SHARP_BREATH.get(),ModItems.HEALING_DEW.get(),ModItems.DISSOCIATION_THREAD.get(),ModItems.CONSTRUCTION_MATRIX.get()};
+        Item[] outputs={ModItems.ELEMENT_HARM.get(),ModItems.ELEMENT_HEALING.get(),ModItems.ELEMENT_DISSOCIATION.get(),ModItems.ELEMENT_CONSTRUCTION.get()};
         ItemStack[] original=new ItemStack[4];
         for(int n=0;n<4;n++) {
             final int i=n;
@@ -62,14 +62,14 @@ public final class ElementExtractionGameTests {
         h.assertTrue(s.menu.clickMenuButton(s.player,0),"Final durability cannot be used");
         h.runAtTickTime(43,()->{
             s.menu.broadcastChanges();
-            h.assertTrue(s.table.getItem(0).isEmpty() && s.table.getItem(1).is(ModItems.DISSOCIATION_THREAD.get()) && s.table.getItem(2).getCount()==1,"Last use did not break in input slot");
+            h.assertTrue(s.table.getItem(0).isEmpty() && s.table.getItem(1).is(ModItems.ELEMENT_DISSOCIATION.get()) && s.table.getItem(2).getCount()==1,"Last use did not break in input slot");
             h.succeed();
         });
     }
     @GameTest(template="spell_arena")
     public static void recipeCodecsAndRandomPool(GameTestHelper h) {
         var manager=h.getLevel().getRecipeManager();
-        for(String id:new String[]{"sharp_breath","healing_dew","dissociation_thread","construction_matrix","earth","fire"}) {
+        for(String id:new String[]{"element_harm","element_healing","element_dissociation","element_construction","earth","fire"}) {
             var recipe=(AnalysisRecipe)manager.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira","analysis/"+id)).orElseThrow().value();
             var ops=h.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
             var json=AnalysisRecipe.CODEC.codec().encodeStart(ops,recipe).getOrThrow();
@@ -80,7 +80,7 @@ public final class ElementExtractionGameTests {
                 AnalysisRecipe.STREAM_CODEC.encode(buffer,recipe);var network=AnalysisRecipe.STREAM_CODEC.decode(buffer);
                 h.assertTrue(network.inputDamage()==recipe.inputDamage() && network.secondaryOutput().choices().size()==recipe.secondaryOutput().choices().size(),"Network roundtrip failed");
             } finally {buffer.release();}
-            if(id.equals("dissociation_thread")) {
+            if(id.equals("element_dissociation")) {
                 var seen=new java.util.HashSet<Item>();var random=net.minecraft.util.RandomSource.create(5829);
                 for(int i=0;i<400;i++) {var roll=recipe.secondaryOutput().roll(random);h.assertTrue(roll.getCount()==1,"Multiple random cores produced");seen.add(roll.getItem());}
                 h.assertTrue(seen.equals(java.util.Set.of(ModItems.EARTH_MICROCORE.get(),ModItems.WATER_MICROCORE.get(),ModItems.FIRE_MICROCORE.get(),ModItems.AIR_MICROCORE.get())),"Wrong random pool");
@@ -99,7 +99,7 @@ public final class ElementExtractionGameTests {
         h.assertTrue(s.menu.clickMenuButton(s.player,0),"Permanent analysis tool rejected");
         h.runAtTickTime(43,()->{
             s.menu.broadcastChanges();
-            h.assertTrue(s.table.getItem(1).is(ModItems.DISSOCIATION_THREAD.get())&&s.table.getItem(2).getCount()==1,"Missing thread or secondary microcore");
+            h.assertTrue(s.table.getItem(1).is(ModItems.ELEMENT_DISSOCIATION.get())&&s.table.getItem(2).getCount()==1,"Missing thread or secondary microcore");
             h.assertTrue(ItemStack.matches(before,s.table.getItem(0)),"Analysis consumed or damaged the stone");
             h.succeed();
         });

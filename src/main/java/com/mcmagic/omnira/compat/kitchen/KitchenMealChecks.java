@@ -15,7 +15,7 @@ import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 public final class KitchenMealChecks {
     private static Item item(String id) { return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)); }
     public static void prepare(GameTestHelper h) {
-        String[] runes={"sharp_breath","healing_dew","construction_matrix","dissociation_thread"};
+        String[] runes={"element_harm","element_healing","element_construction","element_dissociation"};
         var player=FakePlayerFactory.getMinecraft(h.getLevel());
         var base=new BlockPos(3,3,4);
         for(int i=0;i<5;i++) {

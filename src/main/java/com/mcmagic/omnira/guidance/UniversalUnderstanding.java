@@ -12,7 +12,7 @@ import net.minecraft.world.item.*;
 public final class UniversalUnderstanding {
     private UniversalUnderstanding() {}
     public static List<ItemStack> materials(ItemStack stack) {
-        if (stack.getItem() instanceof StaffItem) {
+        if (stack.is(ModItems.MODULAR_STAFF.get())) {
             var assembly=StaffAssembly.of(stack);
             return assembly.valid()?assembly.components():List.of();
         }
@@ -34,16 +34,16 @@ public final class UniversalUnderstanding {
         if(pattern.unordered())written.remove("enhancement"); // Innate, never paid as a material.
         for (var keyword:written) {
             Item item=switch(keyword) {
-                case "harm" -> ModItems.SHARP_BREATH.get();
-                case "healing" -> ModItems.HEALING_DEW.get();
-                case "dark_breath" -> ModItems.LIFE_DRAIN_ORIGIN.get();
-                case "dissociation" -> ModItems.DISSOCIATION_THREAD.get();
-                case "construction" -> ModItems.CONSTRUCTION_MATRIX.get();
-                case "reload" -> com.mcmagic.omnira.registry.ModItems.MINIATURE_WORLD.get();
-                case "delay" -> ModItems.LINGERING_THREAD.get();
-                case "holy" -> ModItems.HOLY_HALO.get();
-                case "enhancement" -> ModItems.AMPLIFICATION_STAR.get();
-                case "infusion" -> ModItems.INFUSION_BUD.get();
+                case "harm" -> ModItems.ELEMENT_HARM.get();
+                case "healing" -> ModItems.ELEMENT_HEALING.get();
+                case "dark_breath" -> ModItems.ELEMENT_DARK_MIST.get();
+                case "dissociation" -> ModItems.ELEMENT_DISSOCIATION.get();
+                case "construction" -> ModItems.ELEMENT_CONSTRUCTION.get();
+                case "reload" -> com.mcmagic.omnira.registry.ModItems.ELEMENT_RELOAD.get();
+                case "delay" -> ModItems.MODIFIER_DELAY.get();
+                case "holy" -> ModItems.MODIFIER_HOLY.get();
+                case "enhancement" -> ModItems.MODIFIER_ENHANCEMENT.get();
+                case "infusion" -> ModItems.MODIFIER_INFUSION.get();
                 default -> (com.mcmagic.omnira.spell.AdvancedElement.of(keyword)!=null || com.mcmagic.omnira.spell.AdvancedModifiers.isModifier(keyword))?net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("omnira",keyword)):null;
             };
             boolean modifier=Set.of("delay","holy","enhancement","infusion").contains(keyword) || com.mcmagic.omnira.spell.AdvancedModifiers.isModifier(keyword);

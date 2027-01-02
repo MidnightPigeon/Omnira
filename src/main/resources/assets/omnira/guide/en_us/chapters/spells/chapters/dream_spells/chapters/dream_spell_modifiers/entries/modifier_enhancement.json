@@ -1,9 +1,9 @@
 {
   "id": "modifier_enhancement",
-  "item": "omnira:amplification_star",
-  "title": "Amplification Star",
+  "item": "omnira:modifier_enhancement",
+  "title": "Modifier: Enhancement",
   "text": [
-    "Process one Iron Block through advanced condensation to obtain an Amplification Star.",
+    "Process one Iron Block through advanced condensation to obtain Modifier: Enhancement.",
     "Writes Enhancement. Each raises instant healing, infused instant damage, or a sustained potion effect by one level. Ordinary physical harm gains 3 base damage instead.",
     "For dissociation, it adds harvest rounds and raises mining tier. For construction, it raises crystal hardness and blast resistance and adds crushing damage to locked non-boss creatures."
   ],

@@ -1,7 +1,7 @@
 {
   "id": "spell_modifiers",
   "title": "修饰",
-  "icon": "omnira:infusion_bud",
+  "icon": "omnira:modifier_infusion",
   "introduction": "introduction.json",
   "entries": [
     "entries/modifier_infusion.json"

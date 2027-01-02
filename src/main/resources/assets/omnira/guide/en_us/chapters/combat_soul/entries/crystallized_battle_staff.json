@@ -1,0 +1,15 @@
+{
+  "id": "crystallized_battle_staff",
+  "title": "Crystallized Battle Staff",
+  "item": "omnira:crystallized_battle_staff",
+  "recipes": false,
+  "text": [
+    "The crystal blade trades melee damage for faster casting and greater spell power."
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "Basic Battle Staff"
+    }
+  ]
+}

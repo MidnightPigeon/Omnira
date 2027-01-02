@@ -23,9 +23,9 @@ import net.neoforged.neoforge.registries.*;
 
 public final class RuneOrbs {
     public static final TagKey<Item> BASIC = TagKey.create(Registries.ITEM, ResourceLocation.parse("omnira:basic_runes"));
-    public static final List<DeferredItem<Item>> RUNES = List.of(ModItems.SHARP_BREATH, ModItems.HEALING_DEW,
-            ModItems.DISSOCIATION_THREAD, ModItems.CONSTRUCTION_MATRIX, ModItems.AMPLIFICATION_STAR,
-            ModItems.LINGERING_THREAD, ModItems.INFUSION_BUD);
+    public static final List<DeferredItem<Item>> RUNES = List.of(ModItems.ELEMENT_HARM, ModItems.ELEMENT_HEALING,
+            ModItems.ELEMENT_DISSOCIATION, ModItems.ELEMENT_CONSTRUCTION, ModItems.MODIFIER_ENHANCEMENT,
+            ModItems.MODIFIER_DELAY, ModItems.MODIFIER_INFUSION);
     static final int DURATION = 200;
     static final double COST = 50.0 / 20;
     private static final String ID = "rune_aggregation_orb";

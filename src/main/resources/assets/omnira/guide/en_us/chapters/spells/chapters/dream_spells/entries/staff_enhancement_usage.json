@@ -4,7 +4,7 @@
   "title": "Staff Modifier Effects",
   "text": [
     "Each installed modifier applies once when the staff casts, without changing grid crystals or increasing per-cast mana cost. Its effects match the same modifier written into a spell crystal.",
-    "Modifiers combine before effects resolve. Holy magic does not multiply repeatedly; repeated Infusion does not duplicate bonus Saturation or Resistance. Dissociation, Construction and Dark Breath retain their own modifier rules."
+    "Modifiers combine before effects resolve. Holy magic does not multiply repeatedly; repeated Infusion does not duplicate bonus Saturation or Resistance. Dissociation, Construction and Dark Mist retain their own modifier rules."
   ],
   "recipes": false,
   "links": [
@@ -14,19 +14,19 @@
     },
     {
       "target": "modifier_enhancement",
-      "label": "Amplification Star"
+      "label": "Modifier: Enhancement"
     },
     {
       "target": "modifier_delay",
-      "label": "Lingering Thread"
+      "label": "Modifier: Delay"
     },
     {
       "target": "holy",
-      "label": "Holy Halo"
+      "label": "Modifier: Holy"
     },
     {
       "target": "modifier_infusion",
-      "label": "Infusion Bud"
+      "label": "Modifier: Infusion"
     }
   ]
 }

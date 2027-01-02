@@ -33,7 +33,7 @@ public final class WorldSeedClient {
                 if (renderer == null) renderer = new Renderer();
                 return renderer;
             }
-        }, WorldSeedContent.DORMANT.get(), WorldSeedContent.ACTIVE.get());
+        }, WorldSeedContent.DORMANT.get(), WorldSeedContent.ACTIVE.get(), com.mcmagic.omnira.registry.ModItems.ELEMENT_RELOAD.get());
     }
 
     private static final class Renderer extends BlockEntityWithoutLevelRenderer {
@@ -44,10 +44,15 @@ public final class WorldSeedClient {
         @Override public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose,
                                           MultiBufferSource buffers, int light, int overlay) {
             var mc = Minecraft.getInstance();
-            boolean active = stack.is(WorldSeedContent.ACTIVE.get());
+            boolean reload = stack.is(com.mcmagic.omnira.registry.ModItems.ELEMENT_RELOAD.get());
+            boolean active = reload || stack.is(WorldSeedContent.ACTIVE.get());
             double time = mc.level == null ? 0 : mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
             pose.pushPose();
             pose.translate(.5, .5, .5);
+            if (reload) {
+                ReloadRune.draw(pose, buffers, time);
+                pose.scale(.58f, .58f, .58f);
+            }
             if (active) pose.mulPose(Axis.YP.rotationDegrees((float) (time * .35 % 360)));
             pose.pushPose();
             pose.translate(-.5, -.5, -.5);

@@ -28,6 +28,10 @@ public final class TimeWarpEffects {
         // Block exposure is independent of biome-hazard protection, including the anchoring sigil.
         var state=ACTIVE.computeIfAbsent(entity,e->new Exposure(now));state.last=now;
     }
+    public static void saturate(Entity entity,long now){
+        touch(entity,now);
+        ACTIVE.get(entity).entered=now-72;
+    }
     public static double speedFactor(long exposureTicks){
         return 1-.1*Math.min(9,Math.max(0,exposureTicks/8));
     }

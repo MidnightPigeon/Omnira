@@ -1067,6 +1067,24 @@
       "parent": null,
       "also": [],
       "overview": true
+    },
+    {
+      "id": "basic_battle_staff",
+      "stage": 1,
+      "kind": "branch",
+      "target": "basic_battle_staff",
+      "parent": "map:infused",
+      "column": -1,
+      "row": 4
+    },
+    {
+      "id": "map:battle_staves",
+      "stage": 1,
+      "kind": "branch",
+      "target": "map:battle_staves",
+      "parent": "basic_battle_staff",
+      "column": -2,
+      "row": 4
     }
   ]
 }

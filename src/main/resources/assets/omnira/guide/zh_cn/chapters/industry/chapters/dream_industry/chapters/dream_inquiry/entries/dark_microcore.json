@@ -10,11 +10,11 @@
   "links": [
     {
       "target": "dark_breath",
-      "label": "汲命原点"
+      "label": "要素：暗雾"
     },
     {
       "target": "holy",
-      "label": "神圣光环"
+      "label": "修饰：神圣"
     }
   ]
 }

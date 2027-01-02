@@ -1,0 +1,22 @@
+{
+  "id": "basic_battle_staff",
+  "title": "Basic Battle Staff",
+  "item": "omnira:basic_battle_staff",
+  "recipes": false,
+  "text": [
+    "Place an Infused Spiritual Crystal on each of the four Crystal Pedestals in the Sword Shaping Ritual. Use any staff on the Pure Vessel.",
+    "Battle staves cast through a Crystal Grid. Sword enchantments also apply to spell hits. Spell power multiplies melee damage after Sharpness and other bonuses.",
+    "Enhancements affect spells only. Runes also improve melee combat. Wide Area adds 2 blocks of reach, Swiftness adds 0.5 attack speed, and Amplification stacks additively with other spell power bonuses.",
+    "Sneak-use in air to socket a microcore. Swing at full attack strength to launch a wave based on melee damage. The range rune doubles its 16-block reach. Remove the core to restore Spacetime Blink.",
+    "Earth raises spikes on a level path. Water splits into three waves that stop independently. Fire passes through walls and explodes on contact. Air pierces at half damage.",
+    "Light and Dark require a visible target and double the range again. Light drops a cross for double area damage. Dark heals you for the health taken.",
+    "Time slows nearby entities and deals damage each second. Space pierces creatures for true damage.",
+    "Omni fires an active or dormant World Seed with equal odds, dealing ten times your melee damage. Active seeds try to reload survivors or blocks, dormant seeds try to erase them. Bosses resist both transformations."
+  ],
+  "links": [
+    {
+      "target": "sword_shaping",
+      "label": "Sword Shaping Ritual"
+    }
+  ]
+}

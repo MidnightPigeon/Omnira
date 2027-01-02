@@ -157,7 +157,7 @@ public final class GuideProjection {
         if(opacity>=1)return buffers;
         return type->{
             if(type==Sheets.solidBlockSheet() || type==Sheets.cutoutBlockSheet() || type==Sheets.translucentItemSheet()
-                    || type==Sheets.translucentCullBlockSheet() || type==CrystalGlassLayer.FORGE_MIST)type=CrystalGlassLayer.ATLAS;
+                    || type==Sheets.translucentCullBlockSheet())type=CrystalGlassLayer.ATLAS;
             return new com.mcmagic.omnira.client.renderer.FadeVertices(buffers.getBuffer(type),opacity);
         };
     }

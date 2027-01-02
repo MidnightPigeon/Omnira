@@ -2,10 +2,10 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:healing_dew"
+      "item": "omnira:element_healing"
     },
     {
-      "item": "omnira:amplification_star"
+      "item": "omnira:modifier_enhancement"
     },
     [],
     [],

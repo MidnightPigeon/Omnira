@@ -3,10 +3,10 @@
   "outer_shapeless": true,
   "slots": [
     {
-      "item": "omnira:dissociation_thread"
+      "item": "omnira:element_dissociation"
     },
     {
-      "item": "omnira:construction_matrix"
+      "item": "omnira:element_construction"
     },
     {
       "item": "omnira:resonance_core"

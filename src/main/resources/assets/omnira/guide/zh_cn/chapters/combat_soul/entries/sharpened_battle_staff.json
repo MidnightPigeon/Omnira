@@ -1,0 +1,15 @@
+{
+  "id": "sharpened_battle_staff",
+  "title": "锐化战斗法杖",
+  "item": "omnira:sharpened_battle_staff",
+  "recipes": false,
+  "text": [
+    "锋利的晶刃能更快地挥击，近战伤害更高，法术强度加成则有所降低。"
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "基础战斗法杖"
+    }
+  ]
+}

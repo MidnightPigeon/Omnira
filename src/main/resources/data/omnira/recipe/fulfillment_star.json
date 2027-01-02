@@ -3,31 +3,31 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "omnira:sharp_breath"
+      "item": "omnira:element_harm"
     },
     {
-      "item": "omnira:healing_dew"
+      "item": "omnira:element_healing"
     },
     {
-      "item": "omnira:dissociation_thread"
+      "item": "omnira:element_dissociation"
     },
     {
-      "item": "omnira:construction_matrix"
+      "item": "omnira:element_construction"
     },
     {
-      "item": "omnira:life_drain_origin"
+      "item": "omnira:element_dark_mist"
     },
     {
-      "item": "omnira:amplification_star"
+      "item": "omnira:modifier_enhancement"
     },
     {
-      "item": "omnira:lingering_thread"
+      "item": "omnira:modifier_delay"
     },
     {
-      "item": "omnira:infusion_bud"
+      "item": "omnira:modifier_infusion"
     },
     {
-      "item": "omnira:holy_halo"
+      "item": "omnira:modifier_holy"
     }
   ],
   "result": {

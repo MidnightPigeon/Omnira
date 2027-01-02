@@ -1,7 +1,7 @@
 {
   "id": "construction_matrix",
-  "item": "omnira:construction_matrix",
-  "title": "Construction Matrix",
+  "item": "omnira:element_construction",
+  "title": "Element: Construction",
   "text": [
     "Creates Void Crystals at the spell impact, normally lasting twenty seconds. Enhancement strengthens them and raises blast resistance; each Delay doubles their lifetime, while Infusion makes them permanent. Use a staff to left-click them away.",
     "Construction locks ordinary creatures in place and prevents them from acting for 5 seconds. Delay doubles the duration and Enhancement adds crushing damage. Infusion encloses the creature in temporary Void Crystals, requiring free space around it.",

@@ -22,7 +22,7 @@ public final class SpellCastMatrixTests {
         final GameTestHelper h;
         final net.minecraft.server.level.ServerPlayer player;
         final SimpleContainer table=new SimpleContainer(9);
-        final List<String> elements=new ArrayList<>(List.of("sharp_breath","healing_dew","dissociation_thread","construction_matrix","life_drain_origin","miniature_world"));
+        final List<String> elements=new ArrayList<>(List.of("element_harm","element_healing","element_dissociation","element_construction","element_dark_mist","element_reload"));
         Runnable verify=()->{};
         Runnable prayerTick=()->{};
         final boolean beam;

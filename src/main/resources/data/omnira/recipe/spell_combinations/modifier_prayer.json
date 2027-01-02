@@ -2,10 +2,10 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:lingering_thread"
+      "item": "omnira:modifier_delay"
     },
     {
-      "item": "omnira:holy_halo"
+      "item": "omnira:modifier_holy"
     },
     [],
     [],

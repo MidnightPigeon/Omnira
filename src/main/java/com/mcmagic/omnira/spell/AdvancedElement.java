@@ -40,9 +40,12 @@ public enum AdvancedElement {
     public boolean beneficial(){return this==FULL_RESTORE || this==CRYSTALLIZATION;}
     public static final String EXTRA_ROLLS="omnira_dissection_rolls";
 
-    public boolean apply(SpellEffect effect,Entity source,Entity owner,Entity hit,LivingEntity target,double power,boolean holy){
+    public boolean apply(SpellEffect effect,Entity source,Entity owner,Entity hit,LivingEntity target,double power,boolean holy) {
+        return apply(effect,source,owner,hit,target,power,holy,net.minecraft.world.item.ItemStack.EMPTY);
+    }
+    public boolean apply(SpellEffect effect,Entity source,Entity owner,Entity hit,LivingEntity target,double power,boolean holy,net.minecraft.world.item.ItemStack weapon){
         if(!(target.level() instanceof ServerLevel level))return false;
-        boolean applied=applyEffect(effect,source,owner,hit,target,power,holy,level);
+        boolean applied=applyEffect(effect,source,owner,hit,target,power,holy,level,weapon);
         if(applied){
             var cue=switch(this){
                 case ANNIHILATION -> SpellCue.Kind.ANNIHILATE;
@@ -59,7 +62,7 @@ public enum AdvancedElement {
         return applied;
     }
     private boolean applyEffect(SpellEffect effect,Entity source,Entity owner,Entity hit,LivingEntity target,
-                                double power,boolean holy,ServerLevel level){
+                                double power,boolean holy,ServerLevel level,net.minecraft.world.item.ItemStack weapon){
         var magic=SpellDamageSource.of(target,DamageTypes.INDIRECT_MAGIC,source,owner,"spell");
         var physical=SpellDamageSource.physical(target,source,owner,"spell");
         int strength=effect.enhancement(), infused=effect.infusion();
@@ -72,12 +75,12 @@ public enum AdvancedElement {
                     critical=event.getDamageMultiplier();
                     player.crit(hit);
                 }
-                return SpellDamageSource.direct(hit,infused>0?magic:physical,(float)((6+3*strength)*scaled*critical));
+                return SpellDamageSource.direct(weapon,hit,infused>0?magic:physical,(float)((6+3*strength)*scaled*critical));
             }
             case LIFE_SIPHON -> {
                 float before=target.getHealth();
                 boolean applied=new SpellEffect(false,(effect.delay()>0?0:1)+strength,effect.delay()>0?800+(effect.delay()-1)*1200:0,infused>0)
-                        .apply(source,owner,hit,power,holy);
+                        .apply(source,owner,hit,power,holy,weapon);
                 if(effect.delay()>0)SiphonPoison.track(target,owner);
                 if(owner instanceof LivingEntity living && living!=target && !(living instanceof Player player && UnboundCoreEffects.equipped(player)))
                     SiphonPoison.restore(target,living,Math.max(0,before-target.getHealth())*.5F);
@@ -93,7 +96,7 @@ public enum AdvancedElement {
                     target.setItemSlot(slot,ItemStack.EMPTY);destroyed=target.getItemBySlot(slot).isEmpty();
                 }
                 if(destroyed)SpellCue.Kind.SHATTER.at(level,target.getBoundingBox().getCenter());
-                return SpellDamageSource.direct(hit,infused>0?magic:physical,(float)(((destroyed?10:2)+3*strength)*scaled)) || destroyed;
+                return SpellDamageSource.direct(weapon,hit,infused>0?magic:physical,(float)(((destroyed?10:2)+3*strength)*scaled)) || destroyed;
             }
             case ANNIHILATION -> {
                 if(!WorldEntityKinds.eligible(target))return false;
@@ -113,10 +116,10 @@ public enum AdvancedElement {
             case BANISHMENT -> { return Banishment.entity(owner,target,600*(1+effect.delay())); }
             case SHADOW_EXECUTION -> {
                 int lost=(int)Math.floor(10D*(target.getMaxHealth()-target.getHealth())/target.getMaxHealth());
-                return SpellDamageSource.direct(hit,magic,(float)((4+2*lost+3*strength)*scaled));
+                return SpellDamageSource.direct(weapon,hit,magic,(float)((4+2*lost+3*strength)*scaled));
             }
             case FULL_RESTORE -> {
-                if(target.isInvertedHealAndHarm())return SpellDamageSource.direct(hit,magic,target.getMaxHealth());
+                if(target.isInvertedHealAndHarm())return SpellDamageSource.direct(weapon,hit,magic,target.getMaxHealth());
                 else target.heal(target.getMaxHealth());
                 if(target instanceof Player p)p.getFoodData().setFoodLevel(20);
                 return true;

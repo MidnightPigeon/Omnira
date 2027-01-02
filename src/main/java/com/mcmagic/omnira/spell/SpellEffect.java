@@ -82,17 +82,20 @@ public record SpellEffect(boolean healing,int amplifier,int duration,boolean inf
         apply(source,owner,hit,power,source instanceof com.mcmagic.omnira.spell.entity.SpellEntity spell && spell.holy());
     }
     public boolean apply(Entity source,Entity owner,Entity hit,double power,boolean holy) {
+        return apply(source,owner,hit,power,holy,net.minecraft.world.item.ItemStack.EMPTY);
+    }
+    public boolean apply(Entity source,Entity owner,Entity hit,double power,boolean holy,net.minecraft.world.item.ItemStack weapon) {
         LivingEntity target=SpellCasting.livingTarget(hit);
         if(target==null || !target.isAlive()) return false;
         if(!healing&&com.mcmagic.omnira.space.phase.PhaseConcealment.active(target)
                 &&com.mcmagic.omnira.space.phase.PhaseConcealment.singleTarget(source))return false;
         var advanced=AdvancedElement.of(operation);
-        if(advanced!=null)return advanced.apply(this,source,owner,hit,target,power,holy);
+        if(advanced!=null)return advanced.apply(this,source,owner,hit,target,power,holy,weapon);
         if(darkness())return false;
         if(holy && (duration==0 || utility()))power*=1.5;
-        if(utility()) return UtilitySpellEffects.applyLiving(this,source,owner,target,power);
+        if(utility()) return UtilitySpellEffects.applyLiving(this,source,owner,target,power,true,weapon);
         if(duration==0 && !healing && !infused) {
-            return SpellDamageSource.direct(hit,SpellDamageSource.physical(target,source,owner,"spell"),
+            return SpellDamageSource.direct(weapon,hit,SpellDamageSource.physical(target,source,owner,"spell"),
                     physicalDamage(power));
         }
         boolean applied=false;
@@ -104,7 +107,7 @@ public record SpellEffect(boolean healing,int amplifier,int duration,boolean inf
         if(duration==0&&healing==target.isInvertedHealAndHarm()) {
             // Vanilla instant-effect amount and undead inversion, with a spell-specific death message.
             int amount=instantAmount(6,amplifier,power);
-            return SpellDamageSource.direct(hit,SpellDamageSource.of(target,source==null?net.minecraft.world.damagesource.DamageTypes.MAGIC:net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,source,owner,"spell"),amount) || applied;
+            return SpellDamageSource.direct(weapon,hit,SpellDamageSource.of(target,source==null?net.minecraft.world.damagesource.DamageTypes.MAGIC:net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC,source,owner,"spell"),amount) || applied;
         }
         else if(duration==0) target.heal(holy?(float)Math.ceil(Math.scalb(4D,amplifier)*power):instantAmount(4,amplifier,power));
         else return target.addEffect(new MobEffectInstance(type(),duration,sustainedAmplifier(power)),owner) || applied;

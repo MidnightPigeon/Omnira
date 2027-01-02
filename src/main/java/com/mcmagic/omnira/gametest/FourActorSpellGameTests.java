@@ -107,14 +107,14 @@ public final class FourActorSpellGameTests {
         }));
         tests.add(test("neutral_holy_blocked_damage",a->{
             a.neutral.setTarget(a.caster);a.neutral.setInvulnerable(true);
-            a.cast(a.crystal("fire_microcore","element_shadow_execution","holy_halo"),a.neutral.getBoundingBox().getCenter());
+            a.cast(a.crystal("fire_microcore","element_shadow_execution","modifier_holy"),a.neutral.getBoundingBox().getCenter());
             a.h.assertTrue(!a.neutral.isOnFire() && !a.neutral.hasEffect(MobEffects.GLOWING)
                     && a.neutral.getHealth()==a.neutral.getMaxHealth(),"Blocked damage burned a hostile wolf or marked it friendly");
             a.finish();
         }));
         tests.add(test("neutral_owner_remains_allied",a->{
             a.neutral.tame(a.caster);a.neutral.setTarget(a.peer);
-            a.cast(a.crystal("fire_microcore","element_crystallization","holy_halo"),a.neutral.getBoundingBox().getCenter());
+            a.cast(a.crystal("fire_microcore","element_crystallization","modifier_holy"),a.neutral.getBoundingBox().getCenter());
             a.h.assertTrue(a.neutral.hasEffect(MobEffects.GLOWING) && !a.neutral.isOnFire(),"Owner's angry wolf lost allied status");
             a.finish();
         }));
@@ -127,7 +127,7 @@ public final class FourActorSpellGameTests {
                 a.h.assertTrue(angry.hurt(angry.damageSources().playerAttack(a.peer),1),"Provocation failed");
                 var slots=new SimpleContainer(9);
                 slots.setItem(0,AdvancedSpellGameTests.item("water_microcore"));slots.setItem(1,AdvancedSpellGameTests.item("fire_microcore"));
-                slots.setItem(2,AdvancedSpellGameTests.item("modifier_discernment"));slots.setItem(3,AdvancedSpellGameTests.item("holy_halo"));
+                slots.setItem(2,AdvancedSpellGameTests.item("modifier_discernment"));slots.setItem(3,AdvancedSpellGameTests.item("modifier_holy"));
                 slots.setItem(4,AdvancedSpellGameTests.item("element_full_restore"));
                 float before=angry.getHealth();
                 a.cast(CrystalProcessingTableMenu.previewCrystal(slots),angry.position());
@@ -136,7 +136,7 @@ public final class FourActorSpellGameTests {
                 a.finish();
             }));
         }
-        for(String id:AdvancedSpellGameTests.MODS)if(id.startsWith("modifier_"))
+        for(String id:AdvancedSpellGameTests.MODS)if(com.mcmagic.omnira.spell.AdvancedModifiers.isModifier(id))
             tests.add(test("four_"+id,a->modifier(a,id)));
         for(String id:List.of("convergence","aegis","sanctuary","etching"))
             tests.add(test("four_form_"+id,a->form(a,id)));
@@ -202,7 +202,7 @@ public final class FourActorSpellGameTests {
         var slots=new SimpleContainer(9);
         slots.setItem(0,AdvancedSpellGameTests.item("water_microcore"));
         slots.setItem(1,AdvancedSpellGameTests.item("fire_microcore"));
-        slots.setItem(2,AdvancedSpellGameTests.item(holy?"holy_halo":"modifier_discernment"));
+        slots.setItem(2,AdvancedSpellGameTests.item(holy?"modifier_holy":"modifier_discernment"));
         String element=switch(spell){
             case HOLY_SUPPORT -> "element_crystallization";
             case DISCERN_HEAL -> "element_full_restore";

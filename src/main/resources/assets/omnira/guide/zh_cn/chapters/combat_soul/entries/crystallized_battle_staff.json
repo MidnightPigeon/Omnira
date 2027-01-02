@@ -1,0 +1,15 @@
+{
+  "id": "crystallized_battle_staff",
+  "title": "晶化战斗法杖",
+  "item": "omnira:crystallized_battle_staff",
+  "recipes": false,
+  "text": [
+    "晶刃汇聚魔力，以较低的近战伤害换取更快的施法速度和更高的法术强度。"
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "基础战斗法杖"
+    }
+  ]
+}

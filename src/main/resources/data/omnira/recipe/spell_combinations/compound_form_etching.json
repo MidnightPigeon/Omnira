@@ -2,10 +2,10 @@
   "type": "omnira:assembly",
   "slots": [
     {
-      "item": "omnira:dissociation_thread"
+      "item": "omnira:element_dissociation"
     },
     {
-      "item": "omnira:lingering_thread"
+      "item": "omnira:modifier_delay"
     },
     [],
     [],

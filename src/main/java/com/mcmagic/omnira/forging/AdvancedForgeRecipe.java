@@ -54,6 +54,14 @@ public record AdvancedForgeRecipe(List<Ingredient> slots,ItemStack result,String
             com.mcmagic.omnira.item.staff.StaffEnhancements.assemble(input.container()):operation.equals("ritual_sword_upgrade")?
             com.mcmagic.omnira.item.RitualSwordUpgrades.assemble(input.getItem(6),result):operation.equals("grid_upgrade")?
             com.mcmagic.omnira.recipe.GridAssemblyRecipes.upgrade(input.getItem(7),result):result.copy();}
+    public java.util.stream.Stream<AdvancedForgeRecipe> previews(){
+        if(!operation.equals("staff_enhancement"))return java.util.stream.Stream.of(this);
+        return java.util.Arrays.stream(slots.get(7).getItems()).map(staff->{
+            var preview=new java.util.ArrayList<>(slots);
+            preview.set(7,Ingredient.of(staff));
+            return new AdvancedForgeRecipe(preview,staff,operation);
+        }).filter(recipe->!recipe.displayResult().isEmpty());
+    }
     public ItemStack displayResult(){
         if(!operation.equals("staff_enhancement"))return result.copy();
         var input=new net.minecraft.world.SimpleContainer(9);

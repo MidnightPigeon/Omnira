@@ -1,7 +1,7 @@
 {
   "id": "spell_elements",
   "title": "要素",
-  "icon": "omnira:sharp_breath",
+  "icon": "omnira:element_harm",
   "introduction": "introduction.json",
   "entries": [
     "entries/sharp_breath.json",

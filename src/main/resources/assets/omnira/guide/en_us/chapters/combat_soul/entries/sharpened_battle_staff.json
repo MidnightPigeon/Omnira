@@ -1,0 +1,15 @@
+{
+  "id": "sharpened_battle_staff",
+  "title": "Sharpened Battle Staff",
+  "item": "omnira:sharpened_battle_staff",
+  "recipes": false,
+  "text": [
+    "A sharper edge grants faster, harder strikes at the cost of a smaller spell power bonus."
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "Basic Battle Staff"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.mcmagic.omnira.client.renderer;
 
 import com.mcmagic.omnira.block.CrystalProcessingTableBlock;
 import com.mcmagic.omnira.block.entity.CrystalProcessingTableBlockEntity;
+import com.mcmagic.omnira.client.StructureRendering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
@@ -69,13 +70,18 @@ public final class CrystalProcessingTableRenderer implements BlockEntityRenderer
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - table.getBlockState().getValue(CrystalProcessingTableBlock.FACING).toYRot()));
         pose.translate(-.5, 0, -.5);
-        if(!com.mcmagic.omnira.client.StructureRendering.reduced(table)&&table instanceof com.mcmagic.omnira.block.entity.SimpleCondensationTableBlockEntity condensation){
-            if(condensation.condensing())CondensationWorkVisuals.render(time-condensation.condensationStarted(),Double.POSITIVE_INFINITY,pose,buffers);
-            if(condensation.condensationTailVisible(time))CondensationWorkVisuals.render(time-condensation.condensationTailStarted(),
-                    condensation.condensationTailStopped()-condensation.condensationTailStarted(),pose,buffers);
-        }
-        if(table instanceof com.mcmagic.omnira.block.entity.AdvancedCondensationTableBlockEntity advanced) {
-            AdvancedCondensationVisuals.render(time,advanced.condensing()&&!com.mcmagic.omnira.client.StructureRendering.reduced(table),pose,buffers,overlay);
+        if(table instanceof com.mcmagic.omnira.block.entity.SimpleCondensationTableBlockEntity condensation){
+            boolean reduced=StructureRendering.reduced(table);
+            if(reduced){
+                if(condensation.condensing() && StructureRendering.structure(table))
+                    CondensationWorkVisuals.renderWorkingHint(time-condensation.condensationStarted(),pose,buffers);
+            }else{
+                if(condensation.condensing())CondensationWorkVisuals.render(time-condensation.condensationStarted(),Double.POSITIVE_INFINITY,pose,buffers);
+                if(condensation.condensationTailVisible(time))CondensationWorkVisuals.render(time-condensation.condensationTailStarted(),
+                        condensation.condensationTailStopped()-condensation.condensationTailStarted(),pose,buffers);
+            }
+            if(table instanceof com.mcmagic.omnira.block.entity.AdvancedCondensationTableBlockEntity advanced)
+                AdvancedCondensationVisuals.render(time,advanced.condensing()&&!reduced,pose,buffers,overlay);
         }
         if(table instanceof com.mcmagic.omnira.block.entity.ArcaneAssemblyTableBlockEntity assembly) {
             var motion=AssemblyHammerMotion.at(strikeAge);

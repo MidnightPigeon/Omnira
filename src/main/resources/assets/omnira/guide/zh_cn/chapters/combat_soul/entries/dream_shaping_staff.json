@@ -1,0 +1,17 @@
+{
+  "id": "dream_shaping_staff",
+  "title": "塑梦之杖",
+  "item": "omnira:dream_shaping_staff",
+  "recipes": false,
+  "text": [
+    "潜行右键空气装入梦境水晶母岩，再潜行右键方块，在其正上方标记梦境之门。只有你能看见标记，新标记将替换旧标记。",
+    "长按右键3秒，逐渐消耗全部现有法力，跨维度返回标记处。母岩会保留。",
+    "梦境之门不会避开阻挡，请为自己留出立足空间。"
+  ],
+  "links": [
+    {
+      "target": "basic_battle_staff",
+      "label": "基础战斗法杖"
+    }
+  ]
+}

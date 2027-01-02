@@ -1,7 +1,7 @@
 {
   "id": "dissociation_thread",
-  "item": "omnira:dissociation_thread",
-  "title": "Dissociation Thread",
+  "item": "omnira:element_dissociation",
+  "title": "Element: Dissociation",
   "text": [
     "Deals minor physical damage and attempts to strip equipment or harvest creatures. It can shear sheep, collect eggs, or extract milk suspension from cows. Shorn sheep must regrow their wool.",
     "Enhancement adds harvest rounds and damage; Infusion increases equipment and produce per round. Delay removes damage to creatures.",

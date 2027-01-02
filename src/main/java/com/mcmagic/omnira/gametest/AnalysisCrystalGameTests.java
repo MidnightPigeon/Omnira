@@ -58,7 +58,7 @@ public final class AnalysisCrystalGameTests {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,table);
         var inputs = new net.minecraft.world.SimpleContainer(
                 new ItemStack(ModItems.EARTH_MICROCORE.get()),new ItemStack(ModItems.WATER_MICROCORE.get()),
-                new ItemStack(ModItems.AMPLIFICATION_STAR.get()),new ItemStack(ModItems.SHARP_BREATH.get()),
+                new ItemStack(ModItems.MODIFIER_ENHANCEMENT.get()),new ItemStack(ModItems.ELEMENT_HARM.get()),
                 new ItemStack(ModItems.SPIRITUAL_CRYSTAL.get()));
         com.mcmagic.omnira.item.PortableTableItem.store(table,inputs);
         var mana = com.mcmagic.omnira.registry.ModAttachments.MANA;

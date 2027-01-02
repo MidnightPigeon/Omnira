@@ -447,7 +447,7 @@
       "title": "Other Uses of World Power",
       "icon": "omnira:dormant_world_seed",
       "text": [
-        "Use an activated World Seed on level ground to unfold another landscape. You can also condense the seed into a Miniature World and write Reload into a spell."
+        "Use an activated World Seed on level ground to unfold another landscape. You can also condense the seed into a Reload rune."
       ],
       "links": [
         "world_seed",
@@ -466,6 +466,19 @@
         "decayed_timeflow_guide",
         "void_starflow_guide",
         "starlight_fishing_rod"
+      ]
+    },
+    {
+      "id": "map:battle_staves",
+      "title": "Staff Variants",
+      "icon": "omnira:crystallized_battle_staff",
+      "text": [
+        "Crystallization favors casting, sharpening favors melee, and dream shaping is reserved for rituals."
+      ],
+      "links": [
+        "crystallized_battle_staff",
+        "sharpened_battle_staff",
+        "dream_shaping_staff"
       ]
     }
   ],

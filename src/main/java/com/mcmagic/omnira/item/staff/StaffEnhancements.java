@@ -16,13 +16,13 @@ public final class StaffEnhancements {
     private StaffEnhancements() {}
 
     public static String keyword(ItemStack stack) {
-        if(stack.is(ModItems.AMPLIFICATION_STAR.get()))return "enhancement";
-        if(stack.is(ModItems.LINGERING_THREAD.get()))return "delay";
-        if(stack.is(ModItems.HOLY_HALO.get()))return "holy";
+        if(stack.is(ModItems.MODIFIER_ENHANCEMENT.get()))return "enhancement";
+        if(stack.is(ModItems.MODIFIER_DELAY.get()))return "delay";
+        if(stack.is(ModItems.MODIFIER_HOLY.get()))return "holy";
         // Preserve modifiers already installed before the material split.
         if(stack.is(ModItems.LIGHT_MICROCORE.get()) && StaffPart.is(stack,StaffPart.Role.UPGRADE)
                 && StaffPart.of(stack).upgradeSlot()==StaffPart.SlotKind.ENHANCEMENT)return "holy";
-        if(stack.is(ModItems.INFUSION_BUD.get()))return "infusion";
+        if(stack.is(ModItems.MODIFIER_INFUSION.get()))return "infusion";
         if(StaffPart.is(stack,StaffPart.Role.UPGRADE) && StaffPart.of(stack).upgradeSlot()==StaffPart.SlotKind.ENHANCEMENT) {
             if(stack.is(Items.IRON_BLOCK))return "enhancement";
             if(stack.is(Items.CLOCK))return "delay";
@@ -40,19 +40,15 @@ public final class StaffEnhancements {
         var material=source.copyWithCount(1);
         material.set(ModDataComponents.STAFF_PART,new StaffPart(StaffPart.Role.UPGRADE,0,0,0,0,
                 StaffPart.EMPTY_MODEL,64,0,0,StaffPart.SlotKind.ENHANCEMENT));
-        var upgraded=StaffAssembly.of(staff).withUpgrades(List.of(material));
-        if(upgraded.isEmpty())return ItemStack.EMPTY;
-        var result=staff.copyWithCount(1);
-        result.set(ModDataComponents.STAFF_ASSEMBLY,upgraded.get());
-        return result;
+        return StaffAssembly.install(staff,List.of(material));
     }
 
     public static List<String> keywords(ItemStack staff) {
-        var result=new ArrayList<>(StaffAssembly.of(staff).upgrades().stream()
+        var result=new ArrayList<>(StaffAssembly.installed(staff).stream()
                 .filter(s->StaffPart.is(s,StaffPart.Role.UPGRADE)
                         && StaffPart.of(s).upgradeSlot()==StaffPart.SlotKind.ENHANCEMENT)
                 .map(StaffEnhancements::keyword).filter(s->!s.isEmpty()).toList());
-        if(StaffAssembly.of(staff).tip().is(ModItems.ABYSS_TIP.get()))result.add("omnira:abyss_tip");
+        if(staff.is(ModItems.MODULAR_STAFF.get()) && StaffAssembly.of(staff).tip().is(ModItems.ABYSS_TIP.get()))result.add("omnira:abyss_tip");
         return List.copyOf(result);
     }
 

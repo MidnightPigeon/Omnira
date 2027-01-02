@@ -2,7 +2,7 @@
   "parent": "omnira:mainline/myriad_codex",
   "display": {
     "icon": {
-      "id": "omnira:construction_matrix"
+      "id": "omnira:element_construction"
     },
     "title": {
       "translate": "advancement.omnira.branches.shape_at_will.title"

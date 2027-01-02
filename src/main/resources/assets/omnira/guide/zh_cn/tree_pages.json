@@ -447,7 +447,7 @@
       "title": "世界之力的其他用途",
       "icon": "omnira:dormant_world_seed",
       "text": [
-        "用激活的世界之种触碰平整地面，可在眼前展开另一片天地。也可将种子高阶凝聚为微缩之界，把重载写入法术。"
+        "用激活的世界之种触碰平整地面，可在眼前展开另一片天地。也可将种子高阶凝聚为重载符文。"
       ],
       "links": [
         "world_seed",
@@ -466,6 +466,19 @@
         "decayed_timeflow_guide",
         "void_starflow_guide",
         "starlight_fishing_rod"
+      ]
+    },
+    {
+      "id": "map:battle_staves",
+      "title": "战斗法杖衍生",
+      "icon": "omnira:crystallized_battle_staff",
+      "text": [
+        "晶化与锐化分别精进施法和近战。塑梦之杖另有仪式用途。"
+      ],
+      "links": [
+        "crystallized_battle_staff",
+        "sharpened_battle_staff",
+        "dream_shaping_staff"
       ]
     }
   ],

@@ -367,7 +367,7 @@ public final class SpellCasting {
         }
         if(cloudOrigin!=null)HolyMagic.cloud(level,caster,payload,power,range,cloudOrigin);
         if(replay && !triggered.isEmpty()){
-            var copy=ElementDelivery.without(new SpellPayload(payload.baseCost(),0,triggered,payload.keywords()),"modifier_reprise");
+            var copy=ElementDelivery.without(new SpellPayload(payload.baseCost(),0,triggered,payload.keywords(),payload.weapon()),"modifier_reprise");
             SpellMoments.after(level,20,()->{
                 if(caster.level()==level && caster.isAlive() && !caster.isRemoved() && level.hasChunkAt(block) && !level.isEmptyBlock(block)){
                     SpellCue.Kind.REPRISE.at(level,block.getCenter());

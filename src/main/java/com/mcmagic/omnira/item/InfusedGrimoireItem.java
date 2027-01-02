@@ -73,7 +73,7 @@ public final class InfusedGrimoireItem extends Item {
         if(!player.isAlive() || player.isSpectator())return InteractionResultHolder.fail(stack);
         double range=1,speed=1;
         if(player.getOffhandItem().getItem() instanceof StaffItem) {
-            var stats=com.mcmagic.omnira.item.staff.StaffAssembly.of(player.getOffhandItem()).stats();
+            var stats=com.mcmagic.omnira.item.staff.StaffAssembly.statsFor(player.getOffhandItem());
             range=stats.rangeMultiplier();speed=stats.speedMultiplier();
         }
         double selection=SpellTargetingRule.TARGET_MAX_RANGE*(range>1?2:1);

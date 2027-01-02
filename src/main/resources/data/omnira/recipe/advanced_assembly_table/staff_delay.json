@@ -1,9 +1,9 @@
 {
   "type": "omnira:advanced_assembly_table", "operation": "staff_enhancement",
   "slots": [
-    {"item": "omnira:lingering_thread"}, {"item": "omnira:lingering_thread"}, {"item": "omnira:lingering_thread"},
-    {"item": "omnira:lingering_thread"}, {"item": "omnira:lingering_thread"}, {"item": "omnira:lingering_thread"},
-    {"item": "omnira:lingering_thread"}, {"item": "omnira:modular_staff"}, {"item": "omnira:lingering_thread"}
+    {"item": "omnira:modifier_delay"}, {"item": "omnira:modifier_delay"}, {"item": "omnira:modifier_delay"},
+    {"item": "omnira:modifier_delay"}, {"item": "omnira:modifier_delay"}, {"item": "omnira:modifier_delay"},
+    {"item": "omnira:modifier_delay"}, {"tag": "omnira:upgradeable_staves"}, {"item": "omnira:modifier_delay"}
   ],
   "result": {"id": "omnira:modular_staff", "count": 1}
 }

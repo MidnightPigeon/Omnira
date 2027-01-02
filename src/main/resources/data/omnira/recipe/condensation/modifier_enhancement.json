@@ -1,0 +1,11 @@
+{
+  "type": "omnira:condensation",
+  "ingredient": {
+    "item": "minecraft:iron_block"
+  },
+  "mana_cost": 300,
+  "result": {
+    "id": "omnira:modifier_enhancement",
+    "count": 1
+  }
+}

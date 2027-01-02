@@ -29,8 +29,7 @@ public final class ReactionPoolClient {
     private static final List<Mesh> MESHES=new ArrayList<>();
     private static final List<float[][]> LIQUID_SHELL=new ArrayList<>();
     private static final List<List<float[]>> LIQUID_PROFILES=new ArrayList<>();
-    private static final Map<ReactionPoolBlockEntity,Motion> MOTIONS=new WeakHashMap<>();
-    private static final class Motion {double last,phase,left,right;boolean initialized;}
+    private static final Map<ReactionPoolBlockEntity,ReactionPoolMotion> MOTIONS=new WeakHashMap<>();
     static {
         for(var entry:ReactionPoolGeometry.DATA.getAsJsonArray("parts")){
             var p=entry.getAsJsonObject();var vertices=p.getAsJsonArray("vertices");var faces=p.getAsJsonArray("faces");
@@ -64,9 +63,9 @@ public final class ReactionPoolClient {
             @Override public AABB getRenderBoundingBox(BlockEntity be){return new AABB(be.getBlockPos()).inflate(1.3).expandTowards(0,1.3,0);}
         });
     }
-    private static Motion motion(ReactionPoolBlockEntity pool,double time){
-        if(pool==null)return new Motion();var m=MOTIONS.computeIfAbsent(pool,k->new Motion());
-        double elapsed=m.initialized?Math.clamp(time-m.last,0,5):0,speed=pool.powered()?Math.min(8,pool.efficiency()):0;
+    private static ReactionPoolMotion motion(ReactionPoolBlockEntity pool,double time){
+        if(pool==null)return new ReactionPoolMotion();var m=MOTIONS.computeIfAbsent(pool,k->new ReactionPoolMotion());
+        double elapsed=m.advance(time,pool.powered(),pool.reactionCount()),speed=pool.powered()?Math.min(8,pool.efficiency()):0;
         m.phase+=elapsed*speed;
         if(pool.pulsePowered()||pool.pulseInsufficient()){m.left=0;m.right=0;}
         else if(net.neoforged.fml.ModList.get().isLoaded("create")){
@@ -74,22 +73,27 @@ public final class ReactionPoolClient {
             m.right=CreateReactionPoolClient.shaftAngle(pool,5);
         }else if(pool.electricalPowered()){m.left=0;m.right=0;}
         else{m.left=(m.left+elapsed*speed*2.4)%360;m.right=m.left;}
-        m.initialized=true;m.last=time;return m;
+        return m;
     }
     public static void renderPreview(double time,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         draw(null,time,pose,buffers,light,overlay);
     }
     private static void draw(ReactionPoolBlockEntity pool,double time,PoseStack pose,MultiBufferSource buffers,int light,int overlay){
         var mc=Minecraft.getInstance();var atlas=mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS);var motion=motion(pool,time);double phase=motion.phase;boolean working=pool!=null&&pool.powered();
+        boolean detail=pool==null||!StructureRendering.reduced(pool);
+        double lift=motion.lift(time);
         for(var mesh:MESHES){
             pose.pushPose();float angle=switch(mesh.motion){case "sigil_item","port_item"->(float)(phase*.125%360);case "sigil_fluid","port_fluid"->(float)(-phase*.125%360);case "drive"->(float)(phase*1.5%360);case "counter"->(float)(-phase*2.1%360);case "left"->(float)motion.left;case "right"->(float)motion.right;default->0;};
-            if(!mesh.motion.isEmpty()){pose.translate(mesh.pivot[0],mesh.pivot[1],mesh.pivot[2]);pose.mulPose((mesh.motion.equals("left")||mesh.motion.equals("right")?Axis.XP:mesh.motion.startsWith("port_")?Axis.ZP:Axis.YP).rotationDegrees(angle));pose.translate(-mesh.pivot[0],-mesh.pivot[1],-mesh.pivot[2]);}
+            if(mesh.motion.equals("float"))pose.translate(0,lift,0);
+            else if(!mesh.motion.isEmpty()&&!mesh.motion.equals("cradle")){pose.translate(mesh.pivot[0],mesh.pivot[1],mesh.pivot[2]);pose.mulPose((mesh.motion.equals("left")||mesh.motion.equals("right")?Axis.XP:mesh.motion.startsWith("port_")?Axis.ZP:Axis.YP).rotationDegrees(angle));pose.translate(-mesh.pivot[0],-mesh.pivot[1],-mesh.pivot[2]);}
             var sprite=atlas.apply(mesh.texture);
             boolean electric=pool!=null&&pool.electricalPowered()&&(mesh.motion.equals("left")||mesh.motion.equals("right"));
-            for(var f:mesh.faces)quad(pose,buffers,sprite,mesh.vertices[f[0]],mesh.vertices[f[1]],mesh.vertices[f[2]],mesh.vertices[f[3]],electric?0xFFE0FAFF:mesh.color,electric||working&&mesh.material.equals("glow")?LightTexture.FULL_BRIGHT:light,overlay,64);
+            boolean seat=mesh.motion.equals("cradle");
+            int tint=seat?(working?0xFF8DF9FF:0xFFA2BED1):electric?0xFFE0FAFF:mesh.color;
+            for(var f:mesh.faces)quad(pose,buffers,sprite,mesh.vertices[f[0]],mesh.vertices[f[1]],mesh.vertices[f[2]],mesh.vertices[f[3]],tint,electric||working&&mesh.material.equals("glow")?LightTexture.FULL_BRIGHT:light,overlay,64);
             pose.popPose();
         }
-        panel(pool,pose,buffers,phase,working,pool!=null&&pool.reacting(),light,overlay);
+        if(pool!=null)orb(pool,pose,buffers,time,motion,detail,light,overlay);
         if(pool==null)return;
         if(pool.pulsePowered()||pool.electricalPowered())for(int part:new int[]{3,5}){
             var worldFace=ReactionPoolBlock.outward(pool.getBlockState().getValue(ReactionPoolBlock.FACING),part);
@@ -97,6 +101,7 @@ public final class ReactionPoolClient {
             var offset=ReactionPoolBlock.offset(net.minecraft.core.Direction.NORTH,part);var face=ReactionPoolBlock.outward(net.minecraft.core.Direction.NORTH,part);
             pose.pushPose();pose.translate(offset.getX(),offset.getY(),offset.getZ());PulseClient.shaft(pose,buffers,face,time,false,pool.pulsePowered()?0:2);pose.popPose();
         }
+        pose.pushPose();pose.translate(0,lift,0);
         double height=ReactionPoolGeometry.LIQUID_BOTTOM;boolean wet=pool.fluids.total()>0;boolean bottom=true;
         for(var fluid:ReactionPoolDisplayFluids.layers(pool.fluids)){
             double top=height+(ReactionPoolGeometry.LIQUID_TOP-ReactionPoolGeometry.LIQUID_BOTTOM)*fluid.getAmount()/pool.capacity();
@@ -110,7 +115,8 @@ public final class ReactionPoolClient {
             double y=wet?height+.13+Math.sin(time*.045+i)*.02:ReactionPoolGeometry.VESSEL_FLOOR+.115;
             item(stack,.5+(i%3-1)*.54,y,.5+(i/3-1)*.54,wet?time*.4+i*35:i*35,.23F,pool,pose,sorted,light,overlay,i);
         }
-        if(!StructureRendering.reduced(pool))transferParticles(pool,time,pose,buffers);
+        pose.popPose();
+        if(detail)transferParticles(pool,time,pose,buffers);
         double age=time-pool.outputItemTick();var output=pool.outputItem();
         if(!output.isEmpty()&&age>0&&age<18){
             var p=TRANSFER_POINT;ReactionPoolGeometry.outputPoint(false,age/18,p);float visibility=transferVisibility(age/18);
@@ -136,7 +142,7 @@ public final class ReactionPoolClient {
                     var f=FACES[side];quad(pose,buffers,sprite,vertices[f[0]],vertices[f[1]],vertices[f[2]],vertices[f[3]],color,light,overlay,16);
                 }
             }}
-        if(working){
+        if(working && detail){
             var out=buffers.getBuffer(CrystalGlassLayer.COLOR);
             for(int i=0;i<4;i++){
                 double a=phase*.018+i*Math.PI/2;
@@ -145,7 +151,7 @@ public final class ReactionPoolClient {
             }
             if(pool.reacting())for(int i=0;i<24;i++){
                 double cycle=(time*.014+i/24.0)%1,a=time*.035+i*Math.PI/6,r=.4+cycle*.5;
-                cube(out,pose,(float)(.5+r*Math.cos(a)),(float)(height+.1+cycle*.7),(float)(.5+r*Math.sin(a)),.018F,i%2==0?0xDED1F4E8:0xDED6ECFF);
+                cube(out,pose,(float)(.5+r*Math.cos(a)),(float)(height+lift+.1+cycle*.7),(float)(.5+r*Math.sin(a)),.018F,i%2==0?0xDED1F4E8:0xDED6ECFF);
             }
         }
     }
@@ -172,22 +178,49 @@ public final class ReactionPoolClient {
         pose.pushPose();pose.translate(x,y,z);pose.mulPose(Axis.YP.rotationDegrees((float)angle));pose.scale(scale,scale,scale);
         Minecraft.getInstance().getItemRenderer().renderStatic(stack,ItemDisplayContext.NONE,light,overlay,pose,buffers,pool.getLevel(),seed);pose.popPose();
     }
-    private static void panel(ReactionPoolBlockEntity pool,PoseStack pose,MultiBufferSource buffers,double phase,boolean working,boolean reacting,int light,int overlay){
-        var data=ReactionPoolGeometry.DATA.getAsJsonObject("panel");var at=data.getAsJsonArray("center");
-        pose.pushPose();pose.translate(at.get(0).getAsDouble()/16,at.get(1).getAsDouble()/16,at.get(2).getAsDouble()/16);
-        pose.mulPose(Axis.XP.rotationDegrees(data.get("tilt").getAsFloat()));float z=data.get("front").getAsFloat()/16;
-        var out=buffers.getBuffer(CrystalGlassLayer.COLOR);int ink=working?0xE5E9FFFF:0xBA89BED4;
-        for(int i=0;i<3;i++)cube(out,pose,-(.22F+i*.024F),.05F,z,.011F,ink);
-        float pulse=working?(float)(.5+.5*Math.sin(phase*.07)):0;
-        MultiBufferSource sorted=CrystalGlassLayer.contents(buffers);
-        for(int i=0;i<4;i++){
-            var stack=pool==null?ItemStack.EMPTY:pool.upgrades.getStackInSlot(i);float x=.21F+i%2*.13F,y=.047F+(i/2==0?.072F:-.072F);
-            int color=0x887A9AAE;var kind=com.mcmagic.omnira.block.entity.OrbUpgrades.kind(stack);if(kind!=null)color=0xE0000000|kind.displayColor;
-            for(int side=-1;side<=1;side+=2){cube(out,pose,x+side*.052F,y,z,.008F,color);cube(out,pose,x,y+side*.05F,z,.008F,color);}
-            if(!stack.isEmpty())item(stack,x,y,z-.014,0,.095F,pool,pose,sorted,LightTexture.FULL_BRIGHT,overlay,30+i);
+    private static void orb(ReactionPoolBlockEntity pool,PoseStack pose,MultiBufferSource buffers,double time,
+                            ReactionPoolMotion motion,boolean detail,int light,int overlay){
+        pose.pushPose();
+        pose.translate(.5,25.25/16,-1);
+        panelLiquid(pool,pose,buffers,light,overlay);
+        pose.translate(0,.75/16,-.1/16);
+        double expansion=motion.expansion();
+        if(expansion>0){
+            var out=buffers.getBuffer(CrystalGlassLayer.COLOR);
+            for(int i=0;i<ReactionPoolMotion.MOTES;i++){
+                double angle=time*.055+i*Math.PI*2/ReactionPoolMotion.MOTES;
+                double radius=expansion*(.224+(1-expansion)*.035*Math.sin(i*2.4));
+                float x=(float)(radius*Math.cos(angle)),z=(float)(radius*Math.sin(angle)),r=(float)(.014*expansion);
+                int color=motion.color(i);
+                if(detail)cube(out,pose,x,0,z,r,color);
+                else{
+                    // Two local, double-sided faces keep all 24 lights visible on moving structures.
+                    var matrix=pose.last().pose();
+                    out.addVertex(matrix,x-r,-r,z-r).setColor(color);
+                    out.addVertex(matrix,x+r,-r,z+r).setColor(color);
+                    out.addVertex(matrix,x+r,r,z+r).setColor(color);
+                    out.addVertex(matrix,x-r,r,z-r).setColor(color);
+                    out.addVertex(matrix,x-r,0,z-r).setColor(color);
+                    out.addVertex(matrix,x+r,0,z-r).setColor(color);
+                    out.addVertex(matrix,x+r,0,z+r).setColor(color);
+                    out.addVertex(matrix,x-r,0,z+r).setColor(color);
+                }
+            }
         }
-        if(pool!=null)panelLiquid(pool,pose,buffers,light,overlay);
-        if(working)cube(out,pose,(float)(Math.sin(phase*.04)*.10),.16F,z,.01F,(Math.round(120+100*pulse)<<24)|0xDDF9FF);
+        if(detail){
+            int count=0;
+            for(int i=0;i<4;i++)if(!pool.upgrades.getStackInSlot(i).isEmpty())count++;
+            if(count>0){
+                var sorted=CrystalGlassLayer.contents(buffers);
+                int index=0;
+                for(int i=0;i<4;i++){
+                    var stack=pool.upgrades.getStackInSlot(i);
+                    if(stack.isEmpty())continue;
+                    double angle=time*.026+index++*Math.PI*2/count;
+                    item(stack,.32*Math.cos(angle),.29*Math.sin(angle),0,0,.142F,pool,pose,sorted,LightTexture.FULL_BRIGHT,overlay,30+i);
+                }
+            }
+        }
         pose.popPose();
     }
     private static void panelLiquid(ReactionPoolBlockEntity pool,PoseStack pose,MultiBufferSource buffers,int light,int overlay){

@@ -74,7 +74,7 @@ public final class InfusedIntakeGameTests {
         var id=net.minecraft.resources.ResourceLocation.parse("omnira:assembly/infused_intake_upgrade");
         var holder=h.getLevel().getRecipeManager().byKey(id).orElseThrow();
         var recipe=(com.mcmagic.omnira.recipe.AssemblyRecipe)holder.value();var input=new net.minecraft.world.SimpleContainer(7);
-        String[] ids={"infused_spiritual_crystal","resonance_core","dissociation_thread","construction_matrix"};
+        String[] ids={"infused_spiritual_crystal","resonance_core","element_dissociation","element_construction"};
         for(int i=0;i<4;i++)input.setItem(i,new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("omnira:"+ids[i]))));
         input.setItem(6,new ItemStack(ModItems.INTAKE_UPGRADE.get()));
         var data=new com.mcmagic.omnira.recipe.AssemblyRecipe.Input(input);

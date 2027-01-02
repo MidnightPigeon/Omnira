@@ -16,7 +16,7 @@ public final class ManaCosts {
     public static double cost(Player player,double base,double multiplier) {
         // Main-hand staff bonuses already belong to equipment attributes; use the offhand only as fallback.
         if(!(player.getMainHandItem().getItem() instanceof StaffItem) && player.getOffhandItem().getItem() instanceof StaffItem)
-            return cost(base,multiplier,CastAttributes.reduction(player,StaffAssembly.of(player.getOffhandItem()).stats().reduction()));
+            return cost(base,multiplier,CastAttributes.reduction(player,StaffAssembly.statsFor(player.getOffhandItem()).reduction()));
         return cost(base,multiplier,player.getAttributeValue(ModAttributes.COST_REDUCTION));
     }
     public static double cost(double base,double multiplier,double reduction) {

@@ -98,7 +98,7 @@ final class RitualJei {
                 var anchors=com.mcmagic.omnira.world.dimension.SwordShapingRitual.ANCHORS;
                 for(int i=0;i<4;i++)slot(b,RecipeIngredientRole.INPUT,56+anchors[i][0]*20,56+anchors[i][1]*20,"jei.omnira.ritual.offering").addIngredients(r.offerings().get(i));
                 slot(b,RecipeIngredientRole.INPUT,56,56,"jei.omnira.ritual.vessel").addItemStack(new ItemStack(ModItems.PURE_VESSEL.get()));
-                slot(b,RecipeIngredientRole.INPUT,160,24,"jei.omnira.ritual.weapon").addIngredients(Ingredient.of(com.mcmagic.omnira.block.entity.PureVesselBlockEntity.WEAPONS));
+                slot(b,RecipeIngredientRole.INPUT,160,24,r.staff()?"jei.omnira.ritual.staff":"jei.omnira.ritual.weapon").addIngredients(r.center());
                 slot(b,RecipeIngredientRole.CATALYST,130,96,"jei.omnira.ritual.pedestals").addItemStack(new ItemStack(ModItems.CRYSTAL_PEDESTAL.get(),4));
                 slot(b,RecipeIngredientRole.OUTPUT,190,72,"jei.omnira.ritual.drop").addItemStack(r.result());
             }
